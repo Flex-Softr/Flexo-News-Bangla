@@ -17,7 +17,7 @@ echo "▶ Copying project to a clean folder..."
 mkdir -p dist "$WORK/app"
 tar --exclude='.git' --exclude='.github' --exclude='dist' --exclude='node_modules' \
     --exclude='vendor' --exclude='tests' --exclude='.env' --exclude='.env.*' \
-    --exclude='storage/logs/*' --exclude='storage/framework/cache/data/*' \
+    --exclude='storage/logs/*' --exclude='storage/framework/testing' --exclude='storage/framework/cache/data/*' \
     --exclude='storage/framework/sessions/*' --exclude='storage/framework/views/*' \
     --exclude='database/database.sqlite' --exclude='storage/app/installed' --exclude='public/uploads/*' \
     --exclude='CLAUDE.md' --exclude='AGENTS.md' --exclude='phpunit.xml' \
