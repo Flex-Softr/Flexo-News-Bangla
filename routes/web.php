@@ -40,6 +40,7 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
     Route::post('/articles/{article}/card', ArticleCardController::class)->name('articles.card');
     Route::get('/articles/{article}/preview', [ArticleController::class, 'preview'])
         ->name('articles.preview');
+    Route::post('/articles/bulk', [ArticleController::class, 'bulk'])->name('articles.bulk');
     Route::resource('articles', ArticleController::class)->except('show');
 
     // Media library: every staff member may upload and pick; policy limits who may change/delete what

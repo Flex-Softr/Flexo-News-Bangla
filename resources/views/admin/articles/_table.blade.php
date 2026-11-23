@@ -2,11 +2,12 @@
 <div class="table-wrap">
 <table class="table">
     <thead>
-        <tr><th>শিরোনাম</th><th>বিভাগ</th><th>লেখক</th><th>স্ট্যাটাস</th><th>তারিখ</th><th></th></tr>
+        <tr>@if (! empty($bulk))<th class="chk"><input type="checkbox" data-bulk-all aria-label="সব বাছুন"></th>@endif<th>শিরোনাম</th><th>বিভাগ</th><th>লেখক</th><th>স্ট্যাটাস</th><th>তারিখ</th><th></th></tr>
     </thead>
     <tbody>
     @forelse ($rows as $row)
         <tr>
+            @if (! empty($bulk))<td class="chk"><input type="checkbox" data-bulk-row value="{{ $row->id }}" aria-label="বাছুন"></td>@endif
             <td>{{ \Illuminate\Support\Str::limit($row->title, 70) }}</td>
             <td>{{ $row->category->name }}</td>
             <td>{{ $row->author->name }}</td>
@@ -27,7 +28,7 @@
             </td>
         </tr>
     @empty
-        <tr><td colspan="6" class="muted">কোনো সংবাদ নেই।</td></tr>
+        <tr><td colspan="7" class="muted">কোনো সংবাদ নেই।</td></tr>
     @endforelse
     </tbody>
 </table>

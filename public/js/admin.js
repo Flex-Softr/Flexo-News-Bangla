@@ -177,3 +177,44 @@ document.querySelectorAll('[data-font-select]').forEach(function (sel) {
     var active = document.querySelector('.nav__item.is-active');
     if (active && active.scrollIntoView) { active.scrollIntoView({ block: 'nearest' }); }
 })();
+
+
+/* confirm() for any button with data-confirm, and bulk selection on the news list */
+(function () {
+    'use strict';
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-confirm]');
+        if (b && !window.confirm(b.getAttribute('data-confirm'))) { e.preventDefault(); }
+    });
+    var form = document.getElementById('bulk-form');
+    if (!form) { return; }
+    var rows = function () { return Array.prototype.slice.call(document.querySelectorAll('[data-bulk-row]')); };
+    var all = document.querySelector('[data-bulk-all]'), count = form.querySelector('[data-bulk-count]');
+    var last = null;
+    function sync() {
+        var n = rows().filter(function (r) { return r.checked; }).length;
+        form.hidden = n === 0;
+        count.textContent = n.toLocaleString('bn-BD') + ' টি বাছাই করা';
+        if (all) { all.checked = n > 0 && n === rows().length; }
+    }
+    document.addEventListener('change', function (e) {
+        var t = e.target;
+        if (t.matches('[data-bulk-all]')) { rows().forEach(function (r) { r.checked = t.checked; }); }
+        sync();
+    });
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t.matches || !t.matches('[data-bulk-row]')) { return; }
+        if (e.shiftKey && last && last !== t) {                       // shift+click = range
+            var list = rows(), a = list.indexOf(last), b = list.indexOf(t);
+            list.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(function (r) { r.checked = t.checked; });
+            sync();
+        }
+        last = t;
+    });
+    form.addEventListener('submit', function () {
+        rows().filter(function (r) { return r.checked; }).forEach(function (r) {
+            var i = document.createElement('input'); i.type = 'hidden'; i.name = 'ids[]'; i.value = r.value; form.appendChild(i);
+        });
+    });
+})();

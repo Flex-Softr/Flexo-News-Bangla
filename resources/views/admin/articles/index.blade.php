@@ -24,6 +24,16 @@
         <button class="btn btn--ghost" type="submit">ফিল্টার</button>
     </form>
 
-    @include('admin.articles._table', ['rows' => $articles])
+    @php $isDesk = auth()->user()->isNewsDesk(); @endphp
+    @if ($isDesk)
+        <form method="post" action="{{ route('admin.articles.bulk') }}" id="bulk-form" class="bulkbar" hidden>
+            @csrf
+            <b data-bulk-count></b>
+            <button class="btn btn--sm" name="action" value="publish">প্রকাশ করুন</button>
+            <button class="btn btn--ghost btn--sm" name="action" value="draft">খসড়ায় নিন</button>
+            <button class="btn btn--danger btn--sm" name="action" value="delete" data-confirm="বাছাই করা সংবাদগুলো মুছে ফেলবেন?">মুছুন</button>
+        </form>
+    @endif
+    @include('admin.articles._table', ['rows' => $articles, 'bulk' => $isDesk])
     {{ $articles->links() }}
 @endsection

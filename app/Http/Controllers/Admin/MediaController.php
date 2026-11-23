@@ -66,6 +66,9 @@ class MediaController extends Controller
             'data' => $page->getCollection()->map(fn (Media $m) => $m->toPicker($request->user()))->all(),
             'next' => $page->hasMorePages() ? $page->currentPage() + 1 : null,
             'total' => $page->total(),
+            // for the month filter in the picker and the live counters on the library page
+            'months' => $this->months(),
+            'stats' => bn_digits(Media::query()->count()).' টি ছবি · '.\Illuminate\Support\Number::fileSize((int) Media::query()->sum('size'), 1),
         ]);
     }
 

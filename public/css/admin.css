@@ -315,3 +315,7 @@ html.mp-open body{overflow:hidden}
 .ml label.ml__upbtn:hover{filter:brightness(1.08)}
 .ml label.ml__chk{display:inline-flex;font-weight:400;margin:0;width:auto}
 .ml__bar>*{margin:0}
+.bulkbar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;background:#fff7d6;border:1px solid #ecd98a;border-radius:8px;padding:.5rem .8rem;margin-bottom:.8rem}
+.bulkbar[hidden]{display:none}.bulkbar b{margin-right:auto}
+.table .chk{width:34px;padding-right:0}.table .chk input{width:auto;margin:0}
+.ml__card:focus-visible{outline:3px solid #1a73e8;outline-offset:1px}

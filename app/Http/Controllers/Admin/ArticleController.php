@@ -90,6 +90,31 @@ class ArticleController extends Controller
         return redirect()->route('admin.articles.index')->with('success', 'সংবাদটি মুছে ফেলা হয়েছে।');
     }
 
+    /** Publish / unpublish / delete many stories at once (news desk only). Saved one by one so cache flushing and events still run. */
+    public function bulk(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->isNewsDesk(), 403);
+        $data = $request->validate([
+            'action' => ['required', 'in:publish,draft,delete'],
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $done = 0;
+        Article::query()->whereIn('id', $data['ids'])->get()->each(function (Article $a) use ($data, &$done) {
+            match ($data['action']) {
+                'publish' => $a->forceFill(['status' => ArticleStatus::Published, 'published_at' => $a->published_at ?? now()])->save(),
+                'draft' => $a->forceFill(['status' => ArticleStatus::Draft])->save(),
+                'delete' => $a->delete(),
+            };
+            $done++;
+        });
+
+        $label = ['publish' => 'প্রকাশ করা হয়েছে', 'draft' => 'খসড়ায় নেওয়া হয়েছে', 'delete' => 'মুছে ফেলা হয়েছে'][$data['action']];
+
+        return back()->with('success', bn_digits($done).' টি সংবাদ '.$label.'।');
+    }
+
     /** Staff-only preview of unpublished work, rendered with the public template. */
     public function preview(Article $article, HomepageService $home)
     {
