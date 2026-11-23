@@ -415,3 +415,8 @@ html.mp-open body{overflow:hidden}
 .pager .pagination__item{padding:.3rem .75rem;border:1px solid var(--line);border-radius:6px;background:#fff;text-decoration:none;color:inherit}
 .pager .pagination__item.is-current{background:var(--brand);border-color:var(--brand);color:#fff}
 .pager .pagination__item.is-disabled{color:#aaa}
+
+/* extra categories on the news form */
+.extra-cats{border:1px solid var(--line);border-radius:8px;padding:.6rem .9rem;margin:.8rem 0 0;display:grid;gap:.2rem;max-height:210px;overflow:auto}
+.extra-cats legend{font-weight:600;padding:0 .3rem}
+.extra-cats label[hidden]{display:none}

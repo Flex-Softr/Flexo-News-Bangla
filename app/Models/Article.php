@@ -44,6 +44,12 @@ class Article extends Model
         return $this->belongsTo(Category::class);
     }
 
+    /** Extra categories (the main one is `category`). */
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'article_category');
+    }
+
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
@@ -61,6 +67,14 @@ class Article extends Model
     {
         return $query->where('status', ArticleStatus::Published->value)
             ->where('published_at', '<=', now());
+    }
+
+    /** In any of these categories: as the main one or as an extra one. */
+    public function scopeInCategories(Builder $query, array $ids): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->whereIn('category_id', $ids)
+            ->orWhereIn('id', fn ($sub) => $sub->select('article_id')->from('article_category')->whereIn('category_id', $ids)));
     }
 
     public function scopeLatestPublished(Builder $query): Builder

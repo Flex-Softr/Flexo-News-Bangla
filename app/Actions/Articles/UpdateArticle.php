@@ -16,6 +16,7 @@ class UpdateArticle
     public function __construct(
         private readonly BuildArticleAttributes $buildAttributes,
         private readonly SyncArticleTags $syncTags,
+        private readonly SyncArticleCategories $syncCategories,
         private readonly ImageService $images,
         private readonly MediaService $media,
     ) {}
@@ -56,6 +57,7 @@ class UpdateArticle
                 $article->save();
 
                 ($this->syncTags)($article, $input['tags'] ?? null);
+                ($this->syncCategories)($article, $input['extra_categories'] ?? null);
             });
         } catch (\Throwable $e) {
             $this->images->delete($newImage);

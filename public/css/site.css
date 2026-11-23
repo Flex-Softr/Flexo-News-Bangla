@@ -392,3 +392,10 @@ main img, .card__media, .top__media, .vcard__media { border-radius: var(--radius
     .masthead__side--end { display: none; }
     .hdr__topbar .masthead__date span { display: none; }
 }
+
+/* sub-category chips on a category page, extra categories on a story */
+.subcats { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0 1rem; }
+.subcats a { padding: .25rem .8rem; border: 1px solid var(--line); border-radius: 99px; font-size: .92rem; background: #fff; }
+.subcats a:hover { border-color: var(--brand); color: var(--brand); }
+.breadcrumb__also { color: #777; margin-left: .4rem; }
+.breadcrumb__also a { margin-left: .2rem; }

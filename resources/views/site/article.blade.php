@@ -13,6 +13,9 @@
             <nav class="breadcrumb" aria-label="breadcrumb">
                 <a href="{{ route('home') }}">প্রচ্ছদ</a> ›
                 <a href="{{ route('category.show', ['category' => $article->category->slug]) }}">{{ $article->category->name }}</a>
+                @if ($article->categories->isNotEmpty())
+                    <span class="breadcrumb__also">| আরও: @foreach ($article->categories as $extra)<a href="{{ route('category.show', ['category' => $extra->slug]) }}">{{ $extra->name }}</a>@if (! $loop->last), @endif @endforeach</span>
+                @endif
             </nav>
 
             @include('partials.ad', ['slot' => 'article_top'])

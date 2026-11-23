@@ -14,11 +14,12 @@ class CategoryController extends Controller
     {
         $articles = Article::query()
             ->forListing()->latestPublished()
-            ->where('category_id', $category->id)
+            ->inCategories($category->treeIds())
             ->paginate(per_page('category'));
 
         return view('site.category', [
             'category' => $category,
+            'subcategories' => $category->children()->get(['id', 'name', 'slug']),
             'articles' => $articles,
             'mostRead' => $home->mostRead(),
             'seo' => Seo::page(

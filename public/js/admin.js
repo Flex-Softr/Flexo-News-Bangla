@@ -229,3 +229,17 @@ document.addEventListener('change', function (e) {
     num.value = sel.value;
     form.submit();
 });
+
+/* news form: the main category is not offered again among the extra ones */
+(function () {
+    var main = document.querySelector('[data-main-category]');
+    if (!main) return;
+    function sync() {
+        document.querySelectorAll('[data-extra-cat]').forEach(function (l) {
+            var same = l.getAttribute('data-extra-cat') === main.value;
+            l.hidden = same;
+            if (same) l.querySelector('input').checked = false;
+        });
+    }
+    main.addEventListener('change', sync); sync();
+})();

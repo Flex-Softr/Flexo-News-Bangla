@@ -34,7 +34,7 @@ class ArticleController extends Controller
                 $q->where('title', 'like', $like);
             })
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
-            ->when($request->filled('category'), fn ($q) => $q->where('category_id', (int) $request->query('category')))
+            ->when($request->filled('category'), fn ($q) => $q->inCategories(Category::query()->find((int) $request->query('category'))?->treeIds() ?? [0]))
             ->latest('id');
 
         $articles = Paging::paginate($articles, $request, 'articles');
@@ -151,12 +151,26 @@ class ArticleController extends Controller
         return ' পুশ নোটিফিকেশন পাঠানো হচ্ছে।';
     }
 
+    /** @return list<array{id:int,name:string,depth:int}> parents followed by their children */
+    private function categoryTree(): array
+    {
+        $all = Category::query()->orderBy('position')->orderBy('name')->get(['id', 'parent_id', 'name']);
+        $walk = function ($parent, int $depth) use (&$walk, $all) {
+            return $all->where('parent_id', $parent)->flatMap(fn ($c) => [['id' => $c->id, 'name' => $c->name, 'depth' => $depth], ...$walk($c->id, $depth + 1)])->all();
+        };
+
+        return $walk(null, 0);
+    }
+
     /** @return array<string, mixed> */
     private function formData(Article $article): array
     {
         return [
             'article' => $article,
             'categories' => Category::query()->orderBy('position')->orderBy('name')->get(['id', 'name']),
+            // main + extras, with sub-categories shown under their parent
+            'categoryTree' => $this->categoryTree(),
+            'extraIds' => $article->exists ? $article->categories()->pluck('categories.id')->all() : [],
         ];
     }
 }

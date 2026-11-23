@@ -52,14 +52,23 @@
                 @endif
             @endif
 
-            <label>বিভাগ *
-                <select name="category_id" required>
+            <label>প্রধান বিভাগ *
+                <select name="category_id" required data-main-category>
                     <option value="">— নির্বাচন করুন —</option>
-                    @foreach ($categories as $category)
-                        <option value="{{ $category->id }}" @selected((int) old('category_id', $article->category_id) === $category->id)>{{ $category->name }}</option>
+                    @foreach ($categoryTree as $c)
+                        <option value="{{ $c['id'] }}" @selected((int) old('category_id', $article->category_id) === $c['id'])>{{ str_repeat('— ', $c['depth']) }}{{ $c['name'] }}</option>
                     @endforeach
                 </select>
             </label>
+            <fieldset class="extra-cats">
+                <legend>আরও যেসব বিভাগে দেখাবে (ঐচ্ছিক)</legend>
+                @php $pickedExtra = array_map('intval', (array) old('extra_categories', $extraIds)); @endphp
+                @foreach ($categoryTree as $c)
+                    <label class="check" style="margin-left:{{ $c['depth'] * 1.1 }}rem" data-extra-cat="{{ $c['id'] }}">
+                        <input type="checkbox" name="extra_categories[]" value="{{ $c['id'] }}" @checked(in_array($c['id'], $pickedExtra, true))> {{ $c['name'] }}
+                    </label>
+                @endforeach
+            </fieldset>
         </div>
 
         <div class="box">

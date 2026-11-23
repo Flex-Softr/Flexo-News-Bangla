@@ -157,7 +157,7 @@ class HomepageService
                 $ids = $categories->where('parent_id', $category->id)->pluck('id')->prepend($category->id)->all();
 
                 $category->setRelation('homeArticles', Article::query()->forListing()->latestPublished()
-                    ->whereIn('category_id', $ids)
+                    ->inCategories($ids)
                     ->limit(max(1, (int) $category->home_limit))->get());
 
                 return $category;

@@ -36,6 +36,19 @@ class Category extends Model
         return $this->hasMany(self::class, 'parent_id')->orderBy('position')->orderBy('id');
     }
 
+    /** This category's id plus every sub-category below it (a parent page shows its children's stories too). */
+    public function treeIds(): array
+    {
+        $ids = [$this->id];
+        $level = [$this->id];
+        for ($depth = 0; $depth < 3 && $level; $depth++) {
+            $level = self::query()->whereIn('parent_id', $level)->pluck('id')->all();
+            $ids = array_merge($ids, $level);
+        }
+
+        return array_values(array_unique($ids));
+    }
+
     public function articles(): HasMany
     {
         return $this->hasMany(Article::class);

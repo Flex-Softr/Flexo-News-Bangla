@@ -21,6 +21,8 @@ class ArticleRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
+            'extra_categories' => ['nullable', 'array', 'max:20'],
+            'extra_categories.*' => ['integer', Rule::exists('categories', 'id')],
             'excerpt' => ['nullable', 'string', 'max:400'],
             'body' => ['required', 'string', 'min:20'],
             'image_media' => ['nullable', 'integer', 'exists:media,id'],
@@ -43,7 +45,8 @@ class ArticleRequest extends FormRequest
     {
         return [
             'title' => 'শিরোনাম',
-            'category_id' => 'বিভাগ',
+            'category_id' => 'প্রধান বিভাগ',
+            'extra_categories' => 'অতিরিক্ত বিভাগ',
             'excerpt' => 'সারসংক্ষেপ',
             'body' => 'সংবাদের বিস্তারিত',
             'image' => 'ছবি',
