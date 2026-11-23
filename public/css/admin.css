@@ -42,8 +42,11 @@ input[type=text],input[type=email],input[type=password],input[type=search],input
 .table th,.table td{padding:.6rem .8rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
 .table th{background:var(--soft);font-size:.85rem}
 .table tr:last-child td{border-bottom:0}
-.actions{display:flex;gap:.8rem;align-items:center;white-space:nowrap}
-.actions form{margin:0}
+/* NOTE: never put display:flex on a <td> - it breaks the table row border. */
+.actions{white-space:nowrap}
+.actions > *{display:inline-block;margin:0 .8rem 0 0;vertical-align:middle}
+.actions form{margin-bottom:0}
+.table td:nth-child(5){white-space:nowrap}
 .badge{padding:.1rem .6rem;border-radius:99px;font-size:.8rem;background:#eee}
 .badge--published{background:#dff5e5;color:#17692b}
 .badge--pending{background:#fff0cc;color:#8a5a00}
@@ -64,6 +67,8 @@ input[type=text],input[type=email],input[type=password],input[type=search],input
 .form__grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:1.2rem}
 .box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:1rem;margin-bottom:1rem}
 .editor{background:#fff;min-height:320px;margin-bottom:1rem}
+/* Photos go through the "প্রধান ছবি" field (resized on the server), so hide Trix's attach button. */
+trix-toolbar .trix-button-group--file-tools{display:none}
 .thumb{max-width:100%;border-radius:6px;margin:.5rem 0}
 .danger-zone{margin-top:2rem}
 
