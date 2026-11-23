@@ -17,6 +17,7 @@
         <label>থাম্বনেইল ছবি (YouTube-এর জন্য ঐচ্ছিক — ফাঁকা রাখলে YouTube-এর ছবি আসবে; Facebook-এর জন্য বাধ্যতামূলক)
             <input type="file" name="thumbnail" accept="image/jpeg,image/png,image/webp" data-preview="#thumb-preview">
         </label>
+        @include('admin.partials.media-field', ['name' => 'thumbnail_media', 'file' => 'thumbnail'])
         @if ($video->thumb_url)
             <img id="thumb-preview" class="thumb" src="{{ $video->thumb_url }}" alt="" style="max-width:280px">
         @else

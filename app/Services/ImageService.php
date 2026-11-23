@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Media;
 use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -18,6 +19,17 @@ use RuntimeException;
 class ImageService
 {
     private const DISK = 'uploads';
+
+    /** Longest side of a stored photo (Admin -> সাইট সেটিংস -> ছবি ও মিডিয়া). */
+    public function mainWidth(): int
+    {
+        return max(600, (int) (setting('image_max_width') ?: config('portal.images.main_width')));
+    }
+
+    public function quality(): int
+    {
+        return min(95, max(40, (int) (setting('image_quality') ?: config('portal.images.quality'))));
+    }
 
     /** Reject absurd images before decoding (GD needs ~5 bytes per pixel in RAM). */
     private const MAX_PIXELS = 24_000_000;
@@ -47,8 +59,10 @@ class ImageService
         $ext = $webp ? 'webp' : 'jpg';
         $base = 'articles/'.now()->format('Y/m').'/'.Str::lower(Str::random(16));
 
-        $this->write($source, config('portal.images.main_width'), "$base.$ext", $webp);
+        $this->write($source, $this->mainWidth(), "$base.$ext", $webp);
         $this->write($source, config('portal.images.thumb_width'), "$base-thumb.$ext", $webp);
+
+        $this->register("$base.$ext", "$base-thumb.$ext", $file);
 
         return "$base.$ext";
     }
@@ -87,13 +101,83 @@ class ImageService
 
         $webp = function_exists('imagewebp');
         ob_start();
-        $webp ? imagewebp($canvas, null, 85) : imagepng($canvas);
+        $webp ? imagewebp($canvas, null, $this->quality() + 3) : imagepng($canvas);
         $binary = (string) ob_get_clean();
 
         $path = trim($dir, '/').'/'.Str::lower(Str::random(16)).($webp ? '.webp' : '.png');
         Storage::disk(self::DISK)->put($path, $binary);
 
+        $this->register($path, null, $file);
+
         return $path;
+    }
+
+    /**
+     * Re-compress an already stored image (the "image optimizer"). Keeps the new file only when it is
+     * clearly smaller (>= 5%) or when the old one was wider than allowed.
+     *
+     * @return int bytes saved (0 when nothing changed)
+     */
+    public function reencode(string $path, int $maxWidth, int $quality): int
+    {
+        $disk = Storage::disk(self::DISK);
+        if (! $disk->exists($path) || ! preg_match('/\.(webp|jpe?g)$/i', $path)) {
+            return 0;   // PNG logos etc. stay untouched (lossless, usually tiny)
+        }
+
+        $before = (int) $disk->size($path);
+        $source = @imagecreatefromstring((string) $disk->get($path));
+        if (! $source instanceof GdImage) {
+            return 0;
+        }
+
+        $w = imagesx($source);
+        $h = imagesy($source);
+        $newW = min($w, $maxWidth);
+        $newH = max(1, (int) round($h * ($newW / $w)));
+
+        $canvas = imagecreatetruecolor($newW, $newH);
+        imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
+        imagecopyresampled($canvas, $source, 0, 0, 0, 0, $newW, $newH, $w, $h);
+
+        ob_start();
+        preg_match('/\.webp$/i', $path) ? imagewebp($canvas, null, $quality) : imagejpeg($canvas, null, $quality);
+        $binary = (string) ob_get_clean();
+
+        if ($w > $maxWidth || strlen($binary) < $before * 0.95) {
+            $disk->put($path, $binary);
+
+            return max(0, $before - strlen($binary));
+        }
+
+        return 0;
+    }
+
+    /** Make the small version of a stored image (used when a library image is picked as a news photo). */
+    public function makeThumb(string $path): ?string
+    {
+        $thumb = self::thumbPath($path);
+        $disk = Storage::disk(self::DISK);
+        if ($thumb === $path || ! $disk->exists($path)) {
+            return null;
+        }
+        $source = @imagecreatefromstring((string) $disk->get($path));
+        if (! $source instanceof GdImage) {
+            return null;
+        }
+        $this->write($source, config('portal.images.thumb_width'), $thumb, (bool) preg_match('/\.webp$/i', $path));
+
+        return $thumb;
+    }
+
+    /** Every stored image also becomes a library entry. Never lets a library problem break an upload. */
+    private function register(string $path, ?string $thumb, UploadedFile $file): void
+    {
+        try {
+            app(MediaService::class)->record($path, $thumb, $file->getClientOriginalName(), auth()->id(), $this->quality());
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     public function delete(?string $path): void
@@ -101,8 +185,17 @@ class ImageService
         if (! $path) {
             return;
         }
-        $disk = Storage::disk(self::DISK);
-        $disk->delete([$path, self::thumbPath($path)]);
+        // Files that live in the media library belong to the library: they are removed there
+        // (the same image may be used by several articles, ads or the logo).
+        try {
+            if (Media::query()->where('path', $path)->exists()) {
+                return;
+            }
+        } catch (\Throwable) {
+            // library table not created yet (very old install) - fall through
+        }
+
+        Storage::disk(self::DISK)->delete([$path, self::thumbPath($path)]);
     }
 
     public static function thumbPath(string $path): string
@@ -123,7 +216,7 @@ class ImageService
         imagecopyresampled($canvas, $source, 0, 0, 0, 0, $newW, $newH, $w, $h);
 
         ob_start();
-        $quality = (int) config('portal.images.quality');
+        $quality = $this->quality();
         $webp ? imagewebp($canvas, null, $quality) : imagejpeg($canvas, null, $quality);
         $binary = (string) ob_get_clean();
 

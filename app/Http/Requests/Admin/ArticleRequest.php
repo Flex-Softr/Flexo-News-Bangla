@@ -23,6 +23,7 @@ class ArticleRequest extends FormRequest
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
             'excerpt' => ['nullable', 'string', 'max:400'],
             'body' => ['required', 'string', 'min:20'],
+            'image_media' => ['nullable', 'integer', 'exists:media,id'],
             'image' => [
                 'nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp',
                 'max:'.config('portal.images.max_upload_kb'),

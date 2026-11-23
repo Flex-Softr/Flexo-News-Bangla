@@ -132,7 +132,7 @@ class ArticleManagementTest extends TestCase
         $this->assertNotNull($article->image_path);
         Storage::disk('uploads')->assertExists($article->image_path);
         Storage::disk('uploads')->assertExists(\App\Services\ImageService::thumbPath($article->image_path));
-        $this->assertSame(1200, getimagesizefromstring(Storage::disk('uploads')->get($article->image_path))[0]);
+        $this->assertSame(1600, getimagesizefromstring(Storage::disk('uploads')->get($article->image_path))[0]);
     }
 
     public function test_non_image_upload_is_rejected(): void

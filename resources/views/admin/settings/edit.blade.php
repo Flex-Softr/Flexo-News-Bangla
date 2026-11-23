@@ -60,6 +60,7 @@
                                 <label>{{ $field['label'] }}
                                     <input type="file" name="{{ $key }}" accept="image/png,image/jpeg,image/webp" data-preview="#prev-{{ $key }}">
                                 </label>
+                                @include('admin.partials.media-field', ['name' => $key.'_media', 'file' => $key])
                                 <img id="prev-{{ $key }}" class="image-field__preview" @if ($current) src="{{ upload_url($current) }}" @else hidden @endif alt="">
                                 @if ($current)
                                     <label class="check"><input type="checkbox" name="remove_{{ $key }}" value="1"> বর্তমান ছবি সরান</label>

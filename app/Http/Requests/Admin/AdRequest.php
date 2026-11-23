@@ -20,6 +20,7 @@ class AdRequest extends FormRequest
             'title' => ['required', 'string', 'max:120'],
             'slot' => ['required', Rule::enum(AdSlot::class)],
             'type' => ['required', Rule::in(['image', 'code'])],
+            'image_media' => ['nullable', 'integer', 'exists:media,id'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.config('portal.images.max_upload_kb')],
             'link_url' => ['nullable', 'url', 'max:500'],
             'new_tab' => ['nullable', 'boolean'],

@@ -5,6 +5,7 @@ namespace App\Actions\Articles;
 use App\Models\Article;
 use App\Models\User;
 use App\Services\ImageService;
+use App\Services\MediaService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -16,6 +17,7 @@ class UpdateArticle
         private readonly BuildArticleAttributes $buildAttributes,
         private readonly SyncArticleTags $syncTags,
         private readonly ImageService $images,
+        private readonly MediaService $media,
     ) {}
 
     /** @param  array<string, mixed>  $input  validated form data */
@@ -30,6 +32,9 @@ class UpdateArticle
             } catch (RuntimeException $e) {
                 throw ValidationException::withMessages(['image' => $e->getMessage()]);
             }
+        } else {
+            // a photo picked from the media library instead of a new upload
+            $newImage = $this->media->pathFor($input['image_media'] ?? null, needThumb: true);
         }
 
         try {

@@ -32,6 +32,7 @@
             ['অ্যানালিটিক্স', 'admin.analytics', ['admin.analytics'], 'analytics', $user->isNewsDesk()],
         ]],
         'content' => ['label' => 'কনটেন্ট', 'items' => [
+            ['মিডিয়া', 'admin.media.index', ['admin.media.*'], 'photocard'],
             ['বিভাগ ও মেনু', 'admin.categories.index', ['admin.categories.*'], 'categories', $user->can('manage-categories')],
             ['ভিডিও', 'admin.videos.index', ['admin.videos.*'], 'video', $user->can('manage-videos')],
             ['বিজ্ঞাপন', 'admin.ads.index', ['admin.ads.*'], 'ads', $user->can('manage-ads')],

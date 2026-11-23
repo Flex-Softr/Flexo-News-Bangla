@@ -43,6 +43,8 @@ class UpdateSettings
                     if ($request->hasFile($key)) {
                         $values[$key] = $this->images->storeImage($request->file($key), 'branding', $field['width'] ?? 800);
                         $this->images->delete($current);
+                    } elseif ($request->filled("{$key}_media")) {
+                        $values[$key] = app(\App\Services\MediaService::class)->pathFor($request->input("{$key}_media")) ?? $current;
                     } elseif ($request->boolean("remove_$key")) {
                         $this->images->delete($current);
                         $values[$key] = null;

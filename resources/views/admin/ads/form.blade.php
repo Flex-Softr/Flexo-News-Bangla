@@ -32,6 +32,7 @@
             <label>ব্যানার ছবি
                 <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="#ad-preview">
             </label>
+            @include('admin.partials.media-field', ['name' => 'image_media', 'file' => 'image'])
             <img id="ad-preview" class="thumb" @if ($ad->image_url) src="{{ $ad->image_url }}" @else hidden @endif alt="" style="max-width:100%">
             <label>ক্লিক করলে যে লিংকে যাবে
                 <input type="url" name="link_url" value="{{ old('link_url', $ad->link_url) }}" placeholder="https://">

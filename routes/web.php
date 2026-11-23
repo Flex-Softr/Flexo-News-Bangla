@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HomeLayoutController;
 use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Controllers\Admin\ReorderController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VideoController;
@@ -40,6 +41,17 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
     Route::get('/articles/{article}/preview', [ArticleController::class, 'preview'])
         ->name('articles.preview');
     Route::resource('articles', ArticleController::class)->except('show');
+
+    // Media library: every staff member may upload and pick; policy limits who may change/delete what
+    Route::get('/media', [MediaController::class, 'index'])->name('media.index');
+    Route::post('/media', [MediaController::class, 'store'])->name('media.store');
+    Route::post('/media/bulk-delete', [MediaController::class, 'bulkDestroy'])->name('media.bulk-delete');
+    Route::get('/media/optimizable', [MediaController::class, 'optimizable'])->name('media.optimizable');
+    Route::post('/media/optimize', [MediaController::class, 'optimize'])->name('media.optimize');
+    Route::post('/media/sync', [MediaController::class, 'sync'])->name('media.sync');
+    Route::get('/media/{media}/usage', [MediaController::class, 'usage'])->name('media.usage');
+    Route::patch('/media/{media}', [MediaController::class, 'update'])->name('media.update');
+    Route::delete('/media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
 
     Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('/password', [PasswordController::class, 'update'])->name('password.update');

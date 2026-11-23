@@ -29,6 +29,11 @@ class SettingsRequest extends FormRequest
             };
         }
 
+        // an image can also be chosen from the media library
+        foreach (collect(config('settings.fields'))->filter(fn ($f) => ($f['type'] ?? null) === 'image') as $key => $field) {
+            $rules[$key.'_media'] = ['nullable', 'integer', 'exists:media,id'];
+        }
+
         return $rules;
     }
 

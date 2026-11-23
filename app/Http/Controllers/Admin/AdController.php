@@ -77,6 +77,8 @@ class AdController extends Controller
             if (! $isCode && $request->hasFile('image')) {
                 $this->images->delete($ad->image_path);
                 $ad->image_path = $this->images->storeImage($request->file('image'), 'ads', 1200);
+            } elseif (! $isCode && $request->filled('image_media')) {
+                $ad->image_path = app(\App\Services\MediaService::class)->pathFor($request->input('image_media')) ?? $ad->image_path;
             }
         } catch (RuntimeException $e) {
             return back()->withInput()->withErrors(['image' => $e->getMessage()]);

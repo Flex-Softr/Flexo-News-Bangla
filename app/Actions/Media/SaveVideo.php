@@ -31,6 +31,8 @@ class SaveVideo
         if ($thumbnail) {
             $this->images->delete($video->thumbnail_path);
             $video->thumbnail_path = $this->images->storeImage($thumbnail, 'videos', 720);
+        } elseif (! empty($data['thumbnail_media'])) {
+            $video->thumbnail_path = app(\App\Services\MediaService::class)->pathFor($data['thumbnail_media']) ?? $video->thumbnail_path;
         }
 
         $video->save();

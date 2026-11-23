@@ -78,6 +78,7 @@
             <label>প্রধান ছবি (JPG/PNG/WebP, সর্বোচ্চ {{ bn_digits(config('portal.images.max_upload_kb') / 1024) }} MB)
                 <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
             </label>
+            @include('admin.partials.media-field', ['name' => 'image_media', 'file' => 'image'])
             @if ($article->image_path)
                 <img class="thumb" src="{{ $article->thumb_url }}" alt="">
                 <label class="check"><input type="checkbox" name="remove_image" value="1"> ছবি সরিয়ে ফেলুন</label>

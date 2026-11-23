@@ -18,6 +18,7 @@ class VideoRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:200'],
             'video_url' => ['required', 'url', 'max:500'],
+            'thumbnail_media' => ['nullable', 'integer', 'exists:media,id'],
             'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('portal.images.max_upload_kb')],
             'description' => ['nullable', 'string', 'max:2000'],
             'is_published' => ['nullable', 'boolean'],
@@ -38,7 +39,7 @@ class VideoRequest extends FormRequest
             }
             // Facebook gives us no thumbnail, so one must be uploaded.
             $existing = $this->route('video')?->thumbnail_path;
-            if ($parsed['provider'] === 'facebook' && ! $this->hasFile('thumbnail') && ! $existing) {
+            if ($parsed['provider'] === 'facebook' && ! $this->hasFile('thumbnail') && ! $this->filled('thumbnail_media') && ! $existing) {
                 $validator->errors()->add('thumbnail', 'Facebook ভিডিওর জন্য থাম্বনেইল ছবি আপলোড করুন।');
             }
         }];

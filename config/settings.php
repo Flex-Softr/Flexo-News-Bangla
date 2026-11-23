@@ -19,12 +19,17 @@ return [
         'fonts' => 'ফন্ট',
         'layout' => 'হোম পেজ ও পেজিনেশন',
         'contact' => 'যোগাযোগ ও সোশ্যাল',
+        'media' => 'ছবি ও মিডিয়া',
         'footer' => 'ফুটার',
         'seo' => 'SEO ও অ্যানালিটিক্স',
         'push' => 'পুশ নোটিফিকেশন',
     ],
 
     'fields' => [
+        // ---- images (used on every upload; "image optimizer" in Admin -> মিডিয়া re-applies them to old photos)
+        'image_max_width' => ['group' => 'media', 'type' => 'number', 'label' => 'ছবির সর্বোচ্চ চওড়া (px) — এর বেশি হলে ছোট হয়ে সংরক্ষিত হয়', 'default' => 1600, 'min' => 800, 'max' => 3000],
+        'image_quality' => ['group' => 'media', 'type' => 'number', 'label' => 'ছবির কোয়ালিটি (৫০-৯৫; কম = ফাইল ছোট, দ্রুত লোড)', 'default' => 82, 'min' => 50, 'max' => 95],
+
         // ---- general
         'site_name' => ['group' => 'general', 'type' => 'text', 'label' => 'সাইটের নাম', 'default' => 'বাংলা নিউজ', 'max' => 80],
         'site_tagline' => ['group' => 'general', 'type' => 'text', 'label' => 'ট্যাগলাইন', 'default' => 'সাফল্যের গল্প, সবার আগে', 'max' => 120],

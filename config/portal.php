@@ -49,10 +49,10 @@ return [
 
     'images' => [
         // Larger edge in pixels for the main image and the thumbnail.
-        'main_width' => 1200,
+        'main_width' => 1600,
         'thumb_width' => 480,
-        'quality' => 80,
-        'max_upload_kb' => 4096,
+        'quality' => 82,
+        'max_upload_kb' => 8192,
     ],
 
     // Read through config (not env()) so it still works after `php artisan config:cache`.
