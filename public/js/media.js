@@ -301,6 +301,21 @@
     }
     Array.prototype.forEach.call(document.querySelectorAll('[data-media-field]'), initField);
 
+    /* ---- plain file inputs (article image, ad, video thumbnail, logo ...): shrink in the browser too */
+    Array.prototype.forEach.call(document.querySelectorAll('input[type=file][accept*="image/"]'), function (inp) {
+        if (inp.closest('.ml') || inp.hidden) { return; }
+        inp.addEventListener('change', function () {
+            if (inp.__busy || !inp.files.length || !window.DataTransfer) { return; }
+            var f = inp.files[0];
+            compress(f).then(function (small) {
+                if (small === f) { return; }
+                var dt = new DataTransfer(); dt.items.add(small);
+                inp.__busy = true; inp.files = dt.files; inp.__busy = false;
+                toast('ছবি ছোট করা হয়েছে: ' + fmt(f.size) + ' → ' + fmt(small.size));
+            });
+        });
+    });
+
     /* ------------------------------------------------------------------ the library page */
     var app = document.getElementById('media-app');
     if (app) { window.MEDIA_MONTHS = []; try { window.MEDIA_MONTHS = JSON.parse(app.getAttribute('data-months') || '[]'); } catch (e) { /* ignore */ } new Library(app, { manage: true, onDeleted: refreshStats }); }
