@@ -64,6 +64,7 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
         Route::get('/system', [SystemController::class, 'index'])->name('system');
         Route::post('/system/migrate', [SystemController::class, 'migrate'])->name('system.migrate');
         Route::post('/system/cache', [SystemController::class, 'clearCache'])->name('system.cache');
+        Route::post('/system/optimize', [SystemController::class, 'optimize'])->name('system.optimize');
         Route::get('/fonts', [FontController::class, 'index'])->name('fonts.index');
         Route::post('/fonts', [FontController::class, 'store'])->name('fonts.store');
         Route::delete('/fonts/{font}', [FontController::class, 'destroy'])->name('fonts.destroy');

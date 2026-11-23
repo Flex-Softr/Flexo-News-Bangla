@@ -28,6 +28,9 @@ class PageCache
     public function flush(): void
     {
         Cache::forever(self::VERSION_KEY, Str::random(8));
+
+        // old-version files are never read again, so sweep them (after the response, at most every 10 min)
+        defer(fn () => app(CachePruner::class)->pruneIfDue());
     }
 
     public function key(string $name): string

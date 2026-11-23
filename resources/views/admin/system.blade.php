@@ -20,7 +20,9 @@
         <div style="display:flex;gap:.6rem;flex-wrap:wrap">
             <form method="post" action="{{ route('admin.system.migrate') }}">@csrf<button class="btn" type="submit">ডাটাবেস আপডেট চালান</button></form>
             <form method="post" action="{{ route('admin.system.cache') }}">@csrf<button class="btn btn--ghost" type="submit">ক্যাশ পরিষ্কার করুন</button></form>
+            <form method="post" action="{{ route('admin.system.optimize') }}">@csrf<button class="btn btn--ghost" type="submit">সাইট ফাস্ট করুন</button></form>
         </div>
+        <p class="hint">গতি অপটিমাইজেশন: <b style="color:{{ $optimized ? '#1d9d57' : '#d98a00' }}">{{ $optimized ? 'চালু আছে ✓' : 'এখনো চালু নেই' }}</b>। <code>.env</code> ফাইল হাতে বদলালে বা কোড ফাইল বদলালে "সাইট ফাস্ট করুন" একবার চাপুন।</p>
         <p class="hint">নতুন ভার্সনের ZIP আপলোড করে ফাইল রিপ্লেস করার পর "ডাটাবেস আপডেট চালান" চাপুন। আপনার ছবি, সেটিংস ও <code>.env</code> অক্ষত থাকে।</p>
     </section>
 

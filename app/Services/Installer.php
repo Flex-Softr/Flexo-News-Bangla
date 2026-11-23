@@ -164,6 +164,9 @@ class Installer
         $this->writeLock();
         Cache::flush();
         config(['cache.default' => $previousCache]);
+
+        // now that .env exists, switch on the production caches (failure is harmless)
+        app(SiteOptimizer::class)->run();
     }
 
     /** @param array<string, mixed> $data */
