@@ -444,3 +444,27 @@ html.mp-open body{overflow:hidden}
 .locpick__list button:hover{background:#f3f5f8}
 .locs-edit{flex-wrap:nowrap}
 .locs-edit input[type=text]{flex:1;min-width:10rem}
+
+/* menu builder */
+.mb{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:1rem;align-items:start}
+@media(max-width:900px){.mb{grid-template-columns:1fr}}
+.mb__add h3{margin:1rem 0 .4rem;font-size:1rem}
+.mb__add input[type=text],.mb__add input[type=search]{width:100%;margin-bottom:.4rem}
+.mb__cats,.mb__results{display:flex;flex-direction:column;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.mb__results:empty{display:none}
+.mb__cats button,.mb__results button{text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:.4rem .6rem;cursor:pointer;font:inherit}
+.mb__cats button:hover,.mb__results button:hover{background:#f3f5f8}
+.mb__list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.mb__item{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);border-radius:8px;padding:.45rem .6rem;background:#fff;position:relative}
+.mb__d1{margin-left:1.6rem;background:#fafbfc}.mb__d2{margin-left:3.2rem;background:#f5f6f8}
+.mb__item.is-off{opacity:.55}.mb__item.is-drag{opacity:.4}
+.mb__item.drop-before{box-shadow:0 -3px 0 var(--brand)}.mb__item.drop-inside{box-shadow:0 3px 0 var(--brand);outline:2px dashed var(--brand);outline-offset:-2px}
+.mb__handle{cursor:grab;color:#8a929c;font-size:1.2rem;user-select:none}
+.mb__type{font-size:.75rem;background:#eef1f5;border-radius:99px;padding:.1rem .55rem;white-space:nowrap}
+.mb__main{flex:1;min-width:0;display:grid;gap:.2rem}
+.mb__main input{width:100%}
+.mb__chk{font-size:.85rem;white-space:nowrap;margin:0;font-weight:400}
+.mb__tools{display:flex;gap:.2rem}
+.mb__btn{border:1px solid var(--line);background:#fff;border-radius:6px;width:1.9rem;height:1.9rem;cursor:pointer;line-height:1}
+.mb__btn:disabled{opacity:.3;cursor:default}
+@media(max-width:700px){.mb__item{flex-wrap:wrap}.mb__d1{margin-left:.8rem}.mb__d2{margin-left:1.6rem}}

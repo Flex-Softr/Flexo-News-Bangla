@@ -53,24 +53,7 @@
         <button type="button" class="icon-btn" data-drawer-close aria-label="বন্ধ করুন">✕</button>
     </div>
     <ul class="drawer__list">
-        @foreach ($menuCategories as $menuCategory)
-            <li>
-                @if ($menuCategory->children->isNotEmpty())
-                    <details>
-                        <summary>{{ $menuCategory->name }}</summary>
-                        <ul>
-                            <li><a href="{{ route('category.show', ['category' => $menuCategory->slug]) }}">সব {{ $menuCategory->name }}</a></li>
-                            @foreach ($menuCategory->children as $child)
-                                <li><a href="{{ route('category.show', ['category' => $child->slug]) }}">{{ $child->name }}</a></li>
-                            @endforeach
-                        </ul>
-                    </details>
-                @else
-                    <a href="{{ route('category.show', ['category' => $menuCategory->slug]) }}">{{ $menuCategory->name }}</a>
-                @endif
-            </li>
-        @endforeach
-        <li><a href="{{ route('videos') }}">ভিডিও</a></li>
+        @include('partials.drawer-items', ['nodes' => $navTree])
     </ul>
     <div class="drawer__foot">{{ bn_fulldate(now()) }}</div>
 </aside>
@@ -132,6 +115,7 @@
 
 @stack('scripts')
 <script src="{{ asset('js/site.js') }}?v={{ filemtime(public_path('js/site.js')) }}" defer></script>
+<script src="{{ asset('js/nav.js') }}?v={{ filemtime(public_path('js/nav.js')) }}" defer></script>
 <script src="{{ asset('js/location.js') }}?v={{ filemtime(public_path('js/location.js')) }}" defer></script>
 </body>
 </html>

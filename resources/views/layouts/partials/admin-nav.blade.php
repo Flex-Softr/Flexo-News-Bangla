@@ -41,6 +41,7 @@
             ['বিজ্ঞাপন', 'admin.ads.index', ['admin.ads.*'], 'ads', $user->can('manage-ads')],
         ]],
         'design' => ['label' => 'ডিজাইন', 'items' => [
+            ['হেডার মেনু', 'admin.menu.edit', ['admin.menu.*'], 'categories', $user->can('manage-categories')],
             ['হোম সাজান', 'admin.home-layout.edit', ['admin.home-layout.*'], 'layout', $user->can('manage-categories')],
             ['থিম ও হেডার', 'admin.theme.edit', ['admin.theme.*'], 'theme', $user->can('manage-settings')],
             ['ফটো কার্ড', 'admin.photocard.edit', ['admin.photocard.*'], 'photocard', $user->can('manage-settings')],

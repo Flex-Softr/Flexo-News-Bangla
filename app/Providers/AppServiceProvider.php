@@ -42,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
         // Public layout needs the category menu on every page.
         View::composer('layouts.site', function ($view) {
             $view->with('menuCategories', $this->app->make(HomepageService::class)->menu());
+            $view->with('navTree', $this->app->make(\App\Services\NavigationService::class)->tree());
         });
     }
 

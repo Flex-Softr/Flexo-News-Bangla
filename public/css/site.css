@@ -425,3 +425,24 @@ main img, .card__media, .top__media, .vcard__media { border-radius: var(--radius
 .archive-page .archive-form { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: end; }
 .archive-summary { margin: .4rem 0 1rem; }
 @media (max-width: 640px) { .locfeed__grid { grid-template-columns: 1fr; } }
+
+/* ------------------------------------------------ header drop-downs (menu > sub-menu > nested) */
+.nav__item { display: flex; flex: none; align-items: stretch; }
+.nav__item > a { flex: none; }
+.nav__caret { border: 0; background: none; padding: 0 .55rem 0 0; margin-left: -.55rem; cursor: pointer; color: var(--nav-fg, var(--ink)); font-size: .85rem; line-height: 1; }
+.nav__caret:hover, .nav__item.is-open .nav__caret { color: var(--nav-hover, var(--brand)); }
+.navpanel { position: fixed; z-index: 60; min-width: 200px; max-width: min(320px, 92vw); background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--brand); box-shadow: 0 10px 28px rgba(0,0,0,.16); border-radius: 0 0 var(--radius) var(--radius); }
+.navsub { list-style: none; margin: 0; padding: .3rem 0; }
+.navsub li { position: relative; display: flex; align-items: stretch; flex-wrap: wrap; }
+.navsub li > a { flex: 1; padding: .55rem 1rem; color: var(--ink); font-size: 1.02rem; font-weight: 500; }
+.navsub li > a:hover { color: var(--brand); background: var(--soft); }
+.navsub__toggle { border: 0; background: none; padding: 0 .8rem; cursor: pointer; font-size: 1.2rem; color: #777; }
+.navsub .navsub { display: none; background: #fff; }
+.navsub li.is-open > .navsub { display: block; flex: 0 0 100%; padding-left: .8rem; border-top: 1px solid var(--line); background: var(--soft); }
+@media (hover: hover) {
+    .navsub li:hover > .navsub { display: block; position: absolute; left: 100%; top: -.3rem; min-width: 200px; background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--brand); box-shadow: 0 10px 28px rgba(0,0,0,.16); padding: .3rem 0; margin: 0; flex: none; }
+    .navpanel--left .navsub li:hover > .navsub { left: auto; right: 100%; }
+}
+/* slide-out menu: deeper levels */
+.drawer__list details details summary { padding-left: 2.2rem; font-size: 1.02rem; font-weight: 500; }
+.drawer__list details details ul li a { padding-left: 3.2rem; }

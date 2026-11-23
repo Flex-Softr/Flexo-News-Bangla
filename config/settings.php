@@ -76,6 +76,7 @@ return [
         'home_loc_style' => ['hidden' => true, 'group' => 'location', 'type' => 'select', 'label' => 'ধরন', 'default' => 'tabs', 'options' => ['tabs' => 'ট্যাব', 'filter' => 'ফিল্টার (ড্রপডাউন)']],
         'home_loc_after' => ['hidden' => true, 'group' => 'location', 'type' => 'number', 'label' => 'কয়টি ব্লকের পরে বসবে (০ = সবার উপরে)', 'default' => 1, 'min' => 0, 'max' => 50],
         'home_loc_limit' => ['hidden' => true, 'group' => 'location', 'type' => 'number', 'label' => 'প্রতিবার কয়টি সংবাদ', 'default' => 6, 'min' => 3, 'max' => 12],
+        'menu_mode' => ['hidden' => true, 'group' => 'location', 'type' => 'select', 'label' => 'হেডার মেনুর ধরন', 'default' => 'auto', 'options' => ['auto' => 'অটো (বিভাগ থেকে)', 'custom' => 'কাস্টম (মেনু বিল্ডার)']],
         'sidebar_archive' => ['hidden' => true, 'group' => 'location', 'type' => 'toggle', 'label' => 'ডান পাশে আর্কাইভ উইজেট', 'default' => true],
 
         // ---- fonts (dropdown lists come from config/fonts.php + Admin -> ফন্ট uploads)

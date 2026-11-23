@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Controllers\Admin\ReorderController;
 use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VideoController;
@@ -72,6 +73,9 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
         Route::get('/home-layout', [HomeLayoutController::class, 'edit'])->name('home-layout.edit');
         Route::put('/home-layout', [HomeLayoutController::class, 'update'])->name('home-layout.update');
 
+        Route::get('/menu', [MenuController::class, 'edit'])->name('menu.edit');
+        Route::put('/menu', [MenuController::class, 'update'])->name('menu.update');
+        Route::post('/menu/seed', [MenuController::class, 'seed'])->name('menu.seed');
         Route::get('/locations/search', [LocationController::class, 'search'])->name('locations.search');
         Route::get('/locations/import', [LocationController::class, 'importForm'])->name('locations.import');
         Route::post('/locations/import', [LocationController::class, 'import'])->name('locations.import.store');

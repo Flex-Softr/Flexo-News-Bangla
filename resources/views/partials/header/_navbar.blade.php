@@ -8,11 +8,18 @@
             </a>
         @endif
         <div class="nav__scroll">
-            @foreach ($menuCategories as $menuCategory)
-                <a href="{{ route('category.show', ['category' => $menuCategory->slug]) }}"
-                   @class(['is-active' => request()->is('category/'.$menuCategory->slug)])>{{ $menuCategory->name }}</a>
+            @foreach ($navTree as $node)
+                @php $active = \App\Services\NavigationService::isActive($node); @endphp
+                @if ($node['children'])
+                    <span class="nav__item" data-sub>
+                        <a href="{{ $node['url'] }}" @class(['is-active' => $active]) @if ($node['new_tab']) target="_blank" rel="noopener" @endif>{{ $node['label'] }}</a>
+                        <button type="button" class="nav__caret" aria-label="{{ $node['label'] }} — সাব-মেনু" aria-expanded="false">▾</button>
+                        <template data-subtpl>@include('partials.nav-sub', ['nodes' => $node['children']])</template>
+                    </span>
+                @else
+                    <a href="{{ $node['url'] }}" @class(['is-active' => $active]) @if ($node['new_tab']) target="_blank" rel="noopener" @endif>{{ $node['label'] }}</a>
+                @endif
             @endforeach
-            <a href="{{ route('videos') }}" @class(['is-active' => request()->routeIs('videos', 'video.show')])>ভিডিও</a>
         </div>
         <div class="nav__tools">
             @if (setting('header_show_search'))
