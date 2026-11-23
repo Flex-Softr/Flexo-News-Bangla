@@ -20,3 +20,29 @@
     src: url('../fonts/noto-sans-bengali-latin-wght-normal.woff2') format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
 }
+
+/* ---- more self-hosted Bangla fonts (list/labels: config/fonts.php). Only downloaded when a page uses them. */
+@font-face { font-family: 'Hind Siliguri'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/hind-siliguri-400.woff2') format('woff2'); }
+@font-face { font-family: 'Hind Siliguri'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/hind-siliguri-500.woff2') format('woff2'); }
+@font-face { font-family: 'Hind Siliguri'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/hind-siliguri-600.woff2') format('woff2'); }
+@font-face { font-family: 'Hind Siliguri'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/hind-siliguri-700.woff2') format('woff2'); }
+@font-face { font-family: 'Anek Bangla'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/anek-bangla-bengali-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Anek Bangla'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/anek-bangla-bengali-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Baloo Da 2'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/baloo-da-2-bengali-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Baloo Da 2'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/baloo-da-2-bengali-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'SolaimanLipi'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/solaiman-lipi-400.woff2') format('woff2'); }
+@font-face { font-family: 'SolaimanLipi'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/solaiman-lipi-700.woff2') format('woff2'); }
+@font-face { font-family: 'Kalpurush'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/kalpurush-400.woff2') format('woff2'); }
+@font-face { font-family: 'Nikosh'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/nikosh-400.woff2') format('woff2'); }
+@font-face { font-family: 'Siyam Rupali'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/siyam-rupali-400.woff2') format('woff2'); }
+@font-face { font-family: 'Noto Serif Bengali'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/noto-serif-bengali-bengali-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Noto Serif Bengali'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/noto-serif-bengali-bengali-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Tiro Bangla'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/tiro-bangla-bengali-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Li Badhon Bornoshoily'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/li-badhon-bornoshoily-400.woff2') format('woff2'); }
+@font-face { font-family: 'Li Badhon Bornoshoily'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/li-badhon-bornoshoily-700.woff2') format('woff2'); }
+@font-face { font-family: 'Li Subha Letterpress'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/li-subha-letterpress-400.woff2') format('woff2'); }
+@font-face { font-family: 'Atma'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/atma-bengali-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atma'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/atma-bengali-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Mina'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/mina-bengali-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Mina'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/mina-bengali-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Galada'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/galada-bengali-400-normal.woff2') format('woff2'); }

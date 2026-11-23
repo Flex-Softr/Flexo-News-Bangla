@@ -212,4 +212,66 @@ class PortalFeaturesTest extends TestCase
             'card' => UploadedFile::fake()->create('x.php', 5, 'text/x-php'),
         ])->assertStatus(422);
     }
+
+    public function test_font_roles_reach_the_public_css_and_saving_settings_keeps_card_choices(): void
+    {
+        $admin = $this->admin();
+        $this->actingAs($admin)->put(route('admin.photocard.update'), [
+            'card_template' => 'mono', 'card_size' => 'portrait', 'card_font' => 'solaiman-lipi', 'card_cta' => 'বিস্তারিত কমেন্টে',
+        ])->assertSessionHasNoErrors();
+
+        // the normal settings form must NOT wipe the card choices
+        $this->actingAs($admin)->put(route('admin.settings.update'), ['site_name' => 'টেস্ট', 'font_heading' => 'hind-siliguri', 'font_body' => 'kalpurush', 'font_secondary' => 'noto-sans'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('mono', setting('card_template'));
+
+        $html = $this->get('/')->getContent();
+        $this->assertStringContainsString('--font-head:"Hind Siliguri"', $html);
+        $this->assertStringContainsString('--font:"Kalpurush"', $html);
+
+        $this->actingAs($admin)->put(route('admin.settings.update'), ['font_body' => 'no-such-font'])->assertSessionHasErrors('font_body');
+    }
+
+    public function test_admin_can_upload_and_delete_a_font_but_not_while_it_is_in_use(): void
+    {
+        $admin = $this->admin();
+        $ttf = tempnam(sys_get_temp_dir(), 'f');
+        file_put_contents($ttf, "\x00\x01\x00\x00".str_repeat('a', 200));
+
+        $this->actingAs($admin)->post(route('admin.fonts.store'), [
+            'name' => 'লি স্বাধীনতা', 'file' => new UploadedFile($ttf, 'x.ttf', 'application/octet-stream', null, true),
+        ])->assertSessionHasNoErrors();
+        $font = \App\Models\CustomFont::firstOrFail();
+        $this->assertTrue(app(\App\Services\FontService::class)->exists($font->key()));
+        $this->assertStringContainsString('@font-face', $this->get('/')->getContent());
+
+        $this->actingAs($admin)->put(route('admin.photocard.update'), ['card_template' => 'classic', 'card_size' => 'square', 'card_font' => $font->key()])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->delete(route('admin.fonts.destroy', $font))->assertSessionHasErrors('font');
+
+        $this->actingAs($admin)->put(route('admin.photocard.update'), ['card_template' => 'classic', 'card_size' => 'square', 'card_font' => 'noto-sans']);
+        $this->actingAs($admin)->delete(route('admin.fonts.destroy', $font))->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('custom_fonts', 0);
+        @unlink($ttf);
+    }
+
+    public function test_font_upload_rejects_fake_fonts_and_non_admins(): void
+    {
+        $fake = UploadedFile::fake()->createWithContent('evil.ttf', '<?php echo 1;');
+        $this->actingAs($this->admin())->post(route('admin.fonts.store'), ['name' => 'x', 'file' => $fake])->assertSessionHasErrors('file');
+
+        $editor = User::factory()->create(['role' => UserRole::Editor->value, 'is_active' => true]);
+        $this->actingAs($editor)->get(route('admin.fonts.index'))->assertForbidden();
+        $this->actingAs($editor)->get(route('admin.photocard.edit'))->assertForbidden();
+    }
+
+    public function test_changing_the_card_design_makes_stored_cards_stale(): void
+    {
+        $article = Article::factory()->create();
+        Article::query()->whereKey($article->id)->toBase()->update(['card_path' => 'cards/x.jpg', 'card_for' => $article->updated_at->format('Y-m-d H:i:s')]);
+        $this->assertFalse($article->fresh()->cardIsStale());
+
+        $this->actingAs($this->admin())->put(route('admin.photocard.update'), ['card_template' => 'quote', 'card_size' => 'square', 'card_font' => 'noto-sans']);
+        $this->assertTrue($article->fresh()->cardIsStale());
+        $this->actingAs($this->admin())->get(route('admin.photocard.edit'))->assertOk()->assertSee('data-template="overlay"', false);
+    }
 }

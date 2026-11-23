@@ -9,6 +9,7 @@
     <title>@yield('title', 'অ্যাডমিন') | {{ setting('site_name') }}</title>
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}?v={{ filemtime(public_path('css/fonts.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+    <style>{!! app(\App\Services\FontService::class)->customFaceCss() !!}</style>
     @stack('head')
 </head>
 <body class="admin">
@@ -32,6 +33,8 @@
             <a href="{{ route('admin.ads.index') }}" @class(['is-active' => request()->routeIs('admin.ads.*')])>বিজ্ঞাপন</a>
         @endcan
         @can('manage-settings')
+            <a href="{{ route('admin.photocard.edit') }}" @class(['is-active' => request()->routeIs('admin.photocard.*')])>ফটো কার্ড</a>
+            <a href="{{ route('admin.fonts.index') }}" @class(['is-active' => request()->routeIs('admin.fonts.*')])>ফন্ট</a>
             <a href="{{ route('admin.settings.edit') }}" @class(['is-active' => request()->routeIs('admin.settings.*')])>সাইট সেটিংস</a>
         @endcan
         @can('manage-users')

@@ -41,6 +41,20 @@
                                 </select>
                             </label>
                             @break
+                        @case('font')
+                            <label>{{ $field['label'] }}
+                                <select name="{{ $key }}" data-font-select>
+                                    @foreach (app(\App\Services\FontService::class)->grouped() as $kind => $opts)
+                                        <optgroup label="{{ $kind }}">
+                                            @foreach ($opts as $value => $label)
+                                                <option value="{{ $value }}" data-family="{{ app(\App\Services\FontService::class)->family($value) }}" @selected((string) old($key, $current) === (string) $value)>{{ $label }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <p class="font-sample" data-font-sample>বাংলাদেশের সফল মানুষের গল্প — ০১২৩৪৫৬৭৮৯</p>
+                            @break
                         @case('image')
                             <div class="image-field">
                                 <label>{{ $field['label'] }}

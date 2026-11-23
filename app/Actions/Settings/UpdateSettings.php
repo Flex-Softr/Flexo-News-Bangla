@@ -22,6 +22,10 @@ class UpdateSettings
         $values = [];
 
         foreach (config('settings.fields') as $key => $field) {
+            if ($field['hidden'] ?? false) {
+                continue; // saved by its own page, must not be reset here
+            }
+
             switch ($field['type']) {
                 case 'toggle':
                     $values[$key] = $request->boolean($key);

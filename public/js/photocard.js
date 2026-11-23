@@ -1,19 +1,25 @@
 /*
- * News photo card (1200x630 JPG), drawn in the browser with <canvas>.
+ * News photo card, drawn in the browser with <canvas> and saved as JPG.
  *
  * Why the browser and not PHP? The browser shapes Bangla correctly (conjuncts,
- * vowel signs); PHP's GD does not on most hosting. It also costs the server nothing.
+ * vowel signs) with ANY font, including the ones the admin uploads. PHP's GD
+ * cannot. It also costs the server nothing.
  *
- * Markup:   <button data-card-download data-card="{...json...}">
- *   click           -> draws the card and downloads it as a JPG
- *   data-card-auto  -> (staff only) draws it in the background and uploads it to the
- *                      server so it becomes the Facebook/WhatsApp preview image.
+ * PhotoCard.render(data, scale) -> Promise<Blob>
+ *   data.template : classic | gradient | panel | mono | quote | overlay
+ *   data.size     : square 1080x1080 | portrait 1080x1350 | landscape 1200x630
+ *
+ * Markup:  <button data-card-download data-card='{json}'>   click = download JPG
+ *          data-card-auto  (staff only) = draw the 1200x630 share image in the
+ *          background and upload it, so Facebook/WhatsApp show it as the preview.
  */
 (function () {
     'use strict';
 
-    var W = 1200, H = 630;
+    var SIZES = { square: [1080, 1080], portrait: [1080, 1350], landscape: [1200, 630] };
+    var GOLD = '#f2b705';
 
+    /* ---------------------------------------------------------------- helpers */
     function loadImage(src) {
         return new Promise(function (resolve, reject) {
             var img = new Image();
@@ -24,23 +30,8 @@
         });
     }
 
-    function fit(ctx, text, maxWidth, maxLines, sizes, weight) {
-        for (var i = 0; i < sizes.length; i++) {
-            ctx.font = weight + ' ' + sizes[i] + 'px "Noto Sans Bengali", sans-serif';
-            var lines = wrap(ctx, text, maxWidth);
-            if (lines.length <= maxLines) { return { size: sizes[i], lines: lines }; }
-        }
-        var size = sizes[sizes.length - 1];
-        ctx.font = weight + ' ' + size + 'px "Noto Sans Bengali", sans-serif';
-        var all = wrap(ctx, text, maxWidth).slice(0, maxLines);
-        var last = all[maxLines - 1];
-        while (ctx.measureText(last + '…').width > maxWidth && last.length > 1) { last = last.slice(0, -1); }
-        all[maxLines - 1] = last + '…';
-        return { size: size, lines: all };
-    }
-
     function wrap(ctx, text, maxWidth) {
-        var words = text.split(/\s+/), lines = [], line = '';
+        var words = String(text).split(/\s+/), lines = [], line = '';
         words.forEach(function (word) {
             var test = line ? line + ' ' + word : word;
             if (line && ctx.measureText(test).width > maxWidth) { lines.push(line); line = word; } else { line = test; }
@@ -49,84 +40,230 @@
         return lines;
     }
 
+    /** Largest font size (<= max) whose wrapped text fits the box. */
+    function fit(ctx, text, fontFn, maxW, maxH, max, min, lh) {
+        var size = max, lines;
+        for (; size >= min; size -= 2) {
+            ctx.font = fontFn(size);
+            lines = wrap(ctx, text, maxW);
+            if (lines.length * size * lh <= maxH) { return { size: size, lines: lines }; }
+        }
+        size = min; ctx.font = fontFn(size);
+        lines = wrap(ctx, text, maxW);
+        var maxLines = Math.max(1, Math.floor(maxH / (size * lh)));
+        if (lines.length > maxLines) {
+            lines = lines.slice(0, maxLines);
+            var last = lines[maxLines - 1];
+            while (last.length > 1 && ctx.measureText(last + '…').width > maxW) { last = last.slice(0, -1); }
+            lines[maxLines - 1] = last + '…';
+        }
+        return { size: size, lines: lines };
+    }
+
     function roundRect(ctx, x, y, w, h, r) {
         ctx.beginPath();
         ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
+        ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
         ctx.closePath();
     }
 
-    function render(d) {
-        var fontsReady = Promise.all([
-            document.fonts.load('800 56px "Noto Sans Bengali"', d.title),
-            document.fonts.load('500 28px "Noto Sans Bengali"', d.title)
-        ]).catch(function () { /* draw with the fallback font rather than fail */ });
+    /* ------------------------------------------------------------ render core */
+    function render(d, scale) {
+        var dim = SIZES[d.size] || SIZES.square, W = dim[0], H = dim[1];
+        var headF = d.fontHead || 'Noto Sans Bengali', bodyF = d.fontBody || 'Noto Sans Bengali';
+        var tail = ', "Noto Sans Bengali", sans-serif';
+        var head = function (wt) { return function (s) { return wt + ' ' + s + 'px "' + headF + '"' + tail; }; };
+        var body = function (wt) { return function (s) { return wt + ' ' + s + 'px "' + bodyF + '"' + tail; }; };
 
+        // make sure every font is really loaded before drawing (else the canvas uses a fallback)
+        var sample = (d.title || '') + (d.date || '') + (d.cta || '');
+        var fonts = Promise.all([
+            document.fonts.load('700 40px "' + headF + '"', sample), document.fonts.load('400 24px "' + headF + '"', sample),
+            document.fonts.load('700 24px "' + bodyF + '"', sample), document.fonts.load('400 24px "' + bodyF + '"', sample)
+        ]).catch(function () {});
         var photo = d.image ? loadImage(d.image).catch(function () { return null; }) : Promise.resolve(null);
         var logo = d.logo ? loadImage(d.logo).catch(function () { return null; }) : Promise.resolve(null);
 
-        return Promise.all([fontsReady, photo, logo]).then(function (r) {
+        return Promise.all([fonts, photo, logo]).then(function (r) {
             var img = r[1], logoImg = r[2];
             var canvas = document.createElement('canvas');
-            canvas.width = W; canvas.height = H;
+            canvas.width = Math.round(W * (scale || 1)); canvas.height = Math.round(H * (scale || 1));
             var ctx = canvas.getContext('2d');
-            var FOOT = 84;
+            ctx.scale(scale || 1, scale || 1);
+            ctx.textBaseline = 'alphabetic';
+            var C = d.color || '#c8102e', INK = '#14181d';
+            var P = Math.round(W * 0.05);   // outer padding
 
-            // background: photo "cover", or a brand-colour gradient when there is no photo
-            if (img) {
-                var s = Math.max(W / img.width, (H - FOOT) / img.height);
-                var iw = img.width * s, ih = img.height * s;
-                ctx.drawImage(img, (W - iw) / 2, (H - FOOT - ih) / 2, iw, ih);
-            } else {
-                var g = ctx.createLinearGradient(0, 0, W, H);
-                g.addColorStop(0, d.color); g.addColorStop(1, '#101418');
-                ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+            /* ---- drawing primitives ---- */
+            function photoBox(x, y, w, h, gray, radius) {
+                ctx.save();
+                if (radius) { roundRect(ctx, x, y, w, h, radius); ctx.clip(); } else { ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); }
+                if (img) {
+                    var s = Math.max(w / img.width, h / img.height), iw = img.width * s, ih = img.height * s;
+                    if (gray) { ctx.filter = 'grayscale(1) contrast(1.05)'; }
+                    ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+                    ctx.filter = 'none';
+                } else {
+                    var g = ctx.createLinearGradient(x, y, x + w, y + h);
+                    g.addColorStop(0, gray ? '#777' : C); g.addColorStop(1, '#101418');
+                    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+                    ctx.fillStyle = 'rgba(255,255,255,.08)';
+                    ctx.beginPath(); ctx.arc(x + w * .8, y + h * .3, h * .35, 0, 7); ctx.fill();
+                }
+                ctx.restore();
+            }
+            /** logo (or site name) inside a box; align: left | center | right */
+            function drawLogo(x, y, w, h, align, textColor, label) {
+                if (logoImg) {
+                    var s = Math.min(w / logoImg.width, h / logoImg.height), lw = logoImg.width * s, lh = logoImg.height * s;
+                    var lx = align === 'center' ? x + (w - lw) / 2 : align === 'right' ? x + w - lw : x;
+                    ctx.drawImage(logoImg, lx, y + (h - lh) / 2, lw, lh);
+                } else {
+                    var f = fit(ctx, label || d.site || '', head(800), w, h, h * 0.55, 12, 1.1);
+                    ctx.font = head(800)(f.size); ctx.fillStyle = textColor || C; ctx.textAlign = align;
+                    ctx.fillText(f.lines[0], align === 'center' ? x + w / 2 : align === 'right' ? x + w : x, y + h / 2 + f.size * 0.33);
+                    ctx.textAlign = 'left';
+                }
+            }
+            function text(str, x, y, fontFn, size, color, align) {
+                ctx.font = fontFn(size); ctx.fillStyle = color; ctx.textAlign = align || 'left';
+                ctx.fillText(str, x, y); ctx.textAlign = 'left';
+            }
+            /** headline lines inside box, vertically centred (or bottom-aligned) */
+            function headline(x, y, w, h, color, align, max, valign, wt) {
+                var f = fit(ctx, d.title || '', head(wt || 800), w, h, max, 22, 1.38), lh = f.size * 1.38;
+                var total = f.lines.length * lh, top = valign === 'bottom' ? y + h - total : y + (h - total) / 2;
+                ctx.font = head(wt || 800)(f.size); ctx.fillStyle = color; ctx.textAlign = align;
+                f.lines.forEach(function (line, i) {
+                    ctx.fillText(line, align === 'center' ? x + w / 2 : x, top + i * lh + f.size * 1.02);
+                });
+                ctx.textAlign = 'left';
+            }
+            function chip(label, x, y, size, bg, fg) {
+                ctx.font = body(700)(size);
+                var cw = ctx.measureText(label).width + size * 1.4, ch = size * 1.9;
+                ctx.fillStyle = bg; roundRect(ctx, x, y, cw, ch, size * 0.3); ctx.fill();
+                ctx.fillStyle = fg; ctx.fillText(label, x + size * 0.7, y + ch / 2 + size * 0.33);
+                return cw;
+            }
+            function shade(y0, y1, a0, a1, rgb) {
+                var g = ctx.createLinearGradient(0, y0, 0, y1);
+                g.addColorStop(0, 'rgba(' + rgb + ',' + a0 + ')'); g.addColorStop(1, 'rgba(' + rgb + ',' + a1 + ')');
+                ctx.fillStyle = g; ctx.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0));
+            }
+            var fs = Math.round(Math.min(W, H) * 0.028);   // footer font size
+            var landscape = W > H;
+
+            /* ------------------------------------------------ 1. classic (red band, framed photo) */
+            function classic() {
+                ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+                var hh = H * (landscape ? 0.14 : 0.1);
+                drawLogo(W * 0.3, hh * 0.12, W * 0.4, hh * 0.8, 'center');
+                var py = hh, ph = H * 0.5;
+                ctx.fillStyle = C; ctx.fillRect(0, py + ph * 0.55, W, H);   // red band starts behind the lower half of the photo
+                photoBox(P, py, W - 2 * P, ph, false, 10);
+                ctx.strokeStyle = GOLD; ctx.lineWidth = 6; roundRect(ctx, P, py, W - 2 * P, ph, 10); ctx.stroke();
+                var ty = py + ph + H * 0.02, th = H - ty - H * 0.1;
+                headline(P, ty, W - 2 * P, th, '#fff', 'center', Math.round(H * 0.07), 'middle');
+                var fy = H - H * 0.04;
+                text(d.date || '', P, fy, body(600), fs, '#fff');
+                text(d.cta || '', W / 2, fy, body(700), fs, '#fff', 'center');
+                text(d.host || '', W - P, fy, body(600), fs, '#fff', 'right');
             }
 
-            // dark gradient so the headline is readable on any photo
-            var shade = ctx.createLinearGradient(0, 90, 0, H - FOOT);
-            shade.addColorStop(0, 'rgba(0,0,0,0)'); shade.addColorStop(.55, 'rgba(0,0,0,.72)'); shade.addColorStop(1, 'rgba(0,0,0,.94)');
-            ctx.fillStyle = shade; ctx.fillRect(0, 0, W, H - FOOT);
-
-            // category chip
-            var top = 40;
-            if (d.category) {
-                ctx.font = '700 30px "Noto Sans Bengali", sans-serif';
-                var cw = ctx.measureText(d.category).width + 44;
-                ctx.fillStyle = d.color; roundRect(ctx, 48, top, cw, 54, 8); ctx.fill();
-                ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(d.category, 70, top + 29);
+            /* ------------------------------------------------ 2. gradient (dark fade, centred title) */
+            function gradient() {
+                var ph = H * 0.62;
+                photoBox(0, 0, W, ph, false);
+                ctx.fillStyle = '#0d0d0d'; ctx.fillRect(0, ph - 1, W, H - ph + 1);
+                shade(ph * 0.55, ph, 0, 1, '13,13,13');
+                var g = ctx.createLinearGradient(0, ph, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, C + 'aa');
+                ctx.fillStyle = g; ctx.fillRect(0, ph, W, H - ph);
+                if (d.category) { chip(d.category, P, P * 0.8, Math.round(H * 0.032), C, '#fff'); }
+                if (d.date) {
+                    ctx.font = body(700)(fs); var dw = ctx.measureText(d.date).width + fs * 2;
+                    ctx.fillStyle = 'rgba(0,0,0,.55)'; roundRect(ctx, W / 2 - dw / 2, ph - fs * 1.8, dw, fs * 2.2, fs); ctx.fill();
+                    text(d.date, W / 2, ph - fs * 0.25 + 1, body(700), fs, '#fff', 'center');
+                }
+                headline(P, ph + H * 0.03, W - 2 * P, H - ph - H * 0.03 - H * 0.12, '#fff', 'center', Math.round(H * 0.07), 'middle');
+                var fy = H - H * 0.045;
+                text(d.cta || '', P, fy - fs * 1.3, body(600), fs, 'rgba(255,255,255,.85)');
+                text(d.host || '', P, fy, body(600), fs, 'rgba(255,255,255,.85)');
+                ctx.fillStyle = 'rgba(255,255,255,.95)'; var lh = H * 0.075;
+                roundRect(ctx, W - P - W * 0.22, H - lh - H * 0.03, W * 0.22, lh, 10); ctx.fill();
+                drawLogo(W - P - W * 0.21, H - lh - H * 0.03 + lh * 0.12, W * 0.2, lh * 0.76, 'center');
             }
 
-            // headline (bottom-aligned above the footer), shrinks to fit 4 lines
-            var fitted = fit(ctx, d.title, W - 96, 4, [64, 58, 52, 46, 42, 38], 800);
-            var lh = Math.round(fitted.size * 1.32);
-            ctx.font = '800 ' + fitted.size + 'px "Noto Sans Bengali", sans-serif';
-            ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic';
-            ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 12;
-            var y = H - FOOT - 34 - (fitted.lines.length - 1) * lh;
-            fitted.lines.forEach(function (line, i) { ctx.fillText(line, 48, y + i * lh); });
-            ctx.shadowBlur = 0;
-
-            // footer band: logo/site name on the left, date + address on the right
-            ctx.fillStyle = '#fff'; ctx.fillRect(0, H - FOOT, W, FOOT);
-            ctx.fillStyle = d.color; ctx.fillRect(0, H - FOOT, W, 6);
-            ctx.textBaseline = 'middle';
-            if (logoImg) {
-                var lhgt = 52, lw = logoImg.width * (lhgt / logoImg.height);
-                ctx.drawImage(logoImg, 48, H - FOOT + 6 + (FOOT - 6 - lhgt) / 2, lw, lhgt);
-            } else {
-                ctx.fillStyle = d.color; ctx.font = '800 38px "Noto Sans Bengali", sans-serif';
-                ctx.fillText(d.site, 48, H - FOOT / 2 + 3);
+            /* ------------------------------------------------ 3. panel (photo + solid black panel) */
+            function panel() {
+                var ph = H * (landscape ? 0.58 : 0.6);
+                ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, W, H);
+                photoBox(0, 0, W, ph, false);
+                if (d.category) { chip(d.category, P, P * 0.8, Math.round(H * 0.03), C, '#fff'); }
+                var bw = W * 0.26, bh = H * 0.1;
+                ctx.fillStyle = '#050505'; roundRect(ctx, W / 2 - bw / 2, ph - bh / 2, bw, bh, 12); ctx.fill();
+                drawLogo(W / 2 - bw / 2 + 8, ph - bh / 2 + bh * 0.1, bw - 16, bh * 0.8, 'center', '#fff');
+                headline(P, ph + bh * 0.6, W - 2 * P, H - ph - bh * 0.6 - H * 0.09, '#fff', 'center', Math.round(H * 0.068), 'middle');
+                var fy = H - H * 0.035;
+                text('● ' + (d.cta || ''), P, fy, body(600), fs, '#cfcfcf');
+                text(d.host || '', W - P, fy, body(600), fs, '#cfcfcf', 'right');
             }
-            ctx.textAlign = 'right'; ctx.fillStyle = '#333';
-            ctx.font = '600 25px "Noto Sans Bengali", sans-serif';
-            ctx.fillText(d.date || '', W - 48, H - FOOT / 2 - 12);
-            ctx.fillStyle = '#777'; ctx.font = '500 22px "Noto Sans Bengali", sans-serif';
-            ctx.fillText(d.host || '', W - 48, H - FOOT / 2 + 20);
-            ctx.textAlign = 'left';
+
+            /* ------------------------------------------------ 4. mono (B/W photo, white base, round logo) */
+            function mono() {
+                ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+                var ph = H * 0.6;
+                photoBox(0, 0, W, ph, true);
+                var r = H * 0.068, cy = ph;
+                ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(W / 2, cy, r + 8, 0, 7); ctx.fill();
+                ctx.save(); ctx.beginPath(); ctx.arc(W / 2, cy, r, 0, 7); ctx.clip();
+                ctx.fillStyle = '#fff'; ctx.fillRect(W / 2 - r, cy - r, 2 * r, 2 * r);
+                drawLogo(W / 2 - r * 0.85, cy - r * 0.5, r * 1.7, r, 'center', null, (d.site || '').split(/\s+/)[0]);
+                ctx.restore();
+                headline(P, ph + r + H * 0.01, W - 2 * P, H - ph - r - H * 0.01 - H * 0.1, INK, 'center', Math.round(H * 0.066), 'middle', 700);
+                ctx.fillStyle = '#e3e6ea'; ctx.fillRect(P, H - H * 0.085, W - 2 * P, 2);
+                var fy = H - H * 0.035;
+                text(d.date || '', P, fy, body(600), fs, '#555');
+                text(d.cta || '', W / 2, fy, body(700), fs, C, 'center');
+                text(d.host || '', W - P, fy, body(600), fs, '#555', 'right');
+            }
+
+            /* ------------------------------------------------ 5. quote (white card, rounded photo, “ ” title) */
+            function quote() {
+                ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+                var bar = H * 0.095;
+                text(d.date || '', P, bar * 0.62, body(700), fs * 1.05, '#444');
+                drawLogo(W - P - W * 0.25, bar * 0.12, W * 0.25, bar * 0.76, 'right');
+                var py = bar, ph = H * (landscape ? 0.5 : 0.5);
+                ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+                ctx.fillStyle = '#fff'; roundRect(ctx, P * 0.8, py, W - 2 * P * 0.8, ph, 18); ctx.fill(); ctx.restore();
+                photoBox(P * 0.8, py, W - 2 * P * 0.8, ph, false, 18);
+                var tb = py + ph + H * 0.025, th = H - tb - H * 0.1;
+                var t = d.title || '';
+                var saved = d.title; d.title = '“' + t + '”';
+                headline(P, tb, W - 2 * P, th, INK, 'center', Math.round(H * 0.06), 'middle', 700);
+                d.title = saved;
+                ctx.fillStyle = C; ctx.fillRect(0, H - H * 0.07, W, H * 0.07);
+                text('« ' + (d.cta || '') + ' »', W / 2, H - H * 0.07 / 2 + fs * 0.33, body(700), fs * 1.1, '#fff', 'center');
+            }
+
+            /* ------------------------------------------------ 6. overlay (full photo, left headline) */
+            function overlay() {
+                var foot = H * 0.12;
+                photoBox(0, 0, W, H - foot, false);
+                shade(H * 0.2, H - foot, 0, 0.95, '0,0,0');
+                ctx.fillStyle = C; ctx.fillRect(0, 0, W, H * 0.012);
+                if (d.category) { chip(d.category, P, P * 0.8, Math.round(H * 0.036), C, '#fff'); }
+                headline(P, H * 0.34, W - 2 * P, H - foot - H * 0.34 - H * 0.04, '#fff', 'left', Math.round(H * 0.075), 'bottom');
+                ctx.fillStyle = '#fff'; ctx.fillRect(0, H - foot, W, foot);
+                ctx.fillStyle = C; ctx.fillRect(0, H - foot, W, 6);
+                drawLogo(P, H - foot + 12, W * 0.32, foot - 20, 'left');
+                text(d.date || '', W - P, H - foot * 0.52, body(700), fs * 1.05, '#333', 'right');
+                text((d.cta ? d.cta + ' · ' : '') + (d.host || ''), W - P, H - foot * 0.2, body(500), fs * 0.9, '#777', 'right');
+            }
+
+            ({ classic: classic, gradient: gradient, panel: panel, mono: mono, quote: quote, overlay: overlay }[d.template] || classic)();
 
             return new Promise(function (resolve, reject) {
                 canvas.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error('toBlob')); }, 'image/jpeg', 0.92);
@@ -134,9 +271,9 @@
         });
     }
 
+    /* ------------------------------------------------------------ download / upload */
     function download(blob, name) {
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
         a.href = url; a.download = name;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
@@ -150,9 +287,11 @@
             .then(function (res) { if (!res.ok) { throw new Error(res.status); } });
     }
 
+    /** the Facebook/WhatsApp preview is always the landscape version, whatever size is downloaded */
+    function shareImage(d) { return render(Object.assign({}, d, { size: 'landscape' })); }
+
     function data(el) { try { return JSON.parse(el.getAttribute('data-card')); } catch (e) { return null; } }
 
-    // click -> download
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-card-download]');
         if (!btn) { return; }
@@ -163,7 +302,10 @@
         btn.disabled = true; label.textContent = 'তৈরি হচ্ছে…';
         render(d).then(function (blob) {
             download(blob, d.file);
-            if (d.upload) { upload(blob, d.upload).then(function () { btn.removeAttribute('data-card-auto'); }).catch(function () {}); }
+            if (d.upload) {
+                shareImage(d).then(function (b) { return upload(b, d.upload); })
+                    .then(function () { btn.removeAttribute('data-card-auto'); }).catch(function () {});
+            }
         }).catch(function () {
             alert('কার্ড তৈরি করা যায়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
         }).then(function () { btn.disabled = false; label.textContent = old; });
@@ -176,7 +318,7 @@
         if (!el) { return; }
         var d = data(el);
         if (!d || !d.upload) { return next(); }
-        render(d).then(function (blob) { return upload(blob, d.upload); })
+        shareImage(d).then(function (blob) { return upload(blob, d.upload); })
             .then(function () { el.removeAttribute('data-card-auto'); el.classList.add('card-ready'); })
             .catch(function () { /* try again next time the page is opened */ })
             .then(next);

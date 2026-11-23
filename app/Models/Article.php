@@ -113,6 +113,11 @@ class Article extends Model
             'host' => parse_url(url('/'), PHP_URL_HOST),
             'logo' => upload_url(setting('logo')),
             'color' => setting('color_primary'),
+            'template' => setting('card_template'),
+            'size' => setting('card_size'),
+            'cta' => setting('card_cta'),
+            'fontHead' => app(\App\Services\FontService::class)->family(setting('card_font')),
+            'fontBody' => app(\App\Services\FontService::class)->family(setting('font_secondary')),
             'file' => 'news-card-'.$this->id.'.jpg',
             'upload' => $forStaff && $this->is_visible && $this->cardIsStale() ? route('admin.articles.card', $this) : null,
         ];

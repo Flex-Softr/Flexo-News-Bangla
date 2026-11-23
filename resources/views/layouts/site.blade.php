@@ -12,7 +12,10 @@
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}?v={{ filemtime(public_path('css/fonts.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
     {{-- Colours chosen in Admin -> Site settings (hex values are validated on save). --}}
-    <style>:root{--brand:{{ setting('color_primary') }};--band:{{ setting('color_header') }};--hover:{{ setting('color_link_hover') }}}</style>
+    @php
+        $fonts = app(\App\Services\FontService::class);
+    @endphp
+    <style>{!! $fonts->customFaceCss() !!}:root{--brand:{{ setting('color_primary') }};--band:{{ setting('color_header') }};--hover:{{ setting('color_link_hover') }};--font:{!! $fonts->stack(setting('font_body')) !!};--font-head:{!! $fonts->stack(setting('font_heading')) !!};--font-2:{!! $fonts->stack(setting('font_secondary')) !!}}</style>
     <script>document.documentElement.className+=' js'</script>
     @if (setting('ga_id'))
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ setting('ga_id') }}"></script>

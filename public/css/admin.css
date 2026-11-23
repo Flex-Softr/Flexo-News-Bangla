@@ -135,3 +135,16 @@ tr.is-moved{background:#fff7d6}
 .icon-act{background:none;border:1px solid var(--line);border-radius:6px;padding:.2rem .4rem;cursor:pointer;color:var(--ink);vertical-align:middle}
 .icon-act:hover{border-color:var(--brand);color:var(--brand)}
 .icon-act:disabled{opacity:.5;cursor:progress}
+
+.font-sample{margin:.3rem 0 0;padding:.5rem .8rem;background:#fff;border:1px dashed var(--line);border-radius:6px;font-size:1.25rem}
+.fontgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.8rem}
+.fontcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem}
+.fontcard small{color:#6b727b}
+.fontcard p{margin:.4rem 0 0;font-size:1.3rem;line-height:1.5}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin:1rem 0}
+.cardopt{display:block;background:#fff;border:2px solid var(--line);border-radius:10px;padding:.6rem;cursor:pointer;position:relative}
+.cardopt:has(input:checked){border-color:var(--brand);box-shadow:0 0 0 3px rgba(200,16,46,.15)}
+.cardopt input{position:absolute;top:1rem;right:1rem;width:1.2rem;height:1.2rem;z-index:2}
+.cardopt img{width:100%;display:block;border-radius:6px;background:#eee;min-height:120px}
+.cardopt strong{display:block;margin-top:.5rem;text-align:center}
+.hint{color:#6b727b;margin:.2rem 0 1rem}

@@ -40,8 +40,21 @@ class SettingsService
     /** @param array<string, mixed> $values */
     public function setMany(array $values): void
     {
+        // Anything that changes how a photo card looks makes every stored share card outdated.
+        $cardKeys = ['card_template', 'card_cta', 'card_font', 'font_secondary', 'logo', 'color_primary', 'site_name'];
+        $restyle = false;
+        foreach ($cardKeys as $k) {
+            if (array_key_exists($k, $values) && (string) $values[$k] !== (string) $this->get($k)) {
+                $restyle = true;
+            }
+        }
+
         foreach ($values as $key => $value) {
             Setting::updateOrCreate(['key' => $key], ['value' => is_bool($value) ? ($value ? '1' : '0') : $value]);
+        }
+
+        if ($restyle && Schema::hasColumn('articles', 'card_for')) {
+            \App\Models\Article::query()->toBase()->update(['card_for' => null]);
         }
 
         Cache::forget($this->cacheKey());

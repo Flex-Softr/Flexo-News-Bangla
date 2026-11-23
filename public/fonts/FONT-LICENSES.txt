@@ -1,0 +1,4 @@
+Fonts in this folder are free to use on websites:
+- Noto Sans/Serif Bengali, Hind Siliguri, Anek Bangla, Baloo Da 2, Tiro Bangla, Atma, Mina, Galada: SIL Open Font License 1.1 (Google Fonts)
+- SolaimanLipi, Kalpurush, Nikosh, Siyam Rupali, Li Badhon Bornoshoily, Li Subha Letterpress: free Bangla Unicode fonts distributed by their authors
+  (Solaiman Lipi / Ekushey / Lipighor / Omicron Lab); converted unchanged to WOFF2.

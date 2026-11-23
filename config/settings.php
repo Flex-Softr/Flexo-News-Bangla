@@ -16,6 +16,7 @@ return [
     'groups' => [
         'general' => 'সাধারণ',
         'branding' => 'লোগো ও রং',
+        'fonts' => 'ফন্ট',
         'layout' => 'হোম পেজ ও পেজিনেশন',
         'contact' => 'যোগাযোগ ও সোশ্যাল',
         'footer' => 'ফুটার',
@@ -36,6 +37,19 @@ return [
         'color_primary' => ['group' => 'branding', 'type' => 'color', 'label' => 'প্রধান রং (বাটন, শিরোনামের দাগ)', 'default' => '#c8102e'],
         'color_header' => ['group' => 'branding', 'type' => 'color', 'label' => 'ভিডিও ও ফুটার ব্যান্ডের রং', 'default' => '#b3171f'],
         'color_link_hover' => ['group' => 'branding', 'type' => 'color', 'label' => 'লিংক হোভার রং', 'default' => '#c8102e'],
+
+        // ---- fonts (dropdown lists come from config/fonts.php + Admin -> ফন্ট uploads)
+        'font_body' => ['group' => 'fonts', 'type' => 'font', 'label' => 'প্রাইমারি ফন্ট — সংবাদের লেখা ও সাধারণ টেক্সট', 'default' => 'noto-sans'],
+        'font_heading' => ['group' => 'fonts', 'type' => 'font', 'label' => 'হেডিং ফন্ট — শিরোনাম ও সেকশনের নাম', 'default' => 'noto-sans'],
+        'font_secondary' => ['group' => 'fonts', 'type' => 'font', 'label' => 'সেকেন্ডারি ফন্ট — মেনু, তারিখ, ক্যাপশন, বাটন', 'default' => 'noto-sans'],
+
+        // ---- photo card: edited on its own page (Admin -> ফটো কার্ড), so 'hidden' from this form
+        'card_template' => ['hidden' => true, 'group' => 'card', 'type' => 'select', 'label' => 'ফটো কার্ডের ডিজাইন', 'default' => 'classic',
+            'options' => ['classic' => 'ক্লাসিক', 'gradient' => 'গ্র্যাডিয়েন্ট', 'panel' => 'ব্ল্যাক প্যানেল', 'mono' => 'মনোক্রোম', 'quote' => 'কোট কার্ড', 'overlay' => 'ফুল ফটো']],
+        'card_size' => ['hidden' => true, 'group' => 'card', 'type' => 'select', 'label' => 'কার্ডের সাইজ', 'default' => 'square',
+            'options' => ['square' => 'স্কোয়ার ১০৮০×১০৮০', 'portrait' => 'পোর্ট্রেট ১০৮০×১৩৫০', 'landscape' => 'ল্যান্ডস্কেপ ১২০০×৬৩০']],
+        'card_font' => ['hidden' => true, 'group' => 'card', 'type' => 'font', 'label' => 'কার্ডের শিরোনাম ফন্ট', 'default' => 'noto-sans'],
+        'card_cta' => ['hidden' => true, 'group' => 'card', 'type' => 'text', 'label' => 'কার্ডের নিচের লেখা', 'default' => 'বিস্তারিত কমেন্টে', 'max' => 40],
 
         // ---- layout & pagination
         'pagination_mode' => ['group' => 'layout', 'type' => 'select', 'label' => 'পেজিনেশনের ধরন', 'default' => 'load_more',

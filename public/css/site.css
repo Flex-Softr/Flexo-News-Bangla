@@ -8,7 +8,9 @@
 :root {
     --brand: #c8102e; --band: #b3171f; --hover: #c8102e;
     --ink: #111418; --text: #2a2f36; --muted: #6b727b; --line: #dfe2e6; --soft: #f4f5f7;
-    --font: "Noto Sans Bengali", "Kalpurush", "SolaimanLipi", "Nirmala UI", "Segoe UI", system-ui, sans-serif;
+    --font: "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+    --font-head: var(--font);   /* Admin -> সাইট সেটিংস -> ফন্ট overrides these three */
+    --font-2: var(--font);
     --wrap: 1240px;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -296,3 +298,8 @@ body.no-scroll { overflow: hidden; }
 .s-in { background: #0a66c2; } .s-mail { background: #6b727b; } .s-copy { background: var(--ink); }
 .toast { position: fixed; left: 50%; bottom: 1.4rem; transform: translate(-50%, 20px); background: #111; color: #fff; padding: .55rem 1.2rem; border-radius: 99px; opacity: 0; transition: .25s; z-index: 90; pointer-events: none; }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ------------------------------------------------ font roles (primary = body, heading, secondary) */
+h1, h2, h3, h4, h5, h6, .section-head__title, .top__cat { font-family: var(--font-head); }
+.nav, .masthead__date, .ticker__label, .ticker__items, .card__cat, .card__time, .story__meta, figcaption,
+.section-head__more, .btn, .btn-card, .btn-share, .sharebox__links, .site-footer, .breadcrumb { font-family: var(--font-2); }

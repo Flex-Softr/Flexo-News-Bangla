@@ -112,3 +112,11 @@
         sync();
     }
 })();
+
+/* font dropdowns: show a live sample in the chosen font */
+document.querySelectorAll('[data-font-select]').forEach(function (sel) {
+    var sample = sel.closest('.settings__item') && sel.closest('.settings__item').querySelector('[data-font-sample]');
+    if (!sample) { return; }
+    function paint() { sample.style.fontFamily = '"' + sel.selectedOptions[0].dataset.family + '","Noto Sans Bengali",sans-serif'; }
+    sel.addEventListener('change', paint); paint();
+});
