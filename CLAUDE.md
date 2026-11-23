@@ -34,3 +34,7 @@ Laravel 13 / PHP 8.3 Bangla news portal built for **cPanel shared hosting + MySQ
 - Ads are rendered only through `partials/ad.blade.php` (AdService). Code-type ads: admin only.
 - Do NOT mix inline `@php(...)` with `@php ... @endphp` in the same Blade file (breaks compilation).
 - Drag-and-drop order goes through `ReorderRecords` whitelist; add new sortable models there.
+
+## Editor & media (Phase 1/2)
+- Article editor is Quill 2 (self-hosted in `public/vendor/quill`, BSD). Custom blocks (figure/gallery/embed) live in `public/js/editor.js`; output is cleaned again by `HtmlSanitizer` (only `/uploads/` images, whitelisted classes, YouTube-nocookie/Facebook iframes). Change one => change the other + `tests/Unit/EditorHtmlTest.php`.
+- Every uploaded image is a row in `media` (library). `ImageService::delete()` never deletes library files; only the library does. Forms pick with `data-media-field` + hidden `image_media` / `thumbnail_media` / `{key}_media`.

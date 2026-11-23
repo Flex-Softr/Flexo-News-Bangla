@@ -52,6 +52,23 @@ class ArticleManagementTest extends TestCase
         $this->assertFalse($article->is_featured, 'reporters cannot mark articles featured');
     }
 
+    public function test_editor_blocks_survive_saving_and_render_publicly(): void
+    {
+        $editor = User::factory()->editor()->create();
+        $body = '<figure class="fig fig--50 fig--left"><img src="/uploads/articles/x.webp" alt="ক"><figcaption>ক্যাপশন</figcaption></figure>'
+            .'<div class="gallery gallery--2"><img src="/uploads/a.webp"><img src="/uploads/b.webp"></div>'
+            .'<div class="embed embed--yt"><iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"></iframe></div><script>alert(1)</script>';
+
+        $this->actingAs($editor)->post(route('admin.articles.store'), $this->payload(['body' => $body]));
+
+        $article = Article::firstOrFail();
+        $this->assertStringContainsString('fig--50 fig--left', $article->body);
+        $this->assertStringContainsString('gallery--2', $article->body);
+        $this->assertStringContainsString('youtube-nocookie.com/embed/dQw4w9WgXcQ', $article->body);
+        $this->assertStringNotContainsString('<script', $article->body);
+        $this->get($article->url)->assertOk()->assertSee('figcaption', false);
+    }
+
     public function test_body_is_sanitised_on_save(): void
     {
         $editor = User::factory()->editor()->create();

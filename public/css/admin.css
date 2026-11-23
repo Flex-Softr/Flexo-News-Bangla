@@ -115,9 +115,7 @@ input[type=text],input[type=email],input[type=password],input[type=search],input
 .form--inline .check{margin:0}
 .form__grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:1.2rem}
 .box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:1rem;margin-bottom:1rem}
-.editor{background:#fff;min-height:320px;margin-bottom:1rem}
 /* Photos go through the "প্রধান ছবি" field (resized on the server), so hide Trix's attach button. */
-trix-toolbar .trix-button-group--file-tools{display:none}
 .thumb{max-width:100%;border-radius:6px;margin:.5rem 0}
 .danger-zone{margin-top:2rem}
 
@@ -236,8 +234,6 @@ tr.is-moved{background:#fff7d6}
 
 /* ---- never let a wide child (rich-text toolbar, long words) push the page sideways ---- */
 .form,.form__main,.form__side,.box,.editor{min-width:0}
-trix-editor{max-width:100%;overflow-wrap:anywhere}
-trix-toolbar .trix-button-row{flex-wrap:wrap !important;row-gap:.3rem}
 trix-toolbar .trix-button-group{margin-bottom:0}
 
 /* page title lives in the page itself on desktop; the topbar repeats it only where the page title has scrolled away (phones) */
@@ -319,3 +315,48 @@ html.mp-open body{overflow:hidden}
 .bulkbar[hidden]{display:none}.bulkbar b{margin-right:auto}
 .table .chk{width:34px;padding-right:0}.table .chk input{width:auto;margin:0}
 .ml__card:focus-visible{outline:3px solid #1a73e8;outline-offset:1px}
+
+/* article content blocks (editor output): pictures, galleries, video embeds, alignment */
+.ql-editor figure.fig{margin:1.2rem 0;max-width:100%}
+.ql-editor figure.fig img{display:block;width:100%;height:auto;border-radius:4px}
+.ql-editor figure.fig figcaption{font-size:.9rem;color:#6b7280;margin-top:.35rem;line-height:1.5}
+.ql-editor figure.fig--25{width:25%}.ql-editor figure.fig--50{width:50%}.ql-editor figure.fig--75{width:75%}.ql-editor figure.fig--100{width:100%}
+.ql-editor figure.fig--center{margin-left:auto;margin-right:auto}
+.ql-editor figure.fig--left{float:left;margin:.3rem 1.2rem .8rem 0}
+.ql-editor figure.fig--right{float:right;margin:.3rem 0 .8rem 1.2rem}
+.ql-editor .gallery{display:grid;gap:.5rem;margin:1.2rem 0;clear:both}
+.ql-editor .gallery--2{grid-template-columns:repeat(2,1fr)}.ql-editor .gallery--3{grid-template-columns:repeat(3,1fr)}.ql-editor .gallery--4{grid-template-columns:repeat(4,1fr)}
+.ql-editor .gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;display:block}
+.ql-editor .embed{position:relative;aspect-ratio:16/9;margin:1.2rem 0;clear:both;background:#000;border-radius:4px;overflow:hidden}
+.ql-editor .embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ql-editor .ql-align-center{text-align:center}.ql-editor .ql-align-right{text-align:right}.ql-editor .ql-align-justify{text-align:justify}
+@media (max-width:640px){
+  .ql-editor figure.fig--25,.ql-editor figure.fig--50,.ql-editor figure.fig--75{width:100%;float:none;margin-left:0;margin-right:0}
+  .ql-editor .gallery--3,.ql-editor .gallery--4{grid-template-columns:repeat(2,1fr)}
+}
+
+/* editor shell */
+.ed{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:1rem;min-width:0}
+.ed .ql-toolbar.ql-snow{border:0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.2rem 0;position:sticky;top:var(--topbar-h);background:#fff;z-index:6;border-radius:8px 8px 0 0}
+.ed .ql-container.ql-snow{border:0;font-family:inherit;font-size:1.05rem}
+.ed .ql-editor{min-height:340px;line-height:1.9;overflow-wrap:anywhere}
+.ed .ql-editor.ql-blank::before{font-style:normal;color:#9aa1aa}
+.ed .ql-formats button[data-act]{width:auto;padding:0 .5rem;font-size:.9rem;font-family:inherit;color:#333}
+.ed .ed__media button{background:#f3f4f6;border-radius:6px;margin-right:.2rem;height:28px}
+.ed .ed__media button:hover{background:#e5e7eb}
+.ed .ed__right{margin-left:auto}
+.ed__fig{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;padding:.4rem .8rem;background:#eef4ff;border-bottom:1px solid #cfdcf5;position:sticky;top:calc(var(--topbar-h) + 42px);z-index:5}
+.ed__fig[hidden]{display:none}
+.ed__fig button{padding:.25rem .6rem;border:1px solid #b8c7e6;background:#fff;border-radius:6px;cursor:pointer;font:inherit;font-size:.85rem}
+.ed__fig button.is-on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ed__fig button.del{margin-left:auto;color:#b00020;border-color:#e0a0aa}
+.ed__fig input{width:170px;padding:.25rem .5rem;font-size:.85rem;margin:0}
+.ed__fig i{width:1px;height:20px;background:#b8c7e6;margin:0 .3rem}
+.ed__foot{display:flex;justify-content:space-between;gap:1rem;padding:.35rem .8rem;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.ql-editor [data-sel]{outline:3px solid #1a73e8;outline-offset:2px}
+.ql-editor figure.fig,.ql-editor .gallery,.ql-editor .embed{cursor:pointer}
+.ql-editor .embed iframe{pointer-events:none}
+.ed--full{position:fixed;inset:0;z-index:70;border-radius:0;display:flex;flex-direction:column}
+.ed--full .ql-container{flex:1;overflow:auto}
+.ed--full .ql-toolbar.ql-snow,.ed--full .ed__fig{position:static}
+@media (max-width:700px){.ed__fig input{width:100%}}

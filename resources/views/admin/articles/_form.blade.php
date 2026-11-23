@@ -1,14 +1,4 @@
-@push('head')
-    <link rel="stylesheet" href="{{ asset('vendor/trix/trix.css') }}">
-@endpush
-@push('scripts')
-    <script src="{{ asset('vendor/trix/trix.js') }}"></script>
-    <script>
-        // Photos are uploaded through the "ছবি" field (resized + optimised on the server).
-        // Block drag/drop attachments inside the editor so no unmanaged files are created.
-        document.addEventListener('trix-file-accept', function (e) { e.preventDefault(); });
-    </script>
-@endpush
+
 
 @php
     $user = auth()->user();
@@ -26,9 +16,7 @@
             <textarea name="excerpt" rows="2" maxlength="400">{{ old('excerpt', $article->excerpt) }}</textarea>
         </label>
 
-        <label for="body">বিস্তারিত *</label>
-        <input id="body" type="hidden" name="body" value="{{ old('body', $article->body) }}">
-        <trix-editor input="body" class="editor"></trix-editor>
+        @include('admin.partials.editor', ['value' => $article->body])
 
         <label>ট্যাগ (কমা দিয়ে আলাদা করুন)
             <input type="text" name="tags" maxlength="300"

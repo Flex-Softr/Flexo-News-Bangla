@@ -17,13 +17,31 @@ final class HtmlSanitizer
 {
     /** tag => allowed attributes */
     private const ALLOWED = [
-        'p' => [], 'br' => [], 'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [],
+        'p' => [], 'br' => [], 'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 's' => [], 'strike' => [],
         'h2' => [], 'h3' => [], 'h4' => [],
         'ul' => [], 'ol' => [], 'li' => [],
         'blockquote' => [], 'pre' => [], 'div' => [], 'span' => [],
         'a' => ['href', 'title'],
         'figure' => [], 'figcaption' => [],
-        'img' => ['src', 'alt'],
+        'img' => ['src', 'alt', 'width', 'height'],
+    ];
+
+    /** class names the editor may use (everything else is stripped) */
+    private const CLASSES = [
+        'figure' => ['fig', 'fig--25', 'fig--50', 'fig--75', 'fig--100', 'fig--left', 'fig--center', 'fig--right'],
+        'div' => ['gallery', 'gallery--2', 'gallery--3', 'gallery--4', 'embed', 'embed--yt', 'embed--fb'],
+        'p' => ['ql-align-center', 'ql-align-right', 'ql-align-justify'],
+        'h2' => ['ql-align-center', 'ql-align-right', 'ql-align-justify'],
+        'h3' => ['ql-align-center', 'ql-align-right', 'ql-align-justify'],
+        'h4' => ['ql-align-center', 'ql-align-right', 'ql-align-justify'],
+        'blockquote' => ['ql-align-center', 'ql-align-right', 'ql-align-justify'],
+        'li' => ['ql-align-center', 'ql-align-right', 'ql-align-justify'],
+    ];
+
+    /** The only iframes that survive: YouTube (privacy mode) and Facebook video/post plugins. */
+    private const IFRAME_SRC = [
+        '#^https://www\.youtube-nocookie\.com/embed/[A-Za-z0-9_-]{6,15}$#',
+        '#^https://www\.facebook\.com/plugins/(video|post)\.php\?href=[A-Za-z0-9%._~\-]{1,600}&show_text=(false|true)$#',
     ];
 
     /** Removed together with their content. */
@@ -73,6 +91,22 @@ final class HtmlSanitizer
 
             $tag = strtolower($child->tagName);
 
+            if ($tag === 'iframe') {
+                if (self::validEmbed($child, $node)) {
+                    foreach (iterator_to_array($child->attributes) as $a) {
+                        $child->removeAttribute($a->name);
+                    }
+                    $child->setAttribute('src', $src = self::$embedSrc);
+                    $child->setAttribute('loading', 'lazy');
+                    $child->setAttribute('allowfullscreen', '');
+                    $child->setAttribute('title', 'ভিডিও');
+                } else {
+                    $node->removeChild($child);
+                }
+
+                continue;
+            }
+
             if (in_array($tag, self::DROP, true)) {
                 $node->removeChild($child);
 
@@ -92,6 +126,14 @@ final class HtmlSanitizer
             }
 
             self::cleanAttributes($child, self::ALLOWED[$tag]);
+            self::cleanClasses($child, $tag);
+
+            // an embed wrapper without a valid video inside is just an empty box
+            if ($tag === 'div' && in_array('embed', preg_split('/\s+/', $child->getAttribute('class')) ?: [], true) && $child->getElementsByTagName('iframe')->length === 0) {
+                $node->removeChild($child);
+
+                continue;
+            }
 
             if ($tag === 'a') {
                 if (! self::safeUrl($child->getAttribute('href'))) {
@@ -104,20 +146,61 @@ final class HtmlSanitizer
 
             if ($tag === 'img') {
                 $src = $child->getAttribute('src');
-                if (! self::safeUrl($src, imageOnly: true)) {
+                if (! self::safeUrl($src, imageOnly: true) || ! self::ownUpload($src)) {
                     $node->removeChild($child);
                 } else {
                     $child->setAttribute('loading', 'lazy');
+                    $child->setAttribute('decoding', 'async');
+                    foreach (['width', 'height'] as $dim) {
+                        if ($child->hasAttribute($dim) && ! ctype_digit($child->getAttribute($dim))) {
+                            $child->removeAttribute($dim);
+                        }
+                    }
                 }
             }
         }
+    }
+
+    private static string $embedSrc = '';
+
+    private static function validEmbed(DOMElement $iframe, DOMNode $parent): bool
+    {
+        $src = trim($iframe->getAttribute('src'));
+        foreach (self::IFRAME_SRC as $re) {
+            if (preg_match($re, $src) === 1) {
+                self::$embedSrc = $src;
+
+                return $parent instanceof DOMElement && in_array('embed', preg_split('/\s+/', $parent->getAttribute('class')) ?: [], true);
+            }
+        }
+
+        return false;
+    }
+
+    /** Images must be files from this site's own /uploads folder (no hot-linking, no tracking pixels). */
+    private static function ownUpload(string $src): bool
+    {
+        $src = trim($src);
+        if (str_starts_with($src, '/uploads/')) {
+            return ! str_contains($src, '..');
+        }
+        $base = rtrim((string) config('app.url'), '/');
+
+        return $base !== '' && str_starts_with($src, $base.'/uploads/') && ! str_contains($src, '..');
+    }
+
+    private static function cleanClasses(DOMElement $el, string $tag): void
+    {
+        $allowed = self::CLASSES[$tag] ?? [];
+        $keep = array_values(array_intersect(preg_split('/\s+/', trim($el->getAttribute('class'))) ?: [], $allowed));
+        $keep ? $el->setAttribute('class', implode(' ', $keep)) : $el->removeAttribute('class');
     }
 
     /** @param  list<string>  $allowed */
     private static function cleanAttributes(DOMElement $el, array $allowed): void
     {
         foreach (iterator_to_array($el->attributes) as $attr) {
-            if (! in_array(strtolower($attr->name), $allowed, true)) {
+            if (strtolower($attr->name) !== 'class' && ! in_array(strtolower($attr->name), $allowed, true)) {
                 $el->removeAttribute($attr->name);
             }
         }
