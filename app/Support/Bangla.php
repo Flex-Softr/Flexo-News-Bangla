@@ -20,6 +20,18 @@ final class Bangla
         9 => 'সেপ্টেম্বর', 10 => 'অক্টোবর', 11 => 'নভেম্বর', 12 => 'ডিসেম্বর',
     ];
 
+    private const WEEKDAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+
+    /** e.g. "সোমবার, ২৩ নভেম্বর ২০২৬" */
+    public static function fullDate(?DateTimeInterface $date): string
+    {
+        if (! $date) {
+            return '';
+        }
+
+        return self::WEEKDAYS[(int) Carbon::instance($date)->format('w')].', '.self::date($date);
+    }
+
     public static function digits(string $value): string
     {
         return strtr($value, array_combine(range(0, 9), self::DIGITS) ?: []);

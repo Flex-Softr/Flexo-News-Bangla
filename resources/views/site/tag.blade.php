@@ -3,13 +3,17 @@
 @section('content')
     <div class="layout">
         <div class="layout__main">
-            <h1 class="section-title section-title--page">#{{ $tag->name }}</h1>
+            <x-section-title :title="'#'.$tag->name" />
+
+            <div class="list" data-list>
 
             @forelse ($articles as $item)
                 <x-article-card :article="$item" size="row" :excerpt="true" />
             @empty
                 <p class="empty">এই ট্যাগে কোনো সংবাদ নেই।</p>
             @endforelse
+
+            </div>
 
             {{ $articles->links() }}
         </div>

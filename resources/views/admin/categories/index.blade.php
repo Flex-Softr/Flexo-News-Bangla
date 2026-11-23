@@ -1,27 +1,26 @@
 @extends('layouts.admin')
-@section('title', 'বিভাগ')
+@section('title', 'বিভাগ ও মেনু')
 
 @section('content')
-    <h1>বিভাগ</h1>
-
-    <form method="post" action="{{ route('admin.categories.store') }}" class="form form--inline">
-        @csrf
-        <input type="text" name="name" placeholder="নতুন বিভাগের নাম" required maxlength="80">
-        <input type="number" name="position" placeholder="ক্রম" min="0" style="width:90px">
-        <label class="check"><input type="checkbox" name="show_in_menu" value="1" checked> মেনুতে</label>
-        <label class="check"><input type="checkbox" name="show_on_home" value="1" checked> হোমে</label>
-        <button class="btn" type="submit">যোগ করুন</button>
-    </form>
+    <div class="page-head">
+        <h1>বিভাগ ও মেনু</h1>
+        <a class="btn" href="{{ route('admin.categories.create') }}">+ নতুন বিভাগ</a>
+    </div>
+    <p class="muted">⠿ ধরে টেনে (বা ▲▼ চেপে) ক্রম বদলান — সাথে সাথে সেভ হয় এবং সাইটের মেনুতে কার্যকর হয়। সাব-বিভাগ সরাসরি প্যারেন্টের নিচে দেখায়।</p>
 
     <div class="table-wrap">
-    <table class="table">
-        <thead><tr><th>ক্রম</th><th>নাম</th><th>স্লাগ</th><th>সংবাদ</th><th>মেনু</th><th>হোম</th><th></th></tr></thead>
-        <tbody>
-        @foreach ($categories as $category)
-            <tr>
-                <td>{{ bn_digits($category->position) }}</td>
-                <td>{{ $category->name }}</td>
-                <td class="muted">{{ $category->slug }}</td>
+    <table class="table table--sortable">
+        <thead><tr><th></th><th>নাম</th><th>হোম ডিজাইন</th><th>সংবাদ</th><th>মেনু</th><th>হোম</th><th></th></tr></thead>
+        <tbody data-sortable data-url="{{ route('admin.reorder', 'categories') }}">
+        @foreach ($rows as $category)
+            <tr data-id="{{ $category->id }}">
+                <td class="handle-cell"><x-admin.handle /></td>
+                <td>
+                    @if ($category->parent_id)<span class="indent">↳</span>@endif
+                    <strong>{{ $category->name }}</strong>
+                    <small class="muted">/{{ $category->slug }}</small>
+                </td>
+                <td class="muted">{{ $category->home_layout->label() }} · {{ bn_digits($category->home_limit) }}টি</td>
                 <td>{{ bn_digits($category->articles_count) }}</td>
                 <td>{{ $category->show_in_menu ? '✓' : '—' }}</td>
                 <td>{{ $category->show_on_home ? '✓' : '—' }}</td>

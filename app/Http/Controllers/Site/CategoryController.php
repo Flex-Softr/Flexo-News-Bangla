@@ -15,7 +15,7 @@ class CategoryController extends Controller
         $articles = Article::query()
             ->forListing()->latestPublished()
             ->where('category_id', $category->id)
-            ->paginate(config('portal.pagination.category'));
+            ->paginate(per_page('category'));
 
         return view('site.category', [
             'category' => $category,

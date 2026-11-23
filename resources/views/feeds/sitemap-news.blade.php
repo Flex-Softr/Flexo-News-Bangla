@@ -5,7 +5,7 @@
         <loc>{{ $article->url }}</loc>
         <news:news>
             <news:publication>
-                <news:name>{{ config('portal.name') }}</news:name>
+                <news:name>{{ setting('site_name') }}</news:name>
                 <news:language>bn</news:language>
             </news:publication>
             <news:publication_date>{{ $article->published_at->toIso8601String() }}</news:publication_date>

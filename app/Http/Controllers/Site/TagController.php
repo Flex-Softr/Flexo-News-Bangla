@@ -17,7 +17,7 @@ class TagController extends Controller
             ->forListing()->latestPublished()
             // Sub-select on the pivot's primary key: fast, and avoids join column clashes.
             ->whereIn('articles.id', fn (Builder $q) => $q->select('article_id')->from('article_tag')->where('tag_id', $tag->id))
-            ->paginate(config('portal.pagination.category'));
+            ->paginate(per_page('category'));
 
         return view('site.tag', [
             'tag' => $tag,

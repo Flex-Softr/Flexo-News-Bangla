@@ -22,7 +22,7 @@ class SearchController extends Controller
             $articles = Article::query()
                 ->forListing()->latestPublished()
                 ->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('excerpt', 'like', $like))
-                ->paginate(config('portal.pagination.search'))
+                ->paginate(per_page('search'))
                 ->withQueryString();
         }
 

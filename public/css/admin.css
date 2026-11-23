@@ -88,3 +88,46 @@ body.login{display:grid;place-items:center;min-height:100vh;padding:1rem}
     .sidebar__user{margin-top:0}
     .form__grid{grid-template-columns:1fr}
 }
+
+/* ---- sidebar extras ---- */
+.sidebar__brand img{max-width:100%;max-height:48px;display:block;filter:none}
+.sidebar__label{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:#7d8793;margin:.8rem .7rem .2rem}
+
+/* ---- sortable lists ---- */
+.handle-cell{white-space:nowrap;width:1%}
+.handle{cursor:grab;color:#8b939c;font-size:1.2rem;padding:0 .3rem;user-select:none}
+.handle:active{cursor:grabbing}
+.movers{display:inline-flex;flex-direction:column;vertical-align:middle;margin-left:.2rem}
+.movers button{border:0;background:none;color:#8b939c;font-size:.6rem;line-height:1.1;cursor:pointer;padding:0 .3rem}
+.movers button:hover{color:var(--brand)}
+tr.is-dragging{opacity:.45;background:#fff7d6}
+tr.is-moved{background:#fff7d6}
+.indent{color:var(--muted);margin:0 .3rem 0 1.2rem}
+.mini-thumb{width:96px;height:54px;object-fit:cover;border-radius:4px;display:block;background:#eee}
+.mini-thumb--ad{width:120px;height:auto;max-height:60px;object-fit:contain}
+.table td small{margin-left:.4rem}
+.table select,.table input[type=number]{padding:.3rem .5rem}
+.color-input{width:64px !important;height:36px;padding:2px !important;cursor:pointer}
+
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translate(-50%,20px);background:#17692b;color:#fff;padding:.55rem 1.1rem;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+.toast--bad{background:#b00020}
+
+/* ---- settings ---- */
+.jump{display:flex;gap:.4rem;flex-wrap:wrap}
+.jump a{background:#fff;border:1px solid var(--line);border-radius:99px;padding:.2rem .8rem;font-size:.88rem}
+.settings .box h2{margin-top:0;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+.settings__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem 1.4rem}
+.settings__item--textarea,.settings__item--image{grid-column:1/-1}
+.image-field__preview{display:block;max-height:80px;max-width:260px;margin:.3rem 0 .6rem;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/14px 14px;border:1px solid var(--line);border-radius:6px;padding:4px}
+.savebar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--soft) 40%);padding:1rem 0}
+.settings .box{scroll-margin-top:1rem}
+.box .check{margin:.5rem 0}
+@media (max-width:900px){.settings__grid{grid-template-columns:1fr}}
+
+/* ---- dashboard quick links ---- */
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin:1rem 0}
+.quick a{display:block;background:#fff;border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem;color:var(--ink)}
+.quick a:hover{border-color:var(--brand);text-decoration:none}
+.quick b{display:block;color:var(--brand)}
+.quick span{font-size:.85rem;color:var(--muted)}

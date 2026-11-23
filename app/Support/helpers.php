@@ -38,3 +38,35 @@ if (! function_exists('bn_ago')) {
         return Bangla::ago($date);
     }
 }
+
+if (! function_exists('setting')) {
+    /** Site setting edited in the admin panel (see config/settings.php). */
+    function setting(string $key, mixed $default = null): mixed
+    {
+        return app(\App\Services\SettingsService::class)->get($key, $default);
+    }
+}
+
+if (! function_exists('upload_url')) {
+    /** Public URL of a file stored in public/uploads. */
+    function upload_url(?string $path): ?string
+    {
+        return $path ? asset('uploads/'.ltrim($path, '/')) : null;
+    }
+}
+
+if (! function_exists('per_page')) {
+    /** Page size for a listing: admin setting first, config/portal.php as fallback. */
+    function per_page(string $listing): int
+    {
+        return (int) setting("per_page_$listing", config("portal.pagination.$listing", 15));
+    }
+}
+
+if (! function_exists('bn_fulldate')) {
+    /** e.g. "সোমবার, ২৩ নভেম্বর ২০২৬" */
+    function bn_fulldate(?DateTimeInterface $date): string
+    {
+        return Bangla::fullDate($date);
+    }
+}

@@ -1,32 +1,190 @@
 /*
- * Tiny site script (no framework, ~0.5 KB).
- *
- * View counter: public pages are served from cache, so PHP does not run on a
- * normal page view. After the page loads we send ONE small POST to count it.
- * sessionStorage prevents counting the same article twice in one browser tab.
+ * Public site script (plain JS, no framework, ~4 KB).
+ *   1. Top loading bar on navigation + image fade-in      (smooth loader)
+ *   2. Slide-out menu, search toggle, home tabs
+ *   3. "Load more" / infinite scroll on listings           (dynamic pagination)
+ *   4. Click-to-play video facade
+ *   5. View counter (public pages are cached, so PHP does not see a normal page view)
  */
 (function () {
     'use strict';
 
-    var story = document.querySelector('[data-hit-url]');
-    if (!story || !('sendBeacon' in navigator)) {
-        return;
+    var $ = function (sel, root) { return (root || document).querySelector(sel); };
+    var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+    /* ---------- 1. loader + image fade ---------- */
+    var loader = $('#loader');
+    var loaderTimer;
+
+    function loaderStart() {
+        if (!loader) { return; }
+        clearTimeout(loaderTimer);
+        loader.className = 'loader';
+        void loader.offsetWidth;            // restart the CSS transition
+        loader.className = 'loader is-on';
+    }
+    function loaderDone() {
+        if (!loader) { return; }
+        loader.className = 'loader is-done';
+        loaderTimer = setTimeout(function () { loader.className = 'loader'; }, 700);
     }
 
-    var url = story.getAttribute('data-hit-url');
-    var key = 'hit:' + url;
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest('a[href]');
+        if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+        if (a.target && a.target !== '_self') { return; }
+        if (a.hasAttribute('download') || a.hasAttribute('data-no-loader') || a.closest('[data-more]')) { return; }
+        if (a.origin !== location.origin) { return; }
+        if (a.pathname === location.pathname && a.search === location.search) { return; }   // same page / #hash
+        loaderStart();
+    });
+    document.addEventListener('submit', function (e) { if (!e.defaultPrevented) { loaderStart(); } });
+    // Back/forward cache restores the page without reloading it: stop the bar.
+    window.addEventListener('pageshow', loaderDone);
 
-    try {
-        if (sessionStorage.getItem(key)) {
-            return;
+    function watchImages(root) {
+        $$('img.fade:not(.is-loaded)', root).forEach(function (img) {
+            var show = function () { img.classList.add('is-loaded'); };
+            if (img.complete) { show(); } else { img.addEventListener('load', show); img.addEventListener('error', show); }
+        });
+    }
+    watchImages(document);
+
+    /* ---------- 2. drawer, search, tabs ---------- */
+    var drawer = $('#drawer');
+    var overlay = $('.drawer-overlay');
+
+    function drawerToggle(open) {
+        if (!drawer) { return; }
+        if (open) {
+            overlay.hidden = false;
+            requestAnimationFrame(function () { overlay.classList.add('is-on'); });
+        } else {
+            overlay.classList.remove('is-on');
+            setTimeout(function () { overlay.hidden = true; }, 250);
         }
-        sessionStorage.setItem(key, '1');
-    } catch (e) {
-        /* private mode: just count it */
+        drawer.classList.toggle('is-open', open);
+        drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+        document.body.classList.toggle('no-scroll', open);
+    }
+    $$('[data-drawer-open]').forEach(function (b) { b.addEventListener('click', function () { drawerToggle(true); }); });
+    $$('[data-drawer-close]').forEach(function (b) { b.addEventListener('click', function () { drawerToggle(false); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { drawerToggle(false); } });
+
+    var searchToggle = $('[data-search-toggle]');
+    var searchBox = $('[data-search]');
+    if (searchToggle && searchBox) {
+        searchToggle.addEventListener('click', function () {
+            searchBox.hidden = !searchBox.hidden;
+            if (!searchBox.hidden) { $('input', searchBox).focus(); }
+        });
     }
 
-    // Wait a moment so quick bounces and simple bots are not counted.
-    window.setTimeout(function () {
-        navigator.sendBeacon(url);
-    }, 3000);
+    $$('[data-tabs]').forEach(function (box) {
+        $$('[data-tab]', box).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                $$('[data-tab]', box).forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+                $$('[data-panel]', box).forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== btn.getAttribute('data-tab'); });
+            });
+        });
+    });
+
+    /* ---------- 3. load more / infinite scroll ----------
+       We fetch the NEXT page (a normal, cached HTML page), pick its items out and
+       append them. No extra API: it works with the full-page cache and without JS
+       the same button is just a link to page 2. */
+    var more = $('[data-more]');
+    var list = $('[data-list]');
+
+    if (more && list && 'fetch' in window && 'DOMParser' in window) {
+        var busy = false;
+        var observer = null;
+
+        var skeletons = function (add) {
+            if (!add) { $$('.skeleton', list).forEach(function (s) { s.remove(); }); return; }
+            var count = list.classList.contains('vgrid') ? 3 : 2;
+            for (var i = 0; i < count; i++) {
+                var s = document.createElement('div');
+                s.className = 'skeleton';
+                list.appendChild(s);
+            }
+        };
+
+        var loadNext = function () {
+            var url = more.getAttribute('data-next');
+            if (busy || !url) { return; }
+            busy = true;
+            more.classList.add('is-loading');
+            skeletons(true);
+            loaderStart();
+
+            fetch(url, { headers: { 'Accept': 'text/html' }, credentials: 'same-origin' })
+                .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); })
+                .then(function (html) {
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    var nextList = $('[data-list]', doc);
+                    var nextMore = $('[data-more]', doc);
+                    if (!nextList) { throw new Error('no list'); }
+
+                    skeletons(false);
+                    Array.prototype.slice.call(nextList.children).forEach(function (item) {
+                        item = document.importNode(item, true);
+                        item.classList.add('is-new');
+                        list.appendChild(item);
+                    });
+                    watchImages(list);
+
+                    if (nextMore) {
+                        more.setAttribute('data-next', nextMore.getAttribute('data-next'));
+                        more.querySelector('a').href = nextMore.getAttribute('data-next');
+                        more.classList.remove('is-loading');
+                    } else {
+                        if (observer) { observer.disconnect(); }
+                        more.remove();
+                    }
+                    try { history.replaceState(null, '', location.href); } catch (x) { /* ignore */ }
+                    loaderDone();
+                })
+                .catch(function () {
+                    // Anything went wrong: fall back to a normal page load.
+                    location.href = url;
+                })
+                .then(function () { busy = false; });
+        };
+
+        more.querySelector('a').addEventListener('click', function (e) { e.preventDefault(); loadNext(); });
+
+        if (more.getAttribute('data-mode') === 'infinite' && 'IntersectionObserver' in window) {
+            observer = new IntersectionObserver(function (entries) {
+                if (entries[0].isIntersecting) { loadNext(); }
+            }, { rootMargin: '500px 0px' });
+            observer.observe(more);
+        }
+    }
+
+    /* ---------- 4. video facade ---------- */
+    $$('.player[data-embed]').forEach(function (box) {
+        box.addEventListener('click', function () {
+            var frame = document.createElement('iframe');
+            frame.src = box.getAttribute('data-embed');
+            frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+            frame.allowFullscreen = true;
+            frame.title = 'ভিডিও';
+            box.innerHTML = '';
+            box.appendChild(frame);
+        }, { once: true });
+    });
+
+    /* ---------- 5. view counter ---------- */
+    var story = $('[data-hit-url]');
+    if (story && 'sendBeacon' in navigator) {
+        var url = story.getAttribute('data-hit-url');
+        var key = 'hit:' + url;
+        var counted = false;
+        try { counted = !!sessionStorage.getItem(key); if (!counted) { sessionStorage.setItem(key, '1'); } } catch (e) { /* private mode */ }
+        if (!counted) {
+            // Wait a moment so quick bounces and simple bots are not counted.
+            setTimeout(function () { navigator.sendBeacon(url); }, 3000);
+        }
+    }
 })();

@@ -104,7 +104,7 @@ class NewsroomAdminTest extends TestCase
         $this->seed();
         $this->seed();
 
-        $this->assertDatabaseCount('categories', 9);
+        $this->assertDatabaseCount('categories', 13);
         $this->assertSame(1, User::where('role', 'admin')->count());
     }
 

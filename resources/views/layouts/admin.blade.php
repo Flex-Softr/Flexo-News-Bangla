@@ -4,21 +4,38 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('title', 'অ্যাডমিন') | {{ config('portal.name') }}</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @if (setting('favicon'))<link rel="icon" href="{{ upload_url(setting('favicon')) }}">@endif
+    <title>@yield('title', 'অ্যাডমিন') | {{ setting('site_name') }}</title>
+    <link rel="stylesheet" href="{{ asset('css/fonts.css') }}?v={{ filemtime(public_path('css/fonts.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
     @stack('head')
 </head>
 <body class="admin">
 <aside class="sidebar">
-    <a class="sidebar__brand" href="{{ route('admin.dashboard') }}">{{ config('portal.name') }}</a>
+    <a class="sidebar__brand" href="{{ route('admin.dashboard') }}">
+        @if (setting('logo'))<img src="{{ upload_url(setting('logo')) }}" alt="{{ setting('site_name') }}">@else{{ setting('site_name') }}@endif
+    </a>
     <nav>
         <a href="{{ route('admin.dashboard') }}" @class(['is-active' => request()->routeIs('admin.dashboard')])>ড্যাশবোর্ড</a>
         <a href="{{ route('admin.articles.index') }}" @class(['is-active' => request()->routeIs('admin.articles.index', 'admin.articles.edit')])>সংবাদ</a>
         <a href="{{ route('admin.articles.create') }}" @class(['is-active' => request()->routeIs('admin.articles.create')])>+ নতুন সংবাদ</a>
         @can('manage-categories')
-            <a href="{{ route('admin.categories.index') }}" @class(['is-active' => request()->routeIs('admin.categories.*')])>বিভাগ</a>
+            <span class="sidebar__label">সাইট সাজান</span>
+            <a href="{{ route('admin.categories.index') }}" @class(['is-active' => request()->routeIs('admin.categories.*')])>বিভাগ ও মেনু</a>
+            <a href="{{ route('admin.home-layout.edit') }}" @class(['is-active' => request()->routeIs('admin.home-layout.*')])>হোম সাজান</a>
+        @endcan
+        @can('manage-videos')
+            <a href="{{ route('admin.videos.index') }}" @class(['is-active' => request()->routeIs('admin.videos.*')])>ভিডিও</a>
+        @endcan
+        @can('manage-ads')
+            <a href="{{ route('admin.ads.index') }}" @class(['is-active' => request()->routeIs('admin.ads.*')])>বিজ্ঞাপন</a>
+        @endcan
+        @can('manage-settings')
+            <a href="{{ route('admin.settings.edit') }}" @class(['is-active' => request()->routeIs('admin.settings.*')])>সাইট সেটিংস</a>
         @endcan
         @can('manage-users')
+            <span class="sidebar__label">অ্যাকাউন্ট</span>
             <a href="{{ route('admin.users.index') }}" @class(['is-active' => request()->routeIs('admin.users.*')])>স্টাফ</a>
         @endcan
         <a href="{{ route('admin.password.edit') }}" @class(['is-active' => request()->routeIs('admin.password.*')])>পাসওয়ার্ড</a>
@@ -46,6 +63,7 @@
 
     @yield('content')
 </div>
+<script src="{{ asset('js/admin.js') }}?v={{ filemtime(public_path('js/admin.js')) }}" defer></script>
 @stack('scripts')
 </body>
 </html>

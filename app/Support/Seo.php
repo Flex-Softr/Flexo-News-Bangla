@@ -20,13 +20,13 @@ final class Seo
         ?string $image = null,
         bool $noindex = false,
     ): array {
-        $site = config('portal.name');
+        $site = setting('site_name');
 
         return [
-            'title' => $title ? "$title | $site" : $site.' - '.config('portal.tagline'),
-            'description' => Str::limit(strip_tags($description ?: config('portal.description')), 200),
+            'title' => $title ? "$title | $site" : $site.' - '.setting('site_tagline'),
+            'description' => Str::limit(strip_tags($description ?: setting('site_description')), 200),
             'canonical' => $canonical ?: url()->current(),
-            'image' => $image ?: asset(ltrim(config('portal.seo.default_image'), '/')),
+            'image' => $image ?: (upload_url(setting('share_image')) ?: asset(ltrim(config('portal.seo.default_image'), '/'))),
             'type' => 'website',
             'noindex' => $noindex,
         ];

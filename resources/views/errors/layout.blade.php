@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>@yield('title') | {{ config('portal.name') }}</title>
+    <title>@yield('title') | {{ setting('site_name') }}</title>
     {{-- Standalone on purpose: error pages must never touch the database or session. --}}
     <style>
         body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f6f8;color:#1b1f24;

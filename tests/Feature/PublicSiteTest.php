@@ -141,8 +141,8 @@ class PublicSiteTest extends TestCase
         $this->assertInstanceOf(\Illuminate\Support\Collection::class, $second);
         $this->assertSame($first->first()->title, $second->first()->title);
         $this->assertSame($article->url, $second->first()->url);
-        $this->assertSame('ক্যাশ পরীক্ষা', $service->home()['featured']->first()->title);
-        $this->assertSame('ক্যাশ পরীক্ষা', $service->home()['featured']->first()->title);
+        $this->assertSame('ক্যাশ পরীক্ষা', $service->home()['lead']->title);
+        $this->assertSame('ক্যাশ পরীক্ষা', $service->home()['lead']->title);
 
         \Illuminate\Support\Facades\File::deleteDirectory($dir);
     }

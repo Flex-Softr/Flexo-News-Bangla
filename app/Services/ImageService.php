@@ -53,6 +53,49 @@ class ImageService
         return "$base.$ext";
     }
 
+    /**
+     * Store a single resized image (logo, favicon, ad banner, video thumbnail).
+     * Transparent PNG/WebP keep their transparency (important for logos).
+     *
+     * @return string path relative to public/uploads, e.g. branding/ab12.webp
+     */
+    public function storeImage(UploadedFile $file, string $dir, int $maxWidth): string
+    {
+        $info = @getimagesize($file->getRealPath());
+        if ($info === false) {
+            throw new RuntimeException('ছবিটি পড়া যায়নি।');
+        }
+        if ($info[0] * $info[1] > self::MAX_PIXELS) {
+            throw new RuntimeException('ছবির রেজোলিউশন অনেক বেশি। ছোট করে আবার আপলোড করুন।');
+        }
+        $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
+        if (! $source instanceof GdImage) {
+            throw new RuntimeException('ছবির ফরম্যাট সাপোর্টেড নয়।');
+        }
+        $source = $this->fixOrientation($source, $file);
+
+        $w = imagesx($source);
+        $h = imagesy($source);
+        $newW = min($w, $maxWidth);
+        $newH = max(1, (int) round($h * ($newW / $w)));
+
+        $canvas = imagecreatetruecolor($newW, $newH);
+        imagealphablending($canvas, false);
+        imagesavealpha($canvas, true);
+        imagefill($canvas, 0, 0, imagecolorallocatealpha($canvas, 255, 255, 255, 127));
+        imagecopyresampled($canvas, $source, 0, 0, 0, 0, $newW, $newH, $w, $h);
+
+        $webp = function_exists('imagewebp');
+        ob_start();
+        $webp ? imagewebp($canvas, null, 85) : imagepng($canvas);
+        $binary = (string) ob_get_clean();
+
+        $path = trim($dir, '/').'/'.Str::lower(Str::random(16)).($webp ? '.webp' : '.png');
+        Storage::disk(self::DISK)->put($path, $binary);
+
+        return $path;
+    }
+
     public function delete(?string $path): void
     {
         if (! $path) {

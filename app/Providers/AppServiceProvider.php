@@ -63,6 +63,9 @@ class AppServiceProvider extends ServiceProvider
         // Article rules live in App\Policies\ArticlePolicy (auto-discovered).
         Gate::define('manage-categories', fn (User $user) => $user->isNewsDesk());
         Gate::define('manage-users', fn (User $user) => $user->isAdmin());
+        Gate::define('manage-settings', fn (User $user) => $user->isAdmin());
+        Gate::define('manage-ads', fn (User $user) => $user->isNewsDesk());
+        Gate::define('manage-videos', fn (User $user) => $user->isNewsDesk());
     }
 
     private function configureRateLimiting(): void

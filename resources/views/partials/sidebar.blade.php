@@ -1,7 +1,9 @@
+@include('partials.ad', ['slot' => 'sidebar'])
+
 @if ($mostRead->isNotEmpty())
     <section class="widget">
         <h2 class="widget__title">সর্বাধিক পঠিত</h2>
-        <ol class="most-read">
+        <ol class="rank">
             @foreach ($mostRead as $item)
                 <li><a href="{{ $item->url }}">{{ $item->title }}</a></li>
             @endforeach

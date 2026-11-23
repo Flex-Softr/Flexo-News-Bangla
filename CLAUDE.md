@@ -26,3 +26,11 @@ Laravel 13 / PHP 8.3 Bangla news portal built for **cPanel shared hosting + MySQ
 - UI text is Bangla (script, never romanised). Dates/numbers via `bn_date()`, `bn_digits()` etc.
 - Every new feature = its own Action/Request/Controller file + a test.
 - Lazy loading is disabled outside production (`Model::preventLazyLoading`): eager-load relations used in views.
+
+
+## Customisation rules (added with the dashboard features)
+- Site-editable values live in `config/settings.php` and are read with `setting('key')`; never hard-code names/colours/page sizes in views.
+- Home page sections are built in `HomepageService::sections()`, not in Blade. New block design = `HomeLayout` case + `site/blocks/<value>.blade.php`.
+- Ads are rendered only through `partials/ad.blade.php` (AdService). Code-type ads: admin only.
+- Do NOT mix inline `@php(...)` with `@php ... @endphp` in the same Blade file (breaks compilation).
+- Drag-and-drop order goes through `ReorderRecords` whitelist; add new sortable models there.

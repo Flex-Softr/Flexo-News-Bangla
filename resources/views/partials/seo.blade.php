@@ -8,7 +8,7 @@
     <meta name="robots" content="index, follow, max-image-preview:large">
 @endif
 
-<meta property="og:site_name" content="{{ config('portal.name') }}">
+<meta property="og:site_name" content="{{ setting('site_name') }}">
 <meta property="og:locale" content="bn_BD">
 <meta property="og:type" content="{{ $seo['type'] }}">
 <meta property="og:title" content="{{ $seo['headline'] ?? $seo['title'] }}">
@@ -32,8 +32,8 @@
             'dateModified' => $seo['modified'],
             'inLanguage' => 'bn',
             'mainEntityOfPage' => $seo['canonical'],
-            'author' => [['@type' => 'Person', 'name' => $seo['author'] ?? config('portal.name')]],
-            'publisher' => ['@type' => 'Organization', 'name' => config('portal.name'), 'url' => url('/')],
+            'author' => [['@type' => 'Person', 'name' => $seo['author'] ?? setting('site_name')]],
+            'publisher' => ['@type' => 'Organization', 'name' => setting('site_name'), 'url' => url('/')],
         ];
     @endphp
     {{-- JSON_HEX_TAG makes "</script>" inside a headline harmless --}}

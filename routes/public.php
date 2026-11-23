@@ -7,6 +7,7 @@ use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\SearchController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\TagController;
+use App\Http\Controllers\Site\VideoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,6 +32,8 @@ Route::post('/hit/{article}', [ArticleController::class, 'hit'])
 
 Route::get('/category/{category:slug}', CategoryController::class)->name('category.show');
 Route::get('/tag/{tag:slug}', TagController::class)->name('tag.show');
+Route::get('/videos', [VideoController::class, 'index'])->name('videos');
+Route::get('/video/{video}/{slug?}', [VideoController::class, 'show'])->whereNumber('video')->name('video.show');
 Route::get('/search', SearchController::class)->middleware('throttle:search')->name('search');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');

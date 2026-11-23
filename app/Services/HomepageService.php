@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\HomeLayout;
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\Video;
 use Illuminate\Support\Collection;
 
 /**
@@ -15,19 +17,34 @@ class HomepageService
 {
     public function __construct(private readonly PageCache $cache) {}
 
-    /** Main navigation. */
+    /**
+     * Main navigation as a two-level tree: top-level categories, each with a
+     * "children" relation (used by the slide-out menu).
+     */
     public function menu(): Collection
     {
-        return $this->cache->remember('menu', config('portal.cache.data_ttl'), fn () => Category::query()
-            ->where('show_in_menu', true)
-            ->orderBy('position')->orderBy('id')
-            ->get(['id', 'name', 'slug']));
+        return $this->cache->remember('menu', config('portal.cache.data_ttl'), function () {
+            $all = Category::query()
+                ->where('show_in_menu', true)
+                ->orderBy('position')->orderBy('id')
+                ->get(['id', 'parent_id', 'name', 'slug']);
+
+            $ids = $all->modelKeys();
+
+            // A child whose parent is hidden from the menu is promoted to top level.
+            $roots = $all->filter(fn (Category $c) => ! $c->parent_id || ! in_array($c->parent_id, $ids, true))->values();
+
+            return $roots->each(fn (Category $root) => $root->setRelation(
+                'children',
+                $all->where('parent_id', $root->id)->values()
+            ));
+        });
     }
 
     /**
      * Everything the home page needs.
      *
-     * @return array{breaking: Collection, featured: Collection, latest: Collection, blocks: Collection}
+     * @return array<string, mixed>
      */
     public function home(): array
     {
@@ -39,33 +56,120 @@ class HomepageService
                 ->where('published_at', '>=', now()->subDay())
                 ->limit($cfg['breaking'])->get();
 
-            $featured = Article::query()->forListing()->latestPublished()
-                ->where('is_featured', true)
-                ->limit($cfg['featured'])->get();
-
-            // If nobody marked articles as featured, fall back to the newest ones.
-            if ($featured->isEmpty()) {
-                $featured = Article::query()->forListing()->latestPublished()->limit($cfg['featured'])->get();
+            // Top area needs 6 stories: lead, second lead and a row of 4.
+            $top = Article::query()->forListing()->latestPublished()
+                ->where('is_featured', true)->limit(6)->get();
+            if ($top->count() < 6) {
+                $top = $top->concat(
+                    Article::query()->forListing()->latestPublished()
+                        ->whereNotIn('id', $top->modelKeys())
+                        ->limit(6 - $top->count())->get()
+                );
             }
 
             $latest = Article::query()->forListing()->latestPublished()
-                ->whereNotIn('id', $featured->modelKeys())
-                ->limit($cfg['latest'])->get();
+                ->whereNotIn('id', $top->modelKeys())
+                ->limit((int) setting('home_latest_count'))->get();
 
-            $blocks = Category::query()
-                ->where('show_on_home', true)
-                ->orderBy('position')->orderBy('id')
-                ->limit(6)->get(['id', 'name', 'slug'])
-                ->each(function (Category $category) use ($cfg) {
-                    $category->setRelation('homeArticles', Article::query()->forListing()->latestPublished()
-                        ->where('category_id', $category->id)
-                        ->limit($cfg['per_category_block'])->get());
-                })
-                ->filter(fn (Category $c) => $c->homeArticles->isNotEmpty())
-                ->values();
+            $blocks = $this->homeBlocks();
 
-            return compact('breaking', 'featured', 'latest', 'blocks');
+            return [
+                'breaking' => $breaking,
+                'lead' => $top->get(0),
+                'second' => $top->get(1),
+                'cards' => $top->slice(2)->values(),
+                'latest' => $latest,
+                'videos' => $this->homeVideos(),
+                'sections' => $this->sections($blocks),
+            ];
         });
+    }
+
+    /**
+     * Turns the ordered category blocks into the final top-to-bottom list of home
+     * sections: consecutive "compact" blocks are grouped three per row, the video
+     * band is inserted after N sections and a banner ad after every Nth section.
+     * The Blade view then only has to loop - no layout logic in templates.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function sections(Collection $blocks): array
+    {
+        // Pass 1: group consecutive compact blocks, three per row.
+        $groups = [];
+        foreach ($blocks as $block) {
+            $last = array_key_last($groups);
+
+            if ($block->home_layout === HomeLayout::Compact) {
+                if ($last !== null && $groups[$last]['type'] === 'compact' && count($groups[$last]['categories']) < 3) {
+                    $groups[$last]['categories'][] = $block;
+                } else {
+                    $groups[] = ['type' => 'compact', 'categories' => [$block]];
+                }
+            } else {
+                $groups[] = ['type' => 'block', 'category' => $block];
+            }
+        }
+
+        // Pass 2: insert the video band and the banner ads between the groups.
+        $videoAfter = (int) setting('home_video_after');
+        $adEvery = (int) setting('home_ad_every');
+        $showVideo = (bool) setting('home_video_enabled');
+
+        $sections = [];
+        $adIndex = 0;
+
+        if ($showVideo && $videoAfter === 0) {
+            $sections[] = ['type' => 'video'];
+        }
+
+        foreach ($groups as $i => $group) {
+            $sections[] = $group;
+            $n = $i + 1;
+
+            if ($showVideo && $videoAfter === $n) {
+                $sections[] = ['type' => 'video'];
+            }
+            // Never put a banner as the very last element.
+            if ($adEvery > 0 && $n % $adEvery === 0 && $n < count($groups)) {
+                $sections[] = ['type' => 'ad', 'index' => $adIndex++];
+            }
+        }
+
+        if ($showVideo && $videoAfter > count($groups)) {
+            $sections[] = ['type' => 'video'];
+        }
+
+        return $sections;
+    }
+
+    /** Category blocks in the order and design chosen in the admin panel. */
+    private function homeBlocks(): Collection
+    {
+        $categories = Category::query()->get(['id', 'parent_id', 'name', 'slug', 'color', 'home_layout', 'home_limit', 'show_on_home', 'home_position', 'position']);
+
+        return $categories
+            ->where('show_on_home', true)
+            ->sortBy([['home_position', 'asc'], ['id', 'asc']])
+            ->values()
+            ->map(function (Category $category) use ($categories) {
+                // A parent block also shows stories of its sub-categories.
+                $ids = $categories->where('parent_id', $category->id)->pluck('id')->prepend($category->id)->all();
+
+                $category->setRelation('homeArticles', Article::query()->forListing()->latestPublished()
+                    ->whereIn('category_id', $ids)
+                    ->limit(max(1, (int) $category->home_limit))->get());
+
+                return $category;
+            })
+            ->filter(fn (Category $c) => $c->homeArticles->isNotEmpty())
+            ->values();
+    }
+
+    public function homeVideos(): Collection
+    {
+        return Video::query()->visible()->where('show_on_home', true)->ordered()
+            ->limit((int) setting('home_video_count'))->get();
     }
 
     /** Sidebar widgets shown on article / category pages. */

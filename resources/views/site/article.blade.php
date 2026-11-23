@@ -15,6 +15,8 @@
                 <a href="{{ route('category.show', ['category' => $article->category->slug]) }}">{{ $article->category->name }}</a>
             </nav>
 
+            @include('partials.ad', ['slot' => 'article_top'])
+
             <h1 class="story__title">{{ $article->title }}</h1>
 
             <p class="story__meta">
@@ -29,7 +31,7 @@
 
             @if ($article->image_path)
                 <figure class="story__figure">
-                    <img src="{{ $article->image_url }}" alt="{{ $article->image_caption ?: $article->title }}"
+                    <img class="fade" src="{{ $article->image_url }}" alt="{{ $article->image_caption ?: $article->title }}"
                          fetchpriority="high" decoding="async">
                     @if ($article->image_caption)
                         <figcaption>{{ $article->image_caption }}</figcaption>
@@ -39,6 +41,8 @@
 
             {{-- Body is sanitised on save by App\Support\HtmlSanitizer, so raw output is intentional. --}}
             <div class="story__body">{!! $article->body !!}</div>
+
+            @include('partials.ad', ['slot' => 'article_bottom'])
 
             @if ($article->tags->isNotEmpty())
                 <p class="story__tags">
@@ -57,7 +61,7 @@
 
             @if ($related->isNotEmpty())
                 <section class="block">
-                    <h2 class="section-title">আরও পড়ুন</h2>
+                    <x-section-title title="আরও পড়ুন" />
                     <div class="grid grid--4">
                         @foreach ($related as $item)
                             <x-article-card :article="$item" size="md" />

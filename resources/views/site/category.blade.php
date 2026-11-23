@@ -3,16 +3,18 @@
 @section('content')
     <div class="layout">
         <div class="layout__main">
-            <h1 class="section-title section-title--page">{{ $category->name }}</h1>
+            <x-section-title :title="$category->name" :color="$category->color" />
             @if ($category->description)
                 <p class="muted">{{ $category->description }}</p>
             @endif
 
-            @forelse ($articles as $item)
-                <x-article-card :article="$item" size="row" :excerpt="true" />
-            @empty
-                <p class="empty">এই বিভাগে এখনও কোনো সংবাদ নেই।</p>
-            @endforelse
+            <div class="list" data-list>
+                @forelse ($articles as $item)
+                    <x-article-card :article="$item" size="row" :excerpt="true" :cat="false" />
+                @empty
+                    <p class="empty">এই বিভাগে এখনও কোনো সংবাদ নেই।</p>
+                @endforelse
+            </div>
 
             {{ $articles->links() }}
         </div>

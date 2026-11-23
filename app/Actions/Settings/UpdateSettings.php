@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Actions\Settings;
+
+use App\Services\ImageService;
+use App\Services\SettingsService;
+use Illuminate\Http\Request;
+
+/**
+ * Saves the settings form. Every field comes from config/settings.php, so this
+ * class never changes when a setting is added.
+ */
+class UpdateSettings
+{
+    public function __construct(
+        private readonly SettingsService $settings,
+        private readonly ImageService $images,
+    ) {}
+
+    public function __invoke(Request $request): void
+    {
+        $values = [];
+
+        foreach (config('settings.fields') as $key => $field) {
+            switch ($field['type']) {
+                case 'toggle':
+                    $values[$key] = $request->boolean($key);
+                    break;
+
+                case 'image':
+                    $current = $this->settings->all()[$key] ?? null;
+                    if ($request->hasFile($key)) {
+                        $values[$key] = $this->images->storeImage($request->file($key), 'branding', $field['width'] ?? 800);
+                        $this->images->delete($current);
+                    } elseif ($request->boolean("remove_$key")) {
+                        $this->images->delete($current);
+                        $values[$key] = null;
+                    }
+                    break;
+
+                default:
+                    $values[$key] = $request->input($key);
+            }
+        }
+
+        $this->settings->setMany($values);
+    }
+}
