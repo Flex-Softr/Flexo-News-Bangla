@@ -111,6 +111,14 @@ class Installer
         $this->testDatabase($db);
         $previousDefault = config('database.default');
 
+        // Before setup there is no .env, so the app still points at its built-in defaults
+        // (cache store "database" on a SQLite file that does not exist). Anything cached
+        // during install (settings, page-cache version) must NOT touch that, so use files.
+        $previousCache = config('cache.default');
+        config(['cache.default' => 'file']);
+        Cache::forgetDriver($previousCache);
+        Cache::forgetDriver('file');
+
         if (count(Schema::connection('install')->getTables()) > 0) {
             throw new RuntimeException('এই ডাটাবেসে আগে থেকেই টেবিল আছে। cPanel -> MySQL Databases থেকে একটি নতুন, ফাঁকা ডাটাবেস বানিয়ে সেটি দিন।');
         }
@@ -155,6 +163,7 @@ class Installer
         $this->writeEnv($data);
         $this->writeLock();
         Cache::flush();
+        config(['cache.default' => $previousCache]);
     }
 
     /** @param array<string, mixed> $data */

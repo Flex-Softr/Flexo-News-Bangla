@@ -90,6 +90,24 @@ class InstallerTest extends TestCase
         $this->assertSame('আমার পোর্টাল', \DB::connection('install')->table('settings')->where('key', 'site_name')->value('value'));
     }
 
+    /**
+     * Regression: on a real server (no .env yet) the app boots with cache store "database" bound to
+     * the default SQLite file, which does not exist. The installer must not cache through it.
+     */
+    public function test_install_works_when_the_booted_cache_store_points_at_a_missing_database(): void
+    {
+        config([
+            'database.connections.broken' => ['driver' => 'sqlite', 'database' => $this->dir.'/does-not-exist.sqlite', 'prefix' => '', 'foreign_key_constraints' => true],
+            'cache.stores.database.connection' => 'broken',
+            'cache.default' => 'database',
+        ]);
+        \Cache::forgetDriver('database');
+        \Cache::store('database');   // the store is already built (and bound to the broken connection) before install starts
+
+        $this->post('/install', $this->form(['demo' => '1']))->assertOk()->assertSee('সেটআপ সম্পন্ন');
+        $this->assertFileExists($this->dir.'/installed');
+    }
+
     public function test_a_database_that_already_has_tables_is_refused(): void
     {
         $this->post('/install', $this->form())->assertOk();
