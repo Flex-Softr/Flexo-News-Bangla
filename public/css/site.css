@@ -211,6 +211,10 @@ body.no-scroll { overflow: hidden; }
 .story__tags a { background: var(--soft); border-radius: 99px; padding: .15rem .8rem; font-size: .9rem; }
 .preview-banner { background: #fff3cd; padding: .6rem 1rem; margin-top: 1rem; border-radius: 6px; }
 
+/* The full-width .band uses 50vw, and 100vw includes the scrollbar on Windows: clip the sliver so no horizontal scrollbar appears. */
+body { overflow-x: hidden; }
+@supports (overflow: clip) { body { overflow-x: clip; } }
+
 /* ------------------------------------------------ pagination / load more */
 .pagination { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin: 1.8rem 0; }
 .pagination__item { padding: .4rem .9rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-weight: 600; }

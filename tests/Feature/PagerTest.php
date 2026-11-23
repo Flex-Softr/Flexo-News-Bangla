@@ -51,4 +51,16 @@ class PagerTest extends TestCase
         User::factory()->count(8)->create();
         $this->get(route('admin.users.index', ['per_page' => 5]))->assertOk()->assertSee('data-pager', false);
     }
+
+    public function test_many_pages_collapse_to_a_short_window(): void
+    {
+        Article::factory()->count(60)->create();
+        // 60 rows at 5 per page = 12 pages, viewing page 6: 1 2 … 5 [6] 7 … 11 12
+        $html = $this->actingAs($this->admin())->get(route('admin.articles.index', ['per_page' => 5, 'page' => 6]))->getContent();
+        preg_match_all('/pagination__item[^>]*>([^<]+)</u', $html, $m);
+        $items = array_map('trim', $m[1]);
+        $this->assertContains('…', $items);
+        $this->assertNotContains('৮', $items); // pages 8-10 are folded away
+        $this->assertContains('১২', $items);
+    }
 }
