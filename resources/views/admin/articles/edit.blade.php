@@ -1,0 +1,29 @@
+@extends('layouts.admin')
+@section('title', 'সংবাদ সম্পাদনা')
+
+@section('content')
+    <div class="page-head">
+        <h1>সংবাদ সম্পাদনা</h1>
+        <span>
+            <a class="btn btn--ghost" href="{{ route('admin.articles.preview', $article) }}" target="_blank">প্রিভিউ</a>
+            @if ($article->is_visible)
+                <a class="btn btn--ghost" href="{{ $article->url }}" target="_blank">সাইটে দেখুন</a>
+            @endif
+        </span>
+    </div>
+
+    <form method="post" action="{{ route('admin.articles.update', $article) }}" enctype="multipart/form-data" class="form">
+        @csrf
+        @method('PUT')
+        @include('admin.articles._form')
+    </form>
+
+    @can('delete', $article)
+        <form method="post" action="{{ route('admin.articles.destroy', $article) }}"
+              onsubmit="return confirm('সংবাদটি মুছে ফেলতে চান?')" class="danger-zone">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn--danger">সংবাদ মুছুন</button>
+        </form>
+    @endcan
+@endsection

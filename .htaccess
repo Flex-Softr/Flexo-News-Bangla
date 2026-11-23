@@ -1,0 +1,19 @@
+# ---------------------------------------------------------------------------
+# FALLBACK ONLY - use this when your hosting cannot point the domain to the
+# "public" folder (see docs/02-deploy-cpanel.md, "Method B").
+#
+# Best practice (Method A) is to set the domain's Document Root to  .../public
+# and then this file is never used.
+# ---------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Hidden files / sensitive folders are never reachable
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    RewriteRule ^(app|bootstrap|config|database|lang|resources|routes|storage|tests|vendor|docs|scripts)(/|$) - [F,L]
+    RewriteRule ^(artisan|composer\.(json|lock)|phpunit\.xml|\.env.*)$ - [F,L]
+
+    # Everything else is served from /public
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

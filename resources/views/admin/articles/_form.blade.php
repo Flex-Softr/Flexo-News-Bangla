@@ -1,0 +1,85 @@
+@push('head')
+    <link rel="stylesheet" href="{{ asset('vendor/trix/trix.css') }}">
+@endpush
+@push('scripts')
+    <script src="{{ asset('vendor/trix/trix.js') }}"></script>
+    <script>
+        // Photos are uploaded through the "ছবি" field (resized + optimised on the server).
+        // Block drag/drop attachments inside the editor so no unmanaged files are created.
+        document.addEventListener('trix-file-accept', function (e) { e.preventDefault(); });
+    </script>
+@endpush
+
+@php
+    $user = auth()->user();
+    $publishedAt = old('published_at', $article->published_at?->format('Y-m-d\TH:i'));
+    $currentStatus = old('status', $article->status?->value ?? 'draft');
+@endphp
+
+<div class="form__grid">
+    <div class="form__main">
+        <label>শিরোনাম *
+            <input type="text" name="title" value="{{ old('title', $article->title) }}" maxlength="255" required>
+        </label>
+
+        <label>সারসংক্ষেপ (ঐচ্ছিক, সর্বোচ্চ ৪০০ অক্ষর)
+            <textarea name="excerpt" rows="2" maxlength="400">{{ old('excerpt', $article->excerpt) }}</textarea>
+        </label>
+
+        <label for="body">বিস্তারিত *</label>
+        <input id="body" type="hidden" name="body" value="{{ old('body', $article->body) }}">
+        <trix-editor input="body" class="editor"></trix-editor>
+
+        <label>ট্যাগ (কমা দিয়ে আলাদা করুন)
+            <input type="text" name="tags" maxlength="300"
+                   value="{{ old('tags', $article->exists ? $article->tags->pluck('name')->implode(', ') : '') }}"
+                   placeholder="বাজেট, ক্রিকেট, মেট্রোরেল">
+        </label>
+    </div>
+
+    <div class="form__side">
+        <div class="box">
+            <label>স্ট্যাটাস
+                <select name="status">
+                    @foreach (\App\Enums\ArticleStatus::cases() as $status)
+                        {{-- Reporters cannot publish: hide the option (server also enforces it). --}}
+                        @continue($status === \App\Enums\ArticleStatus::Published && ! $user->isNewsDesk())
+                        <option value="{{ $status->value }}" @selected($currentStatus === $status->value)>{{ $status->label() }}</option>
+                    @endforeach
+                </select>
+            </label>
+
+            @if ($user->isNewsDesk())
+                <label>প্রকাশের সময় (ফাঁকা = এখনই; ভবিষ্যৎ সময় = শিডিউল)
+                    <input type="datetime-local" name="published_at" value="{{ $publishedAt }}">
+                </label>
+                <label class="check"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $article->is_featured))> প্রধান সংবাদ (হিরো)</label>
+                <label class="check"><input type="checkbox" name="is_breaking" value="1" @checked(old('is_breaking', $article->is_breaking))> ব্রেকিং নিউজ</label>
+            @endif
+
+            <label>বিভাগ *
+                <select name="category_id" required>
+                    <option value="">— নির্বাচন করুন —</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" @selected((int) old('category_id', $article->category_id) === $category->id)>{{ $category->name }}</option>
+                    @endforeach
+                </select>
+            </label>
+        </div>
+
+        <div class="box">
+            <label>প্রধান ছবি (JPG/PNG/WebP, সর্বোচ্চ {{ bn_digits(config('portal.images.max_upload_kb') / 1024) }} MB)
+                <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+            </label>
+            @if ($article->image_path)
+                <img class="thumb" src="{{ $article->thumb_url }}" alt="">
+                <label class="check"><input type="checkbox" name="remove_image" value="1"> ছবি সরিয়ে ফেলুন</label>
+            @endif
+            <label>ছবির ক্যাপশন
+                <input type="text" name="image_caption" maxlength="255" value="{{ old('image_caption', $article->image_caption) }}">
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn--block">সংরক্ষণ করুন</button>
+    </div>
+</div>

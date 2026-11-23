@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Actions\Articles\CreateArticle;
+use App\Actions\Articles\UpdateArticle;
+use App\Enums\ArticleStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ArticleRequest;
+use App\Models\Article;
+use App\Models\Category;
+use App\Services\HomepageService;
+use App\Support\Seo;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+
+class ArticleController extends Controller
+{
+    public function index(Request $request)
+    {
+        Gate::authorize('viewAny', Article::class);
+        $user = $request->user();
+
+        $articles = Article::query()
+            ->with(['category:id,name', 'author:id,name'])
+            // Reporters only see their own work.
+            ->when(! $user->isNewsDesk(), fn ($q) => $q->where('user_id', $user->id))
+            ->when($request->filled('q'), function ($q) use ($request) {
+                $like = '%'.addcslashes((string) $request->query('q'), '%_\\').'%';
+                $q->where('title', 'like', $like);
+            })
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
+            ->when($request->filled('category'), fn ($q) => $q->where('category_id', (int) $request->query('category')))
+            ->latest('id')
+            ->paginate(config('portal.pagination.admin'))
+            ->withQueryString();
+
+        return view('admin.articles.index', [
+            'articles' => $articles,
+            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'statuses' => ArticleStatus::cases(),
+        ]);
+    }
+
+    public function create()
+    {
+        Gate::authorize('create', Article::class);
+
+        return view('admin.articles.create', $this->formData(new Article(['status' => ArticleStatus::Draft])));
+    }
+
+    public function store(ArticleRequest $request, CreateArticle $create): RedirectResponse
+    {
+        Gate::authorize('create', Article::class);
+
+        $article = $create($request->user(), $request->validated(), $request->file('image'));
+
+        return redirect()->route('admin.articles.edit', $article)->with('success', 'সংবাদটি সংরক্ষণ করা হয়েছে।');
+    }
+
+    public function edit(Article $article)
+    {
+        Gate::authorize('update', $article);
+        $article->load('tags:id,name');
+
+        return view('admin.articles.edit', $this->formData($article));
+    }
+
+    public function update(ArticleRequest $request, Article $article, UpdateArticle $update): RedirectResponse
+    {
+        Gate::authorize('update', $article);
+
+        $update($request->user(), $article, $request->validated(), $request->file('image'));
+
+        return back()->with('success', 'পরিবর্তন সংরক্ষণ করা হয়েছে।');
+    }
+
+    public function destroy(Article $article): RedirectResponse
+    {
+        Gate::authorize('delete', $article);
+
+        // Soft delete: the row is kept (restorable by a developer), just hidden.
+        $article->delete();
+
+        return redirect()->route('admin.articles.index')->with('success', 'সংবাদটি মুছে ফেলা হয়েছে।');
+    }
+
+    /** Staff-only preview of unpublished work, rendered with the public template. */
+    public function preview(Article $article, HomepageService $home)
+    {
+        Gate::authorize('view', $article);
+        $article->load(['category:id,name,slug', 'author:id,name', 'tags:id,name,slug']);
+
+        return view('site.article', [
+            'article' => $article,
+            'related' => collect(),
+            'mostRead' => $home->mostRead(),
+            'seo' => Seo::article($article, noindex: true),
+            'preview' => true,
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function formData(Article $article): array
+    {
+        return [
+            'article' => $article,
+            'categories' => Category::query()->orderBy('position')->orderBy('name')->get(['id', 'name']),
+        ];
+    }
+}

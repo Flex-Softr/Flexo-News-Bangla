@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin
+Disallow: /search
+Disallow: /hit/
+
+# EDIT: replace example.com with your real domain before going live
+Sitemap: https://example.com/sitemap.xml
+Sitemap: https://example.com/sitemap-news.xml

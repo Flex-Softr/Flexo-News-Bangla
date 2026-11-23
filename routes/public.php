@@ -1,0 +1,38 @@
+<?php
+
+use App\Http\Controllers\Site\ArticleController;
+use App\Http\Controllers\Site\CategoryController;
+use App\Http\Controllers\Site\FeedController;
+use App\Http\Controllers\Site\HomeController;
+use App\Http\Controllers\Site\SearchController;
+use App\Http\Controllers\Site\SitemapController;
+use App\Http\Controllers\Site\TagController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Public site routes  (group "public": no session, no cookies, cacheable)
+|--------------------------------------------------------------------------
+| Rule: nothing in this file may depend on "who is logged in".
+*/
+
+Route::get('/', HomeController::class)->name('home');
+
+// The numeric id is the real key; the slug is only decoration for readers & SEO.
+Route::get('/news/{article}/{slug?}', [ArticleController::class, 'show'])
+    ->whereNumber('article')
+    ->name('article.show');
+
+// Called by public/js/site.js (sendBeacon) because cached pages never reach PHP.
+Route::post('/hit/{article}', [ArticleController::class, 'hit'])
+    ->whereNumber('article')
+    ->middleware('throttle:30,1')
+    ->name('article.hit');
+
+Route::get('/category/{category:slug}', CategoryController::class)->name('category.show');
+Route::get('/tag/{tag:slug}', TagController::class)->name('tag.show');
+Route::get('/search', SearchController::class)->middleware('throttle:search')->name('search');
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/sitemap-news.xml', [SitemapController::class, 'news'])->name('sitemap.news');
+Route::get('/feed.xml', FeedController::class)->name('feed');

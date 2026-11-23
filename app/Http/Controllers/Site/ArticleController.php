@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers\Site;
+
+use App\Actions\Articles\IncrementArticleViews;
+use App\Http\Controllers\Controller;
+use App\Models\Article;
+use App\Services\HomepageService;
+use App\Support\Seo;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
+
+class ArticleController extends Controller
+{
+    public function show(int $article, HomepageService $home, ?string $slug = null): Response|RedirectResponse|\Illuminate\Contracts\View\View
+    {
+        $model = Article::query()
+            ->with(['category:id,name,slug', 'author:id,name', 'tags:id,name,slug'])
+            ->findOrFail($article);
+
+        // Drafts, pending and still-scheduled articles do not exist for the public.
+        abort_unless($model->is_visible, 404);
+
+        // Old/wrong slug -> permanent redirect to the canonical URL (SEO safe).
+        if ($slug !== $model->slug) {
+            return redirect()->to($model->url, 301);
+        }
+
+        return view('site.article', [
+            'article' => $model,
+            'related' => $home->related($model),
+            'mostRead' => $home->mostRead(),
+            'seo' => Seo::article($model),
+        ]);
+    }
+
+    /** View counter beacon - see IncrementArticleViews for why this exists. */
+    public function hit(int $article, IncrementArticleViews $increment): Response
+    {
+        $increment($article);
+
+        return response()->noContent();
+    }
+}

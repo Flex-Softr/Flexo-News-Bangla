@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Public site styles - plain CSS, NO build step (no npm / Vite on the server).
+   Re-skin the whole site by editing the variables below.
+   ========================================================================== */
+:root {
+    --brand: #c8102e;
+    --brand-dark: #9a0c23;
+    --ink: #1b1f24;
+    --muted: #5f6872;
+    --line: #e3e6ea;
+    --bg: #ffffff;
+    --bg-soft: #f5f6f8;
+    --radius: 6px;
+    --container: 1180px;
+    /* System/Bangla fonts first = zero font download. Add a self-hosted
+       @font-face later if you want one specific typeface. */
+    --font: "Noto Sans Bengali", "Kalpurush", "SolaimanLipi", "Nirmala UI", "Vrinda", "Segoe UI", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg); line-height: 1.7; font-size: 17px; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--brand); }
+h1, h2, h3 { line-height: 1.35; margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+.container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 1rem; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 99; }
+.muted { color: var(--muted); }
+.empty { padding: 2rem 0; color: var(--muted); }
+
+/* ---- header ---- */
+.topbar { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); padding-top: .4rem; padding-bottom: .4rem; }
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: .6rem; padding-bottom: .6rem; flex-wrap: wrap; }
+.logo { font-size: 2rem; font-weight: 800; color: var(--brand); letter-spacing: -.3px; }
+.search { display: flex; gap: .4rem; }
+.search input { padding: .45rem .7rem; border: 1px solid var(--line); border-radius: var(--radius); font: inherit; min-width: 0; width: 220px; }
+.search button { padding: .45rem .9rem; border: 0; border-radius: var(--radius); background: var(--brand); color: #fff; font: inherit; cursor: pointer; }
+.nav { display: flex; gap: .2rem; overflow-x: auto; border-top: 3px solid var(--brand); border-bottom: 1px solid var(--line); white-space: nowrap; scrollbar-width: thin; }
+.nav a { padding: .55rem .9rem; font-weight: 600; }
+.nav a.is-active, .nav a:hover { color: var(--brand); }
+
+main { padding-top: 1rem; padding-bottom: 2rem; min-height: 60vh; }
+
+/* ---- ticker ---- */
+.ticker { display: flex; gap: .8rem; align-items: center; background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius); padding: .4rem .7rem; margin-bottom: 1rem; overflow: hidden; }
+.ticker__label { background: var(--brand); color: #fff; padding: 0 .6rem; border-radius: 4px; font-weight: 700; font-size: .85rem; flex: none; }
+.ticker__items { display: flex; gap: 1.5rem; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.ticker__items a { font-weight: 600; }
+
+/* ---- cards ---- */
+.card__media { display: block; overflow: hidden; border-radius: var(--radius); background: var(--bg-soft); aspect-ratio: 16 / 9; }
+.card__media img { width: 100%; height: 100%; object-fit: cover; }
+.card__cat { font-size: .8rem; font-weight: 700; color: var(--brand); }
+.card__title { font-size: 1.05rem; margin: .15rem 0; }
+.card__title a:hover { text-decoration: underline; }
+.card__excerpt { color: var(--muted); margin: .3rem 0; font-size: .95rem; }
+.card__time { font-size: .8rem; color: var(--muted); }
+.card--lg .card__title { font-size: 1.7rem; }
+.card--sm { display: grid; grid-template-columns: 110px 1fr; gap: .7rem; align-items: start; }
+.card--sm .card__title { font-size: .98rem; }
+.card--row { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.card--row:not(:has(.card__media)) { grid-template-columns: 1fr; }
+.card--row .card__title { font-size: 1.2rem; }
+
+/* ---- home ---- */
+.hero { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.2rem; margin-bottom: 1.5rem; }
+.hero__side { display: grid; gap: .9rem; align-content: start; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2rem; }
+.section-title { font-size: 1.25rem; border-bottom: 2px solid var(--brand); padding-bottom: .25rem; margin: 1.2rem 0 .8rem; }
+.section-title a { color: var(--brand); }
+.section-title--page { margin-top: .3rem; }
+.grid { display: grid; gap: 1rem; }
+.grid--4 { grid-template-columns: repeat(4, 1fr); }
+.widget__title { font-size: 1.1rem; border-bottom: 2px solid var(--brand); padding-bottom: .25rem; margin: 0 0 .6rem; }
+.most-read { counter-reset: rank; }
+.most-read li { counter-increment: rank; display: flex; gap: .6rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.most-read li::before { content: counter(rank, bengali); font-weight: 800; color: var(--brand); min-width: 1.3rem; }
+.most-read a:hover { text-decoration: underline; }
+
+/* ---- article ---- */
+.breadcrumb { font-size: .85rem; color: var(--muted); }
+.story__title { font-size: 2.1rem; margin: .4rem 0; }
+.story__meta { display: flex; flex-wrap: wrap; gap: .3rem 1rem; color: var(--muted); font-size: .88rem; margin: .4rem 0 1rem; }
+.story__figure { margin: 0 0 1.2rem; }
+.story__figure img { width: 100%; border-radius: var(--radius); }
+.story__figure figcaption { font-size: .85rem; color: var(--muted); padding-top: .35rem; }
+.story__body { font-size: 1.12rem; line-height: 1.95; overflow-wrap: anywhere; }
+.story__body p, .story__body div { margin: 0 0 1.1rem; }
+.story__body h2, .story__body h3 { margin: 1.4rem 0 .6rem; }
+.story__body blockquote { margin: 1rem 0; padding: .4rem 1rem; border-left: 4px solid var(--brand); background: var(--bg-soft); }
+.story__body a { color: var(--brand); text-decoration: underline; }
+.story__body img { margin: 1rem auto; border-radius: var(--radius); }
+.story__tags { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.2rem 0; }
+.story__tags a { background: var(--bg-soft); border: 1px solid var(--line); padding: .1rem .7rem; border-radius: 99px; font-size: .88rem; }
+.share { display: flex; gap: .8rem; flex-wrap: wrap; font-size: .92rem; border-top: 1px solid var(--line); padding-top: .8rem; }
+.share a { color: var(--brand); }
+.preview-banner { background: #fff4d6; border: 1px solid #f0d58a; padding: .6rem 1rem; border-radius: var(--radius); margin-bottom: 1rem; }
+
+/* ---- pagination ---- */
+.pagination { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: center; margin: 1.5rem 0; }
+.pagination__item { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.pagination__item.is-current { background: var(--brand); border-color: var(--brand); color: #fff; }
+.pagination__item.is-disabled { color: #aaa; }
+
+/* ---- footer ---- */
+.site-footer { background: #14171b; color: #c9ced4; padding-top: 2rem; margin-top: 2rem; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; }
+.footer-title { display: block; color: #fff; margin-bottom: .5rem; }
+.site-footer li { padding: .1rem 0; }
+.site-footer a:hover { color: #fff; }
+.footer-copy { border-top: 1px solid #2a2f36; margin-top: 1.5rem; padding-top: 1rem; padding-bottom: 1.5rem; font-size: .88rem; }
+
+/* ---- responsive ---- */
+@media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .hero { grid-template-columns: 1fr; }
+    .grid--4 { grid-template-columns: repeat(2, 1fr); }
+    .footer-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+    body { font-size: 16px; }
+    .story__title { font-size: 1.6rem; }
+    .card--lg .card__title { font-size: 1.3rem; }
+    .card--row { grid-template-columns: 110px 1fr; gap: .7rem; }
+    .card--row .card__excerpt { display: none; }
+    .search { width: 100%; } .search input { flex: 1; width: auto; }
+}
+@media (prefers-reduced-motion: no-preference) { a { transition: color .15s; } }
