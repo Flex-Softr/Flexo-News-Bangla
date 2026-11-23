@@ -34,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureProxies();
         $this->configureAuthorization();
         $this->configureRateLimiting();
+        $this->configureResetMail();
 
         Paginator::defaultView('partials.pagination');
         Paginator::defaultSimpleView('partials.pagination');
@@ -68,11 +69,31 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-videos', fn (User $user) => $user->isNewsDesk());
     }
 
+    /** Bangla wording for the reset email (Laravel's default is English). */
+    private function configureResetMail(): void
+    {
+        \Illuminate\Auth\Notifications\ResetPassword::toMailUsing(function ($user, string $token) {
+            $url = url(route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false));
+
+            return (new \Illuminate\Notifications\Messages\MailMessage)
+                ->subject('পাসওয়ার্ড রিসেট — '.setting('site_name'))
+                ->greeting('আসসালামু আলাইকুম '.$user->name)
+                ->line('আপনার অ্যাকাউন্টের পাসওয়ার্ড রিসেটের অনুরোধ পাওয়া গেছে। নিচের বাটন চেপে নতুন পাসওয়ার্ড দিন।')
+                ->action('নতুন পাসওয়ার্ড দিন', $url)
+                ->line('লিংকটি ১ ঘণ্টা পর্যন্ত কাজ করবে।')
+                ->line('আপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন, কিছু বদলাবে না।')
+                ->salutation(setting('site_name'));
+        });
+    }
+
     private function configureRateLimiting(): void
     {
         // Brute-force protection: 5 login attempts per minute per email+IP.
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
-            ->by(mb_strtolower((string) $request->input('email')).'|'.$request->ip()));
+            ->by(mb_strtolower((string) ($request->input('login') ?? $request->input('email'))).'|'.$request->ip()));
+
+        // "Forgot password" sends email: keep it slow so nobody can spam a mailbox.
+        RateLimiter::for('reset', fn (Request $request) => Limit::perMinute(3)->by($request->ip()));
 
         // Public search is the most expensive public query.
         RateLimiter::for('search', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));

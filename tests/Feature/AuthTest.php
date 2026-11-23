@@ -32,7 +32,7 @@ class AuthTest extends TestCase
         $user = User::factory()->create();
 
         $this->from('/admin/login')->post('/admin/login', ['email' => $user->email, 'password' => 'wrong'])
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors('login');
         $this->assertGuest();
     }
 
@@ -41,7 +41,7 @@ class AuthTest extends TestCase
         $user = User::factory()->inactive()->create(['password' => 'secret-pass-123']);
 
         $this->post('/admin/login', ['email' => $user->email, 'password' => 'secret-pass-123'])
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors('login');
         $this->assertGuest();
     }
 

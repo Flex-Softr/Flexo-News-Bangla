@@ -9,11 +9,12 @@
 
     <div class="table-wrap">
     <table class="table">
-        <thead><tr><th>নাম</th><th>ইমেইল</th><th>ভূমিকা</th><th>সংবাদ</th><th>অবস্থা</th><th></th></tr></thead>
+        <thead><tr><th>নাম</th><th>ইউজারনেম</th><th>ইমেইল</th><th>ভূমিকা</th><th>সংবাদ</th><th>অবস্থা</th><th></th></tr></thead>
         <tbody>
         @foreach ($users as $user)
             <tr>
                 <td>{{ $user->name }}</td>
+                <td>{{ $user->username }}</td>
                 <td>{{ $user->email }}</td>
                 <td>{{ $user->role->label() }}</td>
                 <td>{{ bn_digits($user->articles_count) }}</td>

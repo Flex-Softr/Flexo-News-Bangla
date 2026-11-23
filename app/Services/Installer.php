@@ -133,6 +133,7 @@ class Installer
             User::query()->create([
                 'name' => $data['admin_name'],
                 'email' => $data['admin_email'],
+                'username' => filled($data['admin_username'] ?? null) ? $data['admin_username'] : 'admin',
                 'password' => $data['admin_password'],
                 'role' => UserRole::Admin->value,
                 'is_active' => true,

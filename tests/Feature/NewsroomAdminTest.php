@@ -45,7 +45,7 @@ class NewsroomAdminTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)->post(route('admin.users.store'), [
-            'name' => 'নতুন রিপোর্টার', 'email' => 'new@example.com', 'role' => 'reporter',
+            'name' => 'নতুন রিপোর্টার', 'email' => 'new@example.com', 'username' => 'new.reporter', 'role' => 'reporter',
             'password' => 'a-very-long-pass', 'is_active' => 1,
         ])->assertSessionHasNoErrors();
 

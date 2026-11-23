@@ -23,6 +23,7 @@ class AdminUserSeeder extends Seeder
             ['email' => $cfg['email']],
             [
                 'name' => $cfg['name'],
+                'username' => $cfg['username'] ?? 'admin',
                 'password' => $cfg['password'],
                 'role' => UserRole::Admin->value,
                 'is_active' => true,

@@ -8,6 +8,7 @@ use App\Services\CachePruner;
 use App\Services\PageCache;
 use App\Services\SiteOptimizer;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Gate;
 
@@ -65,5 +66,24 @@ class SystemController extends Controller
         $files = array_keys($migrator->getMigrationFiles([database_path('migrations')]));
 
         return count(array_diff($files, $migrator->getRepository()->getRan()));
+    }
+
+    /** Sends a test email to the logged-in admin so the SMTP details can be checked without waiting for a real reset. */
+    public function mailTest(Request $request): RedirectResponse
+    {
+        if (! \App\Services\MailConfig::ready()) {
+            return back()->with('error', 'আগে সেটিংস → ইমেইল অংশে SMTP তথ্য দিন।');
+        }
+
+        try {
+            \App\Services\MailConfig::apply();
+            \Illuminate\Support\Facades\Mail::raw('এটি একটি পরীক্ষামূলক ইমেইল। এটি পেলে আপনার সাইটের ইমেইল সেটিং ঠিক আছে।', function ($m) use ($request) {
+                $m->to($request->user()->email)->subject('পরীক্ষামূলক ইমেইল — '.setting('site_name'));
+            });
+        } catch (\Throwable $e) {
+            return back()->with('error', 'ইমেইল পাঠানো যায়নি: '.\Illuminate\Support\Str::limit($e->getMessage(), 200));
+        }
+
+        return back()->with('success', $request->user()->email.' ঠিকানায় পরীক্ষামূলক ইমেইল পাঠানো হয়েছে। ইনবক্স/স্প্যাম দেখুন।');
     }
 }

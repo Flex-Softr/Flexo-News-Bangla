@@ -5,6 +5,9 @@
 <label>ইমেইল *
     <input type="email" name="email" value="{{ old('email', $user->email) }}" required maxlength="150">
 </label>
+<label>ইউজারনেম * — লগইনের সময় ইমেইলের বদলে এটাও চলবে (ইংরেজি অক্ষর/সংখ্যা)
+    <input type="text" name="username" value="{{ old('username', $user->username) }}" required minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,29}" autocomplete="off" autocapitalize="none">
+</label>
 <label>ভূমিকা *
     <select name="role">
         @foreach ($roles as $role)

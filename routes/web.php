@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,6 +30,12 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function () {
     Route::get('/admin/login', [LoginController::class, 'create'])->name('login');
     Route::post('/admin/login', [LoginController::class, 'store'])->middleware('throttle:login');
+
+    // forgot / reset password (emailed one-hour link)
+    Route::get('/admin/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/admin/forgot-password', [PasswordResetController::class, 'send'])->middleware('throttle:reset')->name('password.email');
+    Route::get('/admin/reset-password/{token}', [PasswordResetController::class, 'form'])->name('password.reset');
+    Route::post('/admin/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:reset')->name('password.store');
 });
 
 Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(function () {
@@ -77,6 +84,7 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
         Route::get('/system', [SystemController::class, 'index'])->name('system');
         Route::post('/system/migrate', [SystemController::class, 'migrate'])->name('system.migrate');
         Route::post('/system/cache', [SystemController::class, 'clearCache'])->name('system.cache');
+        Route::post('/system/mail-test', [SystemController::class, 'mailTest'])->name('system.mailtest');
         Route::post('/system/optimize', [SystemController::class, 'optimize'])->name('system.optimize');
         Route::get('/fonts', [FontController::class, 'index'])->name('fonts.index');
         Route::post('/fonts', [FontController::class, 'store'])->name('fonts.store');

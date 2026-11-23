@@ -76,6 +76,7 @@
                 <label class="wide">সাইটের ঠিকানা<input name="site_url" value="{{ $v['site_url'] ?? '' }}" required><small>https সহ, শেষে / ছাড়া। (নিজে থেকে ধরা হয়েছে, ঠিক থাকলে বদলাবেন না।)</small></label>
                 <label>অ্যাডমিনের নাম<input name="admin_name" value="{{ $v['admin_name'] ?? '' }}" required></label>
                 <label>অ্যাডমিনের ইমেইল<input type="email" name="admin_email" value="{{ $v['admin_email'] ?? '' }}" required></label>
+                <label>ইউজারনেম<input name="admin_username" value="{{ $v['admin_username'] ?? 'admin' }}" required pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,29}" autocapitalize="none"><small>ইমেইলের বদলে এটা দিয়েও লগইন করা যাবে।</small></label>
                 <label>পাসওয়ার্ড (অন্তত ১০ অক্ষর)<input type="password" name="admin_password" minlength="10" required></label>
                 <label>পাসওয়ার্ড আবার<input type="password" name="admin_password_confirmation" minlength="10" required></label>
             </div>
@@ -94,6 +95,7 @@
 
     <div class="busy" id="busy" hidden><div><i></i><p>ইনস্টল হচ্ছে… একটু অপেক্ষা করুন</p></div></div>
 </main>
+<script src="{{ asset('js/passfield.js') }}?v={{ filemtime(public_path('js/passfield.js')) }}"></script>
 <script src="{{ asset('js/install.js') }}?v={{ filemtime(public_path('js/install.js')) }}"></script>
 </body>
 </html>

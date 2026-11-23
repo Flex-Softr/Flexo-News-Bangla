@@ -47,6 +47,7 @@ class InstallController extends Controller
             'site_url' => ['required', 'url', 'max:200'],
             'admin_name' => ['required', 'string', 'max:80'],
             'admin_email' => ['required', 'email', 'max:120'],
+            'admin_username' => ['nullable', 'regex:/^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$/'],
             'admin_password' => ['required', 'string', 'min:10', 'max:100', 'confirmed'],
             'demo' => ['nullable', 'boolean'],
         ];
@@ -91,7 +92,7 @@ class InstallController extends Controller
         return [
             'site_name' => '', 'site_tagline' => '', 'site_url' => $request->getSchemeAndHttpHost(),
             'db_driver' => 'mysql', 'db_host' => 'localhost', 'db_port' => 3306, 'db_name' => '', 'db_user' => '', 'db_password' => '',
-            'admin_name' => '', 'admin_email' => '', 'demo' => false,
+            'admin_name' => '', 'admin_email' => '', 'admin_username' => 'admin', 'demo' => false,
         ];
     }
 
@@ -126,7 +127,7 @@ class InstallController extends Controller
         return [
             'db_host' => 'ডাটাবেস Host', 'db_port' => 'পোর্ট', 'db_name' => 'ডাটাবেসের নাম', 'db_user' => 'ডাটাবেস ইউজার', 'db_password' => 'ডাটাবেস পাসওয়ার্ড',
             'site_name' => 'সাইটের নাম', 'site_tagline' => 'ট্যাগলাইন', 'site_url' => 'সাইটের ঠিকানা (URL)',
-            'admin_name' => 'অ্যাডমিনের নাম', 'admin_email' => 'অ্যাডমিনের ইমেইল', 'admin_password' => 'পাসওয়ার্ড',
+            'admin_name' => 'অ্যাডমিনের নাম', 'admin_email' => 'অ্যাডমিনের ইমেইল', 'admin_username' => 'ইউজারনেম', 'admin_password' => 'পাসওয়ার্ড',
         ];
     }
 }

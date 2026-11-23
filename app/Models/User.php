@@ -14,12 +14,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * A newsroom staff member (admin / editor / reporter).
  * There is no public registration: admins create accounts.
  */
-#[Fillable(['name', 'email', 'password', 'role', 'is_active', 'bio'])]
+#[Fillable(['name', 'email', 'username', 'password', 'role', 'is_active', 'bio'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory;
+    use HasFactory, \Illuminate\Notifications\Notifiable;
 
     protected function casts(): array
     {
@@ -29,6 +29,12 @@ class User extends Authenticatable
             'role' => UserRole::class,
             'is_active' => 'boolean',
         ];
+    }
+
+    /** usernames are not case sensitive */
+    public function setUsernameAttribute(?string $value): void
+    {
+        $this->attributes['username'] = $value === null ? null : strtolower(trim($value));
     }
 
     public function articles(): HasMany

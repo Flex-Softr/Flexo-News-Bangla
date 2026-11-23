@@ -15,6 +15,14 @@ class UserRequest extends FormRequest
         return $this->user()?->can('manage-users') ?? false;
     }
 
+    /** compare usernames in lower case so "Ali" and "ali" count as the same */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('username'))) {
+            $this->merge(['username' => strtolower(trim($this->input('username')))]);
+        }
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {
@@ -24,6 +32,8 @@ class UserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user?->id)],
+            // login name: letters, digits, dot, dash, underscore (no "@", so it can never look like an email)
+            'username' => ['required', 'string', 'regex:/^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$/', Rule::unique('users', 'username')->ignore($user?->id)],
             'role' => ['required', Rule::enum(UserRole::class)],
             'is_active' => ['nullable', 'boolean'],
             'bio' => ['nullable', 'string', 'max:255'],
@@ -32,8 +42,13 @@ class UserRequest extends FormRequest
         ];
     }
 
+    public function messages(): array
+    {
+        return ['username.regex' => 'ইউজারনেম ৩-৩০ অক্ষরের হতে হবে; শুধু ইংরেজি অক্ষর, সংখ্যা, . - _ ব্যবহার করা যাবে।'];
+    }
+
     public function attributes(): array
     {
-        return ['name' => 'নাম', 'email' => 'ইমেইল', 'role' => 'ভূমিকা', 'password' => 'পাসওয়ার্ড', 'bio' => 'পরিচিতি'];
+        return ['name' => 'নাম', 'email' => 'ইমেইল', 'username' => 'ইউজারনেম', 'role' => 'ভূমিকা', 'password' => 'পাসওয়ার্ড', 'bio' => 'পরিচিতি'];
     }
 }

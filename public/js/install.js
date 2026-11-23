@@ -23,7 +23,7 @@
     function summary() {
         var rows = [['সাইটের নাম', q('site_name').value], ['ঠিকানা', q('site_url').value],
             ['ডাটাবেস', driver() === 'sqlite' ? 'SQLite' : q('db_name').value + ' @ ' + q('db_host').value],
-            ['অ্যাডমিন ইমেইল', q('admin_email').value], ['নমুনা কনটেন্ট', q('demo').checked ? 'হ্যাঁ' : 'না']];
+            ['অ্যাডমিন ইমেইল', q('admin_email').value], ['ইউজারনেম', q('admin_username').value], ['নমুনা কনটেন্ট', q('demo').checked ? 'হ্যাঁ' : 'না']];
         document.getElementById('summary').innerHTML = rows.map(function (r) {
             return '<dt>' + r[0] + '</dt><dd>' + r[1].replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }) + '</dd>';
         }).join('');

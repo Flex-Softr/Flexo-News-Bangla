@@ -27,6 +27,12 @@
     </section>
 
     <section class="box">
+        <h2>ইমেইল (পাসওয়ার্ড রিসেটের জন্য)</h2>
+        <p class="hint">অবস্থা: <b style="color:{{ \App\Services\MailConfig::ready() ? '#1d9d57' : '#d98a00' }}">{{ \App\Services\MailConfig::ready() ? 'ইমেইল পাঠানো চালু আছে ✓' : 'এখনো চালু নেই' }}</b>। SMTP তথ্য দিন: <a href="{{ route('admin.settings.edit') }}">সেটিংস → ইমেইল</a>।</p>
+        <form method="post" action="{{ route('admin.system.mailtest') }}">@csrf<button class="btn btn--ghost" type="submit">আমার ইমেইলে টেস্ট মেইল পাঠান</button></form>
+    </section>
+
+    <section class="box">
         <h2>সার্ভার স্বাস্থ্য</h2>
         <ul style="list-style:none;padding:0;margin:0">
             @foreach ($checks as $c)

@@ -18,14 +18,17 @@ class LoginController extends Controller
 
     public function store(LoginRequest $request): RedirectResponse
     {
-        $credentials = $request->safe()->only('email', 'password');
+        $login = trim((string) $request->validated('login'));
+        // an "@" means email; usernames can never contain one
+        $field = str_contains($login, '@') ? 'email' : 'username';
+        $credentials = [$field => $field === 'username' ? strtolower($login) : $login, 'password' => $request->validated('password')];
 
         // `is_active => true` makes deactivated staff unable to log in.
         $ok = Auth::attempt([...$credentials, 'is_active' => true], $request->boolean('remember'));
 
         if (! $ok) {
-            // One generic message: never reveal whether the email exists.
-            throw ValidationException::withMessages(['email' => trans('auth.failed')]);
+            // One generic message: never reveal whether the email / username exists.
+            throw ValidationException::withMessages(['login' => trans('auth.failed')]);
         }
 
         // Prevents "session fixation" attacks.

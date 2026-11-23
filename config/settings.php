@@ -23,6 +23,7 @@ return [
         'footer' => 'ফুটার',
         'seo' => 'SEO ও অ্যানালিটিক্স',
         'push' => 'পুশ নোটিফিকেশন',
+        'mail' => 'ইমেইল (পাসওয়ার্ড রিসেটের জন্য)',
     ],
 
     'fields' => [
@@ -90,6 +91,15 @@ return [
         'gsc_verify' => ['group' => 'seo', 'type' => 'text', 'label' => 'Google Search Console যাচাই কোড', 'default' => '', 'max' => 100, 'pattern' => '/^[A-Za-z0-9_\-]{20,100}$/',
             'help' => 'search.google.com/search-console -> Add property (URL prefix) -> "HTML tag" বেছে নিন -> content="..." এর ভেতরের কোডটুকু এখানে দিন। তারপর Sitemaps-এ sitemap.xml ও sitemap-news.xml সাবমিট করুন।'],
         'bing_verify' => ['group' => 'seo', 'type' => 'text', 'label' => 'Bing Webmaster যাচাই কোড (ঐচ্ছিক)', 'default' => '', 'max' => 100, 'pattern' => '/^[A-Za-z0-9_\-]{16,100}$/'],
+
+        // ---- outgoing email: used for "forgot password". Create an address in cPanel -> Email Accounts and use its SMTP details.
+        'mail_host' => ['group' => 'mail', 'type' => 'text', 'label' => 'SMTP Host (যেমন mail.yourdomain.com)', 'default' => '', 'max' => 120,
+            'help' => 'cPanel -> Email Accounts -> Connect Devices থেকে "Outgoing Server" দেখুন। ফাঁকা রাখলে সার্ভারের ডিফল্ট ইমেইল পদ্ধতি ব্যবহার হবে।'],
+        'mail_port' => ['group' => 'mail', 'type' => 'number', 'label' => 'SMTP পোর্ট (সাধারণত 465 বা 587)', 'default' => 465, 'min' => 1, 'max' => 65535],
+        'mail_encryption' => ['group' => 'mail', 'type' => 'select', 'label' => 'এনক্রিপশন', 'default' => 'ssl', 'options' => ['ssl' => 'SSL (পোর্ট 465)', 'tls' => 'TLS (পোর্ট 587)', 'none' => 'কোনোটি নয়']],
+        'mail_username' => ['group' => 'mail', 'type' => 'text', 'label' => 'SMTP ইউজার (পুরো ইমেইল ঠিকানা)', 'default' => '', 'max' => 150],
+        'mail_password' => ['group' => 'mail', 'type' => 'secret', 'label' => 'SMTP পাসওয়ার্ড', 'default' => '', 'max' => 200],
+        'mail_from_address' => ['group' => 'mail', 'type' => 'text', 'label' => 'প্রেরকের ইমেইল (From)', 'default' => '', 'max' => 150],
 
         // ---- push notifications (OneSignal, free plan is enough to start)
         'push_enabled' => ['group' => 'push', 'type' => 'toggle', 'label' => 'ওয়েব পুশ নোটিফিকেশন চালু করুন', 'default' => false],

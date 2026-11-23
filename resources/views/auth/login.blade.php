@@ -17,14 +17,17 @@
         <div class="alert alert--err">{{ $errors->first() }}</div>
     @endif
 
-    <label>ইমেইল
-        <input type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
+    <label>ইমেইল বা ইউজারনেম
+        <input type="text" name="login" value="{{ old('login') }}" required autofocus autocomplete="username" autocapitalize="none" spellcheck="false">
     </label>
     <label>পাসওয়ার্ড
         <input type="password" name="password" required autocomplete="current-password">
     </label>
     <label class="check"><input type="checkbox" name="remember" value="1"> মনে রাখুন</label>
     <button type="submit" class="btn">লগইন</button>
+    <p class="login__alt"><a href="{{ route('password.request') }}">পাসওয়ার্ড ভুলে গেছেন?</a></p>
+    @if (session('status'))<div class="alert alert--ok">{{ session('status') }}</div>@endif
 </form>
+<script src="{{ asset('js/passfield.js') }}?v={{ filemtime(public_path('js/passfield.js')) }}"></script>
 </body>
 </html>
