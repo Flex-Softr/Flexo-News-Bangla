@@ -30,6 +30,7 @@ class Article extends Model
         return [
             'status' => ArticleStatus::class,
             'published_at' => 'datetime',
+            'card_for' => 'datetime',
             'is_featured' => 'boolean',
             'is_breaking' => 'boolean',
         ];
@@ -80,6 +81,41 @@ class Article extends Model
     public function getUrlAttribute(): string
     {
         return route('article.show', ['article' => $this->id, 'slug' => $this->slug]);
+    }
+
+    /** Share card (1200x630 JPG) made in the browser; null until someone from the newsroom opened the admin. */
+    public function getCardUrlAttribute(): ?string
+    {
+        return $this->card_path && ! $this->cardIsStale()
+            ? upload_url($this->card_path).'?v='.$this->card_for->timestamp
+            : null;
+    }
+
+    public function cardIsStale(): bool
+    {
+        return ! $this->card_path || $this->card_for?->timestamp !== $this->updated_at?->timestamp;
+    }
+
+    /**
+     * Everything public/js/photocard.js needs to draw the card. Plain strings only:
+     * the browser (not PHP) does the drawing so Bangla text is shaped correctly.
+     *
+     * @return array<string, mixed>
+     */
+    public function cardData(bool $forStaff = false): array
+    {
+        return [
+            'title' => $this->title,
+            'category' => $this->loadMissing('category')->category?->name,
+            'date' => bn_date($this->published_at),
+            'image' => $this->image_path ? $this->image_url : null,
+            'site' => setting('site_name'),
+            'host' => parse_url(url('/'), PHP_URL_HOST),
+            'logo' => upload_url(setting('logo')),
+            'color' => setting('color_primary'),
+            'file' => 'news-card-'.$this->id.'.jpg',
+            'upload' => $forStaff && $this->is_visible && $this->cardIsStale() ? route('admin.articles.card', $this) : null,
+        ];
     }
 
     public function getImageUrlAttribute(): ?string

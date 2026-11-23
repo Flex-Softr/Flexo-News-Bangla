@@ -63,6 +63,7 @@
 
     @yield('content')
 </div>
+<script src="{{ asset('js/photocard.js') }}?v={{ filemtime(public_path('js/photocard.js')) }}" defer></script>
 <script src="{{ asset('js/admin.js') }}?v={{ filemtime(public_path('js/admin.js')) }}" defer></script>
 @stack('scripts')
 </body>

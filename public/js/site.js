@@ -175,6 +175,32 @@
         }, { once: true });
     });
 
+    /* ---------- 4b. share box: copy link + native share sheet (phones) ---------- */
+    function toast(text) {
+        var el = $('#toast');
+        if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+        el.textContent = text;
+        el.className = 'toast is-on';
+        clearTimeout(toast.t);
+        toast.t = setTimeout(function () { el.className = 'toast'; }, 1800);
+    }
+    $$('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var url = btn.getAttribute('data-copy');
+            var done = function () { toast('লিংক কপি হয়েছে ✓'); };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(done, function () { window.prompt('লিংক কপি করুন:', url); });
+            } else { window.prompt('লিংক কপি করুন:', url); }
+        });
+    });
+    $$('[data-native-share]').forEach(function (btn) {
+        if (!navigator.share) { return; }   // desktop browsers: the buttons next to it are enough
+        btn.hidden = false;
+        btn.addEventListener('click', function () {
+            navigator.share({ title: btn.getAttribute('data-title'), url: btn.getAttribute('data-url') }).catch(function () {});
+        });
+    });
+
     /* ---------- 5. view counter ---------- */
     var story = $('[data-hit-url]');
     if (story && 'sendBeacon' in navigator) {

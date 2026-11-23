@@ -207,8 +207,6 @@ body.no-scroll { overflow: hidden; }
 .story__body blockquote { border-left: 4px solid var(--brand); margin: 1.2rem 0; padding: .2rem 1rem; color: var(--muted); }
 .story__tags { margin-top: 1.4rem; display: flex; gap: .5rem; flex-wrap: wrap; }
 .story__tags a { background: var(--soft); border-radius: 99px; padding: .15rem .8rem; font-size: .9rem; }
-.share { display: flex; gap: 1rem; align-items: center; margin: 1.2rem 0; padding: .7rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.share a { color: var(--brand); font-weight: 600; }
 .preview-banner { background: #fff3cd; padding: .6rem 1rem; margin-top: 1rem; border-radius: 6px; }
 
 /* ------------------------------------------------ pagination / load more */
@@ -281,3 +279,20 @@ body.no-scroll { overflow: hidden; }
     .vgrid, .vgrid--page { grid-template-columns: 1fr 1fr; gap: .7rem; }
     .vcard__title { font-size: .9rem; }
 }
+
+/* ------------------------------------------------ share box (end of article) */
+.sharebox { margin: 1.6rem 0; padding: 1.1rem 1.2rem; background: var(--soft); border-radius: 10px; border: 1px solid var(--line); }
+.sharebox__title { font-size: 1.1rem; margin-bottom: .8rem; }
+.sharebox__main { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.btn-card, .btn-share { display: inline-flex; align-items: center; gap: .5rem; border: 0; border-radius: 8px; padding: .7rem 1.2rem; font: inherit; font-weight: 700; cursor: pointer; }
+.btn-card { background: var(--brand); color: #fff; }
+.btn-card:hover { filter: brightness(1.1); }
+.btn-card:disabled { opacity: .65; cursor: progress; }
+.btn-share { background: #fff; color: var(--ink); border: 1px solid #c9ced5; }
+.sharebox__links { display: flex; gap: .45rem; flex-wrap: wrap; }
+.sharebox__links a, .sharebox__links button { border: 0; border-radius: 99px; padding: .35rem 1rem; color: #fff; font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+.sharebox__links a:hover, .sharebox__links button:hover { color: #fff; filter: brightness(1.12); }
+.s-fb { background: #1877f2; } .s-wa { background: #1fa855; } .s-tg { background: #229ed9; } .s-x { background: #111; }
+.s-in { background: #0a66c2; } .s-mail { background: #6b727b; } .s-copy { background: var(--ink); }
+.toast { position: fixed; left: 50%; bottom: 1.4rem; transform: translate(-50%, 20px); background: #111; color: #fff; padding: .55rem 1.2rem; border-radius: 99px; opacity: 0; transition: .25s; z-index: 90; pointer-events: none; }
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ArticleCardController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\AdController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -30,6 +31,7 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
 
     Route::get('/', DashboardController::class)->name('dashboard');
 
+    Route::post('/articles/{article}/card', ArticleCardController::class)->name('articles.card');
     Route::get('/articles/{article}/preview', [ArticleController::class, 'preview'])
         ->name('articles.preview');
     Route::resource('articles', ArticleController::class)->except('show');

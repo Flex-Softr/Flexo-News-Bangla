@@ -15,6 +15,10 @@
 <meta property="og:description" content="{{ $seo['description'] }}">
 <meta property="og:url" content="{{ $seo['canonical'] }}">
 <meta property="og:image" content="{{ $seo['image'] }}">
+@isset($seo['image_w'])
+    <meta property="og:image:width" content="{{ $seo['image_w'] }}">
+    <meta property="og:image:height" content="{{ $seo['image_h'] }}">
+@endisset
 <meta name="twitter:card" content="summary_large_image">
 
 @if (($seo['type'] ?? '') === 'article')

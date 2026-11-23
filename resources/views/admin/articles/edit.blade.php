@@ -7,6 +7,8 @@
         <span>
             <a class="btn btn--ghost" href="{{ route('admin.articles.preview', $article) }}" target="_blank">প্রিভিউ</a>
             @if ($article->is_visible)
+                <button type="button" class="btn btn--ghost" data-card-download @if ($article->cardIsStale()) data-card-auto @endif
+                        data-card="{{ json_encode($article->cardData(true), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}"><span data-label>ফটো কার্ড (JPG)</span></button>
                 <a class="btn btn--ghost" href="{{ $article->url }}" target="_blank">সাইটে দেখুন</a>
             @endif
         </span>

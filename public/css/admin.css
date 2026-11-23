@@ -131,3 +131,7 @@ tr.is-moved{background:#fff7d6}
 .quick a:hover{border-color:var(--brand);text-decoration:none}
 .quick b{display:block;color:var(--brand)}
 .quick span{font-size:.85rem;color:var(--muted)}
+
+.icon-act{background:none;border:1px solid var(--line);border-radius:6px;padding:.2rem .4rem;cursor:pointer;color:var(--ink);vertical-align:middle}
+.icon-act:hover{border-color:var(--brand);color:var(--brand)}
+.icon-act:disabled{opacity:.5;cursor:progress}

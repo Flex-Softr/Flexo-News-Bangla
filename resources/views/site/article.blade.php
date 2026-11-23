@@ -52,12 +52,29 @@
                 </p>
             @endif
 
-            <p class="share">
-                শেয়ার:
-                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($article->url) }}" rel="noopener nofollow" target="_blank">ফেসবুক</a>
-                <a href="https://wa.me/?text={{ urlencode($article->title.' '.$article->url) }}" rel="noopener nofollow" target="_blank">হোয়াটসঅ্যাপ</a>
-                <a href="https://twitter.com/intent/tweet?url={{ urlencode($article->url) }}&text={{ urlencode($article->title) }}" rel="noopener nofollow" target="_blank">এক্স</a>
-            </p>
+            @php
+                $shareUrl = urlencode($article->url);
+                $shareText = urlencode($article->title);
+            @endphp
+            <section class="sharebox" aria-label="শেয়ার ও ডাউনলোড">
+                <h2 class="sharebox__title">সংবাদটি শেয়ার করুন বা সংরক্ষণ করুন</h2>
+                <div class="sharebox__main">
+                    <button type="button" class="btn-card" data-card-download data-card="{{ json_encode($article->cardData(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+                        <span data-label>ফটো কার্ড ডাউনলোড (JPG)</span>
+                    </button>
+                    <button type="button" class="btn-share" data-native-share data-url="{{ $article->url }}" data-title="{{ $article->title }}" hidden>শেয়ার করুন</button>
+                </div>
+                <div class="sharebox__links">
+                    <a class="s-fb" href="https://www.facebook.com/sharer/sharer.php?u={{ $shareUrl }}" target="_blank" rel="noopener nofollow">Facebook</a>
+                    <a class="s-wa" href="https://wa.me/?text={{ $shareText }}%20{{ $shareUrl }}" target="_blank" rel="noopener nofollow">WhatsApp</a>
+                    <a class="s-tg" href="https://t.me/share/url?url={{ $shareUrl }}&text={{ $shareText }}" target="_blank" rel="noopener nofollow">Telegram</a>
+                    <a class="s-x" href="https://twitter.com/intent/tweet?url={{ $shareUrl }}&text={{ $shareText }}" target="_blank" rel="noopener nofollow">X</a>
+                    <a class="s-in" href="https://www.linkedin.com/sharing/share-offsite/?url={{ $shareUrl }}" target="_blank" rel="noopener nofollow">LinkedIn</a>
+                    <a class="s-mail" href="mailto:?subject={{ $shareText }}&body={{ $shareUrl }}">ইমেইল</a>
+                    <button type="button" class="s-copy" data-copy="{{ $article->url }}">লিংক কপি</button>
+                </div>
+            </section>
 
             @if ($related->isNotEmpty())
                 <section class="block">
@@ -76,3 +93,7 @@
         </aside>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/photocard.js') }}?v={{ filemtime(public_path('js/photocard.js')) }}" defer></script>
+@endpush

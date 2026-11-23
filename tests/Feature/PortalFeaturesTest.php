@@ -163,4 +163,53 @@ class PortalFeaturesTest extends TestCase
         app(\App\Services\SettingsService::class)->setMany(['pagination_mode' => 'numbers']);
         $this->get('/category/'.$cat->slug)->assertSee('pagination__item', false)->assertDontSee('data-more', false);
     }
+
+    public function test_article_page_has_card_download_and_share_options(): void
+    {
+        $article = Article::factory()->create(['title' => 'ফটো কার্ড পরীক্ষা']);
+
+        $html = $this->get($article->url)->assertOk()->getContent();
+        $this->assertStringContainsString('data-card-download', $html);
+        $this->assertStringContainsString('facebook.com/sharer', $html);
+        $this->assertStringContainsString('data-copy', $html);
+        $this->assertStringNotContainsString('/admin/articles/', $html); // readers never get the staff upload URL
+    }
+
+    public function test_card_upload_becomes_the_share_image_and_goes_stale_on_edit(): void
+    {
+        $article = Article::factory()->create();
+        $admin = $this->admin();
+        $img = imagecreatetruecolor(1200, 630);
+        $path = tempnam(sys_get_temp_dir(), 'c').'.jpg';
+        imagejpeg($img, $path);
+
+        $this->actingAs($admin)->post(route('admin.articles.card', $article), [
+            'card' => new UploadedFile($path, 'card.jpg', 'image/jpeg', null, true),
+        ])->assertOk();
+
+        $article->refresh();
+        $this->assertFalse($article->cardIsStale());
+        $this->assertStringContainsString('og:image" content="'.upload_url($article->card_path), $this->get($article->url)->getContent());
+
+        // editing the article invalidates the card, falls back to the normal photo
+        $this->travel(5)->seconds();
+        $article->forceFill(['title' => 'বদলানো শিরোনাম'])->save();
+        $this->assertTrue($article->fresh()->cardIsStale());
+        $this->assertStringNotContainsString('uploads/cards/', $this->get($article->fresh()->url)->getContent());
+        @unlink(public_path('uploads/cards/'.$article->id.'.jpg'));
+    }
+
+    public function test_card_upload_rejects_non_images_and_outsiders(): void
+    {
+        $article = Article::factory()->create();
+        $reporter = User::factory()->create(['role' => UserRole::Reporter->value, 'is_active' => true]);
+
+        $this->actingAs($reporter)->post(route('admin.articles.card', $article), [
+            'card' => UploadedFile::fake()->image('c.jpg'),
+        ])->assertForbidden();
+
+        $this->actingAs($this->admin())->postJson(route('admin.articles.card', $article), [
+            'card' => UploadedFile::fake()->create('x.php', 5, 'text/x-php'),
+        ])->assertStatus(422);
+    }
 }

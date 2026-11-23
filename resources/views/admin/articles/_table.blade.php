@@ -16,6 +16,14 @@
                 @can('update', $row)
                     <a href="{{ route('admin.articles.edit', $row) }}">সম্পাদনা</a>
                 @endcan
+                @if ($row->is_visible)
+                    {{-- Download the photo card; also (re)makes the share-preview image in the background when it is missing or outdated. --}}
+                    <button type="button" class="icon-act" title="ফটো কার্ড ডাউনলোড (JPG)" aria-label="ফটো কার্ড ডাউনলোড"
+                            data-card-download @if ($row->cardIsStale()) data-card-auto @endif
+                            data-card="{{ json_encode($row->cardData(true), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>
+                    </button>
+                @endif
             </td>
         </tr>
     @empty
