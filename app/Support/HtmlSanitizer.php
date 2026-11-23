@@ -23,6 +23,7 @@ final class HtmlSanitizer
         'blockquote' => [], 'pre' => [], 'div' => [], 'span' => [],
         'a' => ['href', 'title'],
         'figure' => [], 'figcaption' => [],
+        'table' => [], 'thead' => [], 'tbody' => [], 'tr' => [], 'th' => [], 'td' => [],
         'img' => ['src', 'alt', 'width', 'height'],
     ];
 

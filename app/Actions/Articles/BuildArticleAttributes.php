@@ -4,6 +4,7 @@ namespace App\Actions\Articles;
 
 use App\Enums\ArticleStatus;
 use App\Models\User;
+use App\Services\RemoteImageImporter;
 use App\Support\HtmlSanitizer;
 use App\Support\Slug;
 use Illuminate\Support\Carbon;
@@ -37,7 +38,8 @@ class BuildArticleAttributes
                 : now();
         }
 
-        $body = HtmlSanitizer::clean($input['body'] ?? '');
+        // pictures hot-linked from other sites are copied into our media library first
+        $body = HtmlSanitizer::clean(app(RemoteImageImporter::class)->localize((string) ($input['body'] ?? '')));
 
         return [
             'category_id' => (int) $input['category_id'],

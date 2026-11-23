@@ -42,7 +42,8 @@
         </span>
         <span class="ql-formats ed__media">
             <button type="button" data-act="images" title="লাইব্রেরি থেকে ছবি (একাধিক বাছা যায়)">🖼 ছবি</button>
-            <button type="button" data-act="gallery" title="কয়েকটি ছবি দিয়ে গ্যালারি">▦ গ্যালারি</button>
+            <button type="button" data-act="gallery" title="কয়েকটি ছবি দিয়ে গ্যালারি">🗂 গ্যালারি</button>
+            <button type="button" data-act="table" title="টেবিল">▦ টেবিল</button>
             <button type="button" data-act="video" title="YouTube / Facebook ভিডিও">▶ ভিডিও</button>
         </span>
         <span class="ql-formats ed__right">

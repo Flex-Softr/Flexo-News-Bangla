@@ -81,8 +81,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var quill = new Quill(area, {
         theme: 'snow',
         placeholder: 'এখানে সংবাদ লিখুন…',
-        modules: { toolbar: '#ed-toolbar', history: { delay: 800, maxStack: 200, userOnly: true } },
-        formats: ['bold', 'italic', 'underline', 'strike', 'header', 'list', 'blockquote', 'align', 'link', 'figure', 'gallery', 'embed']
+        modules: { table: true, toolbar: '#ed-toolbar', history: { delay: 800, maxStack: 200, userOnly: true } },
+        formats: ['bold', 'italic', 'underline', 'strike', 'header', 'list', 'blockquote', 'align', 'link', 'figure', 'gallery', 'embed', 'table']
     });
 
     // load saved HTML (figures / galleries / embeds come back as blocks)
@@ -117,8 +117,14 @@ document.addEventListener('DOMContentLoaded', function () {
     /* ---------------------------------------------------------------- toolbar extras */
     var wrap = document.getElementById('ed'), bar = document.getElementById('ed-toolbar'), panel = document.getElementById('ed-fig');
     function at() { var r = quill.getSelection(); return r ? r.index + r.length : quill.getLength(); }
+    // a picture must never land inside a table cell: jump to just after the table
+    function outsideTable(i) {
+        var line = quill.getLine(Math.min(i, quill.getLength() - 1))[0];
+        var t = line && line.domNode ? line.domNode.closest('table') : null, tb = t ? Quill.find(t) : null;
+        return tb ? quill.getIndex(tb) + tb.length() : i;
+    }
     function putBlocks(blocks) {
-        var i = at();
+        var i = outsideTable(at());
         blocks.forEach(function (b) { quill.insertEmbed(i, b[0], b[1], 'user'); i += 1; });
         quill.setSelection(i, 0, 'silent'); sync();
     }
@@ -138,6 +144,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (items.length < 2) { alert('গ্যালারির জন্য কমপক্ষে ২টি ছবি বাছুন।'); return; }
                 putBlocks([['gallery', { cols: Math.min(items.length, 3), items: items.map(fromItem) }]]);
             });
+        }
+        else if (a === 'table') {
+            var rc = (window.prompt('কত সারি × কত কলাম? (যেমন 3x3)', '3x3') || '').match(/^(\d{1,2})\s*[x×*]\s*(\d{1,2})$/i);
+            if (rc && +rc[1] > 0 && +rc[2] > 0 && +rc[1] <= 30 && +rc[2] <= 10) { quill.focus(); quill.getModule('table').insertTable(+rc[1], +rc[2]); sync(); drawTable(); }
         }
         else if (a === 'video') {
             var u = window.prompt('YouTube বা Facebook ভিডিওর লিংক দিন:');
@@ -168,6 +178,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function btn(label, on, act) { return '<button type="button" class="' + (on ? 'is-on' : '') + '" data-f="' + act + '">' + label + '</button>'; }
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    var MOVE = '<button type="button" data-f="up" title="উপরে সরান">▲</button><button type="button" data-f="down" title="নিচে সরান">▼</button>';
     function draw() {
         panel.hidden = false;
         if (current.matches('figure')) {
@@ -177,14 +188,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 [['left', 'বাম'], ['center', 'মাঝ'], ['right', 'ডান']].map(function (a) { return btn(a[1], v.align === a[0], 'align:' + a[0]); }).join('') + '<i></i>' +
                 '<input data-f="alt" placeholder="Alt (ছবির বর্ণনা)" value="' + esc(v.alt) + '">' +
                 '<input data-f="caption" placeholder="ক্যাপশন" value="' + esc(v.caption) + '">' +
-                '<button type="button" class="del" data-f="del">🗑 মুছুন</button>';
+                MOVE + '<button type="button" class="del" data-f="del">🗑 মুছুন</button>';
         } else if (current.classList.contains('gallery')) {
             var g = Gallery.value(current);
             panel.innerHTML = '<b>গ্যালারি (' + bn(g.items.length) + ' টি)</b> কলাম ' +
                 ['2', '3', '4'].map(function (c) { return btn(bn(c), String(g.cols) === c, 'cols:' + c); }).join('') +
-                '<button type="button" data-f="add">+ ছবি যোগ</button><button type="button" class="del" data-f="del">🗑 মুছুন</button>';
+                '<button type="button" data-f="add">+ ছবি যোগ</button>' + MOVE + '<button type="button" class="del" data-f="del">🗑 মুছুন</button>';
         } else {
-            panel.innerHTML = '<b>ভিডিও</b> <button type="button" class="del" data-f="del">🗑 মুছুন</button>';
+            panel.innerHTML = '<b>ভিডিও</b> ' + MOVE + '<button type="button" class="del" data-f="del">🗑 মুছুন</button>';
         }
     }
     function blotOf(node) { return Quill.find(node); }
@@ -198,11 +209,48 @@ document.addEventListener('DOMContentLoaded', function () {
         else if (f[0] === 'add') {
             Media.pick({ multiple: true }, function (items) { change(function () { items.forEach(function (m) { var i = document.createElement('img'); i.setAttribute('src', rel(m.url)); i.alt = m.alt || ''; n.appendChild(i); }); }); });
         }
+        else if (f[0] === 'up' || f[0] === 'down') { moveBlock(n, f[0]); }
         else if (f[0] === 'del') {
             var blot = blotOf(n); if (blot) { var idx = quill.getIndex(blot); quill.deleteText(idx, 1, 'user'); }
             select(null); sync();
         }
     });
+    /* move a picture / gallery / video up or down by one block (delete + re-insert, so undo works) */
+    function moveBlock(n, dir) {
+        var blot = blotOf(n); if (!blot) { return; }
+        var idx = quill.getIndex(blot), name = blot.statics.blotName, val = blot.value()[name], target;
+        if (dir === 'up') {
+            if (idx === 0) { return; }
+            var pl = quill.getLine(idx - 1), pt = pl[0].domNode.closest('table'), ptb = pt ? Quill.find(pt) : null;
+            target = ptb ? quill.getIndex(ptb) : idx - 1 - pl[1];
+        } else {
+            if (idx + 1 >= quill.getLength() - 1) { return; }
+            var nl = quill.getLine(idx + 1), nt = nl[0].domNode.closest('table'), ntb = nt ? Quill.find(nt) : null;
+            target = idx + (ntb ? ntb.length() : nl[0].length());
+        }
+        quill.deleteText(idx, 1, 'user');
+        quill.insertEmbed(target, name, val, 'user');
+        var again = Array.prototype.filter.call(quill.root.querySelectorAll(name === 'figure' ? 'figure.fig' : name === 'gallery' ? 'div.gallery' : 'div.embed'), function (x) { return Quill.find(x) && quill.getIndex(Quill.find(x)) === target; })[0];
+        select(again || null); sync();
+    }
+
+    /* table tools appear while the cursor is inside a table */
+    function drawTable() {
+        var f = quill.getFormat(); if (current) { return; }
+        if (!f.table) { panel.hidden = true; return; }
+        panel.hidden = false;
+        panel.innerHTML = '<b>টেবিল</b>' +
+            [['rowAbove', '＋সারি ↑'], ['rowBelow', '＋সারি ↓'], ['colLeft', '＋কলাম ←'], ['colRight', '＋কলাম →'], ['delRow', '− সারি'], ['delCol', '− কলাম']].map(function (x) { return '<button type="button" data-t="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+            '<button type="button" class="del" data-t="delTable">🗑 টেবিল মুছুন</button>';
+    }
+    panel.addEventListener('mousedown', function (e) { if (e.target.closest('[data-t]')) { e.preventDefault(); } });
+    panel.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-t]'); if (!b) { return; }
+        var t = quill.getModule('table'), k = b.getAttribute('data-t');
+        ({ rowAbove: t.insertRowAbove, rowBelow: t.insertRowBelow, colLeft: t.insertColumnLeft, colRight: t.insertColumnRight, delRow: t.deleteRow, delCol: t.deleteColumn, delTable: t.deleteTable })[k].call(t);
+        sync(); drawTable();
+    });
+
     panel.addEventListener('input', function (e) {
         var f = e.target.getAttribute('data-f'); if (!current || !current.matches('figure')) { return; }
         var v = readFigure(current);
@@ -213,14 +261,17 @@ document.addEventListener('DOMContentLoaded', function () {
         var n = e.target.closest('figure.fig, div.gallery, div.embed');
         select(n && quill.root.contains(n) ? n : null);
     });
-    quill.on('selection-change', function (r) { if (r && current && !document.activeElement.closest('#ed-fig')) { select(null); } });
+    quill.on('selection-change', function (r) {
+        if (r && current && !document.activeElement.closest('#ed-fig')) { select(null); }
+        if (r) { drawTable(); }
+    });
 
     /* ---------------------------------------------------------------- upload by drop / paste */
     var busy = 0;
     function uploadFiles(files) {
         var list = Array.prototype.filter.call(files, function (f) { return /^image\/(jpeg|png|webp)$/.test(f.type); });
         if (!list.length) { return; }
-        var status = document.getElementById('ed-count'), idx = at();
+        var status = document.getElementById('ed-count'), idx = outsideTable(at());
         (function next(i) {
             if (i >= list.length) { status.textContent = ''; count(); return; }
             status.textContent = 'ছবি আপলোড হচ্ছে… (' + bn(i + 1) + '/' + bn(list.length) + ')';
