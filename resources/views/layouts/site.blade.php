@@ -14,8 +14,14 @@
     {{-- Colours chosen in Admin -> Site settings (hex values are validated on save). --}}
     @php
         $fonts = app(\App\Services\FontService::class);
+        // header colours the owner overrode (blank = the chosen design's own colours)
+        $own = array_filter([
+            '--hdr-bg' => setting('theme_header_bg'), '--hdr-fg' => setting('theme_header_text'),
+            '--nav-bg' => setting('theme_nav_bg'), '--nav-fg' => setting('theme_nav_text'),
+        ], fn ($v) => preg_match('/^#[0-9a-fA-F]{6}$/', (string) $v));
+        $themeCss = $own ? '.site-header.hdr{'.collect($own)->map(fn ($v, $k) => "$k:$v")->implode(';').'}' : '';
     @endphp
-    <style>{!! $fonts->customFaceCss() !!}:root{--brand:{{ setting('color_primary') }};--band:{{ setting('color_header') }};--hover:{{ setting('color_link_hover') }};--font:{!! $fonts->stack(setting('font_body')) !!};--font-head:{!! $fonts->stack(setting('font_heading')) !!};--font-2:{!! $fonts->stack(setting('font_secondary')) !!}}</style>
+    <style>{!! $fonts->customFaceCss() !!}:root{--brand:{{ setting('color_primary') }};--band:{{ setting('color_header') }};--hover:{{ setting('color_link_hover') }};--font:{!! $fonts->stack(setting('font_body')) !!};--font-head:{!! $fonts->stack(setting('font_heading')) !!};--font-2:{!! $fonts->stack(setting('font_secondary')) !!};--wrap:{{ (int) setting('theme_width') }}px;--radius:{{ (int) setting('theme_radius') }}px;--logo-h:{{ (int) setting('header_logo_height') }}px;--nav-fs:{{ ['sm'=>'1rem','lg'=>'1.25rem'][setting('nav_size')] ?? '1.12rem' }}}{!! $themeCss !!}</style>
     @if (setting('gsc_verify'))<meta name="google-site-verification" content="{{ setting('gsc_verify') }}">@endif
     @if (setting('bing_verify'))<meta name="msvalidate.01" content="{{ setting('bing_verify') }}">@endif
     <script>document.documentElement.className+=' js'</script>
@@ -37,51 +43,7 @@
     $logo = upload_url(setting('logo'));
 @endphp
 
-<header class="site-header">
-    <div class="container masthead">
-        <a class="logo" href="{{ route('home') }}" aria-label="{{ setting('site_name') }}">
-            @if ($logo)
-                <img src="{{ $logo }}" alt="{{ setting('site_name') }}" height="64">
-            @else
-                <span class="logo__text">{{ setting('site_name') }}</span>
-            @endif
-        </a>
-        <div class="masthead__ad">@include('partials.ad', ['slot' => 'header_banner'])</div>
-        <div class="masthead__date">
-            <strong>{{ bn_fulldate(now()) }}</strong>
-            <span>{{ setting('site_tagline') }}</span>
-        </div>
-    </div>
-
-    <div class="navbar">
-        <nav class="container nav" aria-label="প্রধান মেনু">
-            <a class="nav__home" href="{{ route('home') }}" aria-label="প্রচ্ছদ" @class(['is-active' => request()->routeIs('home')])>
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
-            </a>
-            <div class="nav__scroll">
-                @foreach ($menuCategories as $menuCategory)
-                    <a href="{{ route('category.show', ['category' => $menuCategory->slug]) }}"
-                       @class(['is-active' => request()->is('category/'.$menuCategory->slug)])>{{ $menuCategory->name }}</a>
-                @endforeach
-                <a href="{{ route('videos') }}" @class(['is-active' => request()->routeIs('videos', 'video.show')])>ভিডিও</a>
-            </div>
-            <div class="nav__tools">
-                <button type="button" class="icon-btn" data-search-toggle aria-label="অনুসন্ধান">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                </button>
-                <button type="button" class="icon-btn" data-drawer-open aria-label="মেনু খুলুন" aria-controls="drawer">
-                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-                </button>
-            </div>
-        </nav>
-        <form class="search" action="{{ route('search') }}" method="get" role="search" hidden data-search>
-            <div class="container search__inner">
-                <input type="search" name="q" value="{{ request('q') }}" placeholder="খুঁজুন…" aria-label="অনুসন্ধান" minlength="2" maxlength="80" required>
-                <button type="submit">খুঁজুন</button>
-            </div>
-        </form>
-    </div>
-</header>
+@include('partials.header.index')
 
 {{-- Slide-out menu (like the reference site): categories with sub-categories --}}
 <div class="drawer-overlay" data-drawer-close hidden></div>

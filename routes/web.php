@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\ArticleCardController;
 use App\Http\Controllers\Admin\FontController;
 use App\Http\Controllers\Admin\PhotoCardController;
+use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Admin\SystemController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\AdController;
@@ -79,6 +80,8 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
 
     // Site-wide settings and staff accounts: admin only
     Route::middleware('role:admin')->group(function () {
+        Route::get('/theme', [ThemeController::class, 'edit'])->name('theme.edit');
+        Route::put('/theme', [ThemeController::class, 'update'])->name('theme.update');
         Route::get('/photo-card', [PhotoCardController::class, 'edit'])->name('photocard.edit');
         Route::put('/photo-card', [PhotoCardController::class, 'update'])->name('photocard.update');
         Route::get('/system', [SystemController::class, 'index'])->name('system');

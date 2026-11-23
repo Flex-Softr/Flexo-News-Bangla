@@ -35,8 +35,9 @@ class PortalFeaturesTest extends TestCase
     public function test_settings_are_saved_and_used_on_the_public_site(): void
     {
         $this->actingAs($this->admin())->put(route('admin.settings.update'), [
-            'site_name' => 'পরীক্ষা পোর্টাল', 'color_primary' => '#112233', 'pagination_mode' => 'numbers',
+            'site_name' => 'পরীক্ষা পোর্টাল', 'pagination_mode' => 'numbers',
         ])->assertSessionHasNoErrors();
+        $this->actingAs($this->admin())->put(route('admin.theme.update'), ThemeTest::payload(['color_primary' => '#112233']))->assertSessionHasNoErrors();
 
         $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringContainsString('পরীক্ষা পোর্টাল', $html);
@@ -46,7 +47,7 @@ class PortalFeaturesTest extends TestCase
     public function test_settings_reject_bad_colour_and_non_admins(): void
     {
         $admin = $this->admin();
-        $this->actingAs($admin)->put(route('admin.settings.update'), ['color_primary' => 'red;}</style>'])
+        $this->actingAs($admin)->put(route('admin.theme.update'), ThemeTest::payload(['color_primary' => 'red;}</style>']))
             ->assertSessionHasErrors('color_primary');
 
         $editor = User::factory()->create(['role' => UserRole::Editor->value, 'is_active' => true]);

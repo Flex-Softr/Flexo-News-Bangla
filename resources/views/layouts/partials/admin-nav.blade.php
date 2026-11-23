@@ -16,6 +16,7 @@
         'video' => '<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2"/>',
         'ads' => '<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
         'photocard' => '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
+        'theme' => '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h9"/>',
         'fonts' => '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>',
         'settings' => '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
         'system' => '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
@@ -39,6 +40,7 @@
         ]],
         'design' => ['label' => 'ডিজাইন', 'items' => [
             ['হোম সাজান', 'admin.home-layout.edit', ['admin.home-layout.*'], 'layout', $user->can('manage-categories')],
+            ['থিম ও হেডার', 'admin.theme.edit', ['admin.theme.*'], 'theme', $user->can('manage-settings')],
             ['ফটো কার্ড', 'admin.photocard.edit', ['admin.photocard.*'], 'photocard', $user->can('manage-settings')],
             ['ফন্ট', 'admin.fonts.index', ['admin.fonts.*'], 'fonts', $user->can('manage-settings')],
             ['সাইট সেটিংস', 'admin.settings.edit', ['admin.settings.*'], 'settings', $user->can('manage-settings')],
