@@ -120,3 +120,60 @@ document.querySelectorAll('[data-font-select]').forEach(function (sel) {
     function paint() { sample.style.fontFamily = '"' + sel.selectedOptions[0].dataset.family + '","Noto Sans Bengali",sans-serif'; }
     sel.addEventListener('change', paint); paint();
 });
+
+/*
+ * Sidebar behaviour.
+ *  - Desktop: the toggle button switches between full menu and an icon-only "rail" (remembered).
+ *  - Phone/tablet (<= 900px): the menu is a drawer that slides over the page.
+ *  - Each menu group can be collapsed/expanded (remembered); the group holding the current page stays open.
+ */
+(function () {
+    'use strict';
+    var root = document.documentElement;
+    var MOBILE = 900;
+
+    function store(key, val) { try { if (val === undefined) { return localStorage.getItem(key); } localStorage.setItem(key, val); } catch (e) { return null; } }
+
+    var toggle = document.getElementById('sidebar-toggle');
+    if (toggle) {
+        toggle.addEventListener('click', function () {
+            if (window.innerWidth > MOBILE) {
+                var rail = root.classList.toggle('sb-rail');
+                store('adm.sb', rail ? 'rail' : 'full');
+            } else {
+                root.classList.toggle('sb-open');
+            }
+        });
+    }
+
+    function closeDrawer() { root.classList.remove('sb-open'); }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sidebar-close]'), function (el) { el.addEventListener('click', closeDrawer); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeDrawer(); } });
+    window.addEventListener('resize', function () { if (window.innerWidth > MOBILE) { closeDrawer(); } });
+
+    /* collapsible groups */
+    var closed = {};
+    try { closed = JSON.parse(store('adm.groups') || '{}') || {}; } catch (e) { closed = {}; }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.nav__group[data-group]'), function (group) {
+        var key = group.getAttribute('data-group');
+        var head = group.querySelector('.nav__head');
+        function set(isClosed) {
+            group.classList.toggle('is-closed', isClosed);
+            if (head) { head.setAttribute('aria-expanded', isClosed ? 'false' : 'true'); }
+        }
+        set(!!closed[key] && !group.hasAttribute('data-has-active'));
+        if (head) {
+            head.addEventListener('click', function () {
+                var now = !group.classList.contains('is-closed');
+                set(now);
+                closed[key] = now;
+                store('adm.groups', JSON.stringify(closed));
+            });
+        }
+    });
+
+    /* keep the current page visible when the menu is long */
+    var active = document.querySelector('.nav__item.is-active');
+    if (active && active.scrollIntoView) { active.scrollIntoView({ block: 'nearest' }); }
+})();

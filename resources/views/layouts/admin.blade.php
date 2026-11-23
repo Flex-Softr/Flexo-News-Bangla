@@ -10,65 +10,57 @@
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}?v={{ filemtime(public_path('css/fonts.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
     <style>{!! app(\App\Services\FontService::class)->customFaceCss() !!}</style>
+    <script>
+        // remember sidebar state before first paint (no flash); localStorage can be blocked, so guard it
+        try { if (window.innerWidth > 900 && localStorage.getItem('adm.sb') === 'rail') { document.documentElement.classList.add('sb-rail'); } } catch (e) {}
+    </script>
     @stack('head')
 </head>
 <body class="admin">
-<aside class="sidebar">
-    <a class="sidebar__brand" href="{{ route('admin.dashboard') }}">
-        @if (setting('logo'))<img src="{{ upload_url(setting('logo')) }}" alt="{{ setting('site_name') }}">@else{{ setting('site_name') }}@endif
-    </a>
-    <nav>
-        <a href="{{ route('admin.dashboard') }}" @class(['is-active' => request()->routeIs('admin.dashboard')])>ড্যাশবোর্ড</a>
-        <a href="{{ route('admin.articles.index') }}" @class(['is-active' => request()->routeIs('admin.articles.index', 'admin.articles.edit')])>সংবাদ</a>
-        <a href="{{ route('admin.articles.create') }}" @class(['is-active' => request()->routeIs('admin.articles.create')])>+ নতুন সংবাদ</a>
-        @if (auth()->user()->isNewsDesk())
-            <a href="{{ route('admin.analytics') }}" @class(['is-active' => request()->routeIs('admin.analytics')])>অ্যানালিটিক্স</a>
-        @endif
-        @can('manage-categories')
-            <span class="sidebar__label">সাইট সাজান</span>
-            <a href="{{ route('admin.categories.index') }}" @class(['is-active' => request()->routeIs('admin.categories.*')])>বিভাগ ও মেনু</a>
-            <a href="{{ route('admin.home-layout.edit') }}" @class(['is-active' => request()->routeIs('admin.home-layout.*')])>হোম সাজান</a>
-        @endcan
-        @can('manage-videos')
-            <a href="{{ route('admin.videos.index') }}" @class(['is-active' => request()->routeIs('admin.videos.*')])>ভিডিও</a>
-        @endcan
-        @can('manage-ads')
-            <a href="{{ route('admin.ads.index') }}" @class(['is-active' => request()->routeIs('admin.ads.*')])>বিজ্ঞাপন</a>
-        @endcan
-        @can('manage-settings')
-            <a href="{{ route('admin.photocard.edit') }}" @class(['is-active' => request()->routeIs('admin.photocard.*')])>ফটো কার্ড</a>
-            <a href="{{ route('admin.fonts.index') }}" @class(['is-active' => request()->routeIs('admin.fonts.*')])>ফন্ট</a>
-            <a href="{{ route('admin.settings.edit') }}" @class(['is-active' => request()->routeIs('admin.settings.*')])>সাইট সেটিংস</a>
-            <a href="{{ route('admin.system') }}" @class(['is-active' => request()->routeIs('admin.system*')])>সিস্টেম</a>
-        @endcan
-        @can('manage-users')
-            <span class="sidebar__label">অ্যাকাউন্ট</span>
-            <a href="{{ route('admin.users.index') }}" @class(['is-active' => request()->routeIs('admin.users.*')])>স্টাফ</a>
-        @endcan
-        <a href="{{ route('admin.password.edit') }}" @class(['is-active' => request()->routeIs('admin.password.*')])>পাসওয়ার্ড</a>
-        <a href="{{ route('home') }}" target="_blank" rel="noopener">সাইট দেখুন ↗</a>
-    </nav>
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar__top">
+        <a class="sidebar__brand" href="{{ route('admin.dashboard') }}" title="{{ setting('site_name') }}">
+            @if (setting('logo'))<img src="{{ upload_url(setting('logo')) }}" alt="{{ setting('site_name') }}">@else<span class="sidebar__mark">{{ mb_substr(setting('site_name'), 0, 1) }}</span><span class="sidebar__name">{{ setting('site_name') }}</span>@endif
+        </a>
+        <button type="button" class="iconbtn sidebar__close" data-sidebar-close aria-label="মেনু বন্ধ করুন">✕</button>
+    </div>
+
+    @include('layouts.partials.admin-nav')
+
     <div class="sidebar__user">
-        <strong>{{ auth()->user()->name }}</strong>
-        <small>{{ auth()->user()->role->label() }}</small>
+        <span class="avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+        <span class="sidebar__who"><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->role->label() }}</small></span>
         <form method="post" action="{{ route('admin.logout') }}">
             @csrf
-            <button type="submit">লগআউট</button>
+            <button type="submit" class="iconbtn" title="লগআউট" aria-label="লগআউট">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            </button>
         </form>
     </div>
 </aside>
+<div class="overlay" data-sidebar-close></div>
 
-<div class="content">
-    @if (session('success'))
-        <div class="alert alert--ok">{{ session('success') }}</div>
-    @endif
-    @if ($errors->any())
-        <div class="alert alert--err">
-            <ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-        </div>
-    @endif
+<div class="main">
+    <header class="topbar">
+        <button type="button" class="iconbtn" id="sidebar-toggle" aria-controls="sidebar" aria-label="মেনু খুলুন/বন্ধ করুন" title="মেনু">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <span class="topbar__title">@yield('title', 'ড্যাশবোর্ড')</span>
+        <a class="btn btn--ghost btn--sm" href="{{ route('home') }}" target="_blank" rel="noopener">সাইট দেখুন ↗</a>
+    </header>
 
-    @yield('content')
+    <div class="content">
+        @if (session('success'))
+            <div class="alert alert--ok">{{ session('success') }}</div>
+        @endif
+        @if ($errors->any())
+            <div class="alert alert--err">
+                <ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+            </div>
+        @endif
+
+        @yield('content')
+    </div>
 </div>
 <script src="{{ asset('js/photocard.js') }}?v={{ filemtime(public_path('js/photocard.js')) }}" defer></script>
 <script src="{{ asset('js/admin.js') }}?v={{ filemtime(public_path('js/admin.js')) }}" defer></script>

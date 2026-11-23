@@ -129,4 +129,15 @@ class NewsroomAdminTest extends TestCase
             $this->get($url)->assertOk();
         }
     }
+
+    public function test_sidebar_only_lists_pages_the_role_may_open(): void
+    {
+        $reporter = $this->actingAs(User::factory()->reporter()->create())->get(route('admin.dashboard'));
+        $reporter->assertOk()->assertSee(route('admin.articles.index'), false)->assertSee(route('admin.password.edit'), false);
+        $reporter->assertDontSee(route('admin.settings.edit'), false)->assertDontSee(route('admin.users.index'), false)->assertDontSee(route('admin.system'), false);
+
+        $admin = $this->actingAs(User::factory()->admin()->create())->get(route('admin.dashboard'));
+        $admin->assertSee(route('admin.settings.edit'), false)->assertSee(route('admin.users.index'), false)->assertSee(route('admin.system'), false);
+        $admin->assertSee('id="sidebar-toggle"', false)->assertSee('data-group="design"', false);
+    }
 }
