@@ -140,6 +140,7 @@ return [
         \Illuminate\Database\Eloquent\Collection::class,
         \App\Models\Article::class,
         \App\Models\Category::class,
+        \App\Models\Location::class,
         \App\Models\Tag::class,
         \App\Models\Video::class,
         \App\Models\Ad::class,

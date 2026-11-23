@@ -128,4 +128,20 @@ class LocationTest extends TestCase
         app(\App\Services\SettingsService::class)->setMany(['home_loc_enabled' => false]);
         $this->get('/')->assertDontSee('data-locwidget', false);
     }
+
+    /** Regression: on the real (file) cache driver an object that is not whitelisted comes back as __PHP_Incomplete_Class and the home page 500s. */
+    public function test_cached_home_data_survives_the_file_cache(): void
+    {
+        config(['cache.default' => 'file', 'cache.stores.file.path' => sys_get_temp_dir().'/portal-cache-'.uniqid()]);
+        \Illuminate\Support\Facades\Cache::purge('file');
+
+        $this->csv("খুলনা,খুলনা\nসিলেট\n");
+        $home = app(\App\Services\HomepageService::class);
+        $home->home();             // fills the cache
+        $again = $home->home();    // read back through unserialize()
+
+        $widget = collect($again['sections'])->firstWhere('type', 'location');
+        $this->assertInstanceOf(Location::class, $widget['data']['first']['location']);
+        $this->assertInstanceOf(Location::class, $home->locationFeed(Location::first())['location']);
+    }
 }
