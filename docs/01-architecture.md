@@ -58,7 +58,7 @@ config/portal.php            সাইটের নাম, ক্যাশ স�
 database/migrations/         টেবিল ডিজাইন (নিচে দেখুন)
 resources/views/             layouts/ site/ admin/ auth/ partials/ components/ feeds/ errors/
 routes/public.php            পাবলিক URL  |  routes/web.php  স্টাফ URL
-public/                      css/ js/ vendor/trix/ uploads/ .htaccess robots.txt
+public/                      css/ js/ vendor/trix/ uploads/ .htaccess OneSignalSDKWorker.js
 scripts/                     build-release.sh (ZIP), deploy-ssh.sh (SSH আপডেট)
 tests/                       ৪৮টি টেস্ট
 ```

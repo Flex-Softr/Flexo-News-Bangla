@@ -16,7 +16,14 @@
         $fonts = app(\App\Services\FontService::class);
     @endphp
     <style>{!! $fonts->customFaceCss() !!}:root{--brand:{{ setting('color_primary') }};--band:{{ setting('color_header') }};--hover:{{ setting('color_link_hover') }};--font:{!! $fonts->stack(setting('font_body')) !!};--font-head:{!! $fonts->stack(setting('font_heading')) !!};--font-2:{!! $fonts->stack(setting('font_secondary')) !!}}</style>
+    @if (setting('gsc_verify'))<meta name="google-site-verification" content="{{ setting('gsc_verify') }}">@endif
+    @if (setting('bing_verify'))<meta name="msvalidate.01" content="{{ setting('bing_verify') }}">@endif
     <script>document.documentElement.className+=' js'</script>
+    @if (setting('push_enabled') && setting('onesignal_app_id'))
+        {{-- Web push (OneSignal). The service worker file is public/OneSignalSDKWorker.js --}}
+        <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+        <script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(function(OneSignal){return OneSignal.init({appId:@json(setting('onesignal_app_id')),notifyButton:{enable:true,text:{'tip.state.unsubscribed':'নোটিফিকেশন চালু করুন','tip.state.subscribed':'নোটিফিকেশন চালু আছে'}}})});</script>
+    @endif
     @if (setting('ga_id'))
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ setting('ga_id') }}"></script>
         <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',@json(setting('ga_id')))</script>

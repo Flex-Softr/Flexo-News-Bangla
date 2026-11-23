@@ -37,7 +37,8 @@
             'inLanguage' => 'bn',
             'mainEntityOfPage' => $seo['canonical'],
             'author' => [['@type' => 'Person', 'name' => $seo['author'] ?? setting('site_name')]],
-            'publisher' => ['@type' => 'Organization', 'name' => setting('site_name'), 'url' => url('/')],
+            'publisher' => array_filter(['@type' => 'Organization', 'name' => setting('site_name'), 'url' => url('/'),
+                'logo' => setting('logo') ? ['@type' => 'ImageObject', 'url' => upload_url(setting('logo'))] : null]),
         ];
     @endphp
     {{-- JSON_HEX_TAG makes "</script>" inside a headline harmless --}}

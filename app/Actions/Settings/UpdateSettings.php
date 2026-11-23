@@ -31,6 +31,13 @@ class UpdateSettings
                     $values[$key] = $request->boolean($key);
                     break;
 
+                case 'secret':
+                    // never shown again, so an empty box means "keep the current one"
+                    if (filled($request->input($key))) {
+                        $values[$key] = $request->input($key);
+                    }
+                    break;
+
                 case 'image':
                     $current = $this->settings->all()[$key] ?? null;
                     if ($request->hasFile($key)) {

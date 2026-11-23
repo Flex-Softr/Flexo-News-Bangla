@@ -126,7 +126,7 @@ File Manager → ফোল্ডারে রাইট-ক্লিক → Chang
 - [ ] `APP_DEBUG=false`, `APP_ENV=production`, `APP_URL` সঠিক
 - [ ] `https://ডোমেইন/.env` → 403/404
 - [ ] `php artisan portal:doctor` সব ✓
-- [ ] `public/robots.txt`-এ `example.com` বদলে আসল ডোমেইন দিন
+- [ ] robots.txt নিজে তৈরি হয় (`/robots.txt`), ডোমেইন বদলাতে হয় না। শুধু `.env`-এ আসল `APP_URL` দিন
 - [ ] ডেমো ডেটা সিড করা হয়নি (`DemoContentSeeder` শুধু লোকালে)
 - [ ] Google Search Console-এ সাইটম্যাপ জমা: `/sitemap.xml` ও `/sitemap-news.xml`
 - [ ] ব্যাকআপ: cPanel **Backup** বা phpMyAdmin Export — নিয়মিত (সপ্তাহে অন্তত একবার, ছবির ফোল্ডারসহ)

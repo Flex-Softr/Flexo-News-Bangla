@@ -4,6 +4,7 @@ use App\Http\Controllers\Site\ArticleController;
 use App\Http\Controllers\Site\CategoryController;
 use App\Http\Controllers\Site\FeedController;
 use App\Http\Controllers\Site\HomeController;
+use App\Http\Controllers\Site\RobotsController;
 use App\Http\Controllers\Site\SearchController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\TagController;
@@ -25,8 +26,9 @@ Route::get('/news/{article}/{slug?}', [ArticleController::class, 'show'])
     ->name('article.show');
 
 // Called by public/js/site.js (sendBeacon) because cached pages never reach PHP.
-Route::post('/hit/{article}', [ArticleController::class, 'hit'])
+Route::post('/hit/{article}/{type?}', [ArticleController::class, 'hit'])
     ->whereNumber('article')
+    ->whereIn('type', ['view', 'card', 'share'])
     ->middleware('throttle:30,1')
     ->name('article.hit');
 
@@ -36,6 +38,7 @@ Route::get('/videos', [VideoController::class, 'index'])->name('videos');
 Route::get('/video/{video}/{slug?}', [VideoController::class, 'show'])->whereNumber('video')->name('video.show');
 Route::get('/search', SearchController::class)->middleware('throttle:search')->name('search');
 
+Route::get('/robots.txt', RobotsController::class)->name('robots');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/sitemap-news.xml', [SitemapController::class, 'news'])->name('sitemap.news');
 Route::get('/feed.xml', FeedController::class)->name('feed');

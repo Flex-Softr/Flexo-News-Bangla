@@ -31,6 +31,7 @@ class Article extends Model
             'status' => ArticleStatus::class,
             'published_at' => 'datetime',
             'card_for' => 'datetime',
+            'push_sent_at' => 'datetime',
             'is_featured' => 'boolean',
             'is_breaking' => 'boolean',
         ];

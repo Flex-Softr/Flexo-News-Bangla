@@ -19,7 +19,7 @@ class SettingsRequest extends FormRequest
 
         foreach (collect(config('settings.fields'))->reject(fn ($f) => $f['hidden'] ?? false) as $key => $field) {
             $rules[$key] = match ($field['type']) {
-                'text', 'textarea' => ['nullable', 'string', 'max:'.($field['max'] ?? 255)],
+                'text', 'textarea', 'secret' => array_filter(['nullable', 'string', 'max:'.($field['max'] ?? 255), isset($field['pattern']) ? 'regex:'.$field['pattern'] : null]),
                 'color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
                 'number' => ['nullable', 'integer', 'min:'.($field['min'] ?? 0), 'max:'.($field['max'] ?? 1000)],
                 'select' => ['nullable', Rule::in(array_keys($field['options']))],

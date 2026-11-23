@@ -21,6 +21,9 @@
         <a href="{{ route('admin.dashboard') }}" @class(['is-active' => request()->routeIs('admin.dashboard')])>ড্যাশবোর্ড</a>
         <a href="{{ route('admin.articles.index') }}" @class(['is-active' => request()->routeIs('admin.articles.index', 'admin.articles.edit')])>সংবাদ</a>
         <a href="{{ route('admin.articles.create') }}" @class(['is-active' => request()->routeIs('admin.articles.create')])>+ নতুন সংবাদ</a>
+        @if (auth()->user()->isNewsDesk())
+            <a href="{{ route('admin.analytics') }}" @class(['is-active' => request()->routeIs('admin.analytics')])>অ্যানালিটিক্স</a>
+        @endif
         @can('manage-categories')
             <span class="sidebar__label">সাইট সাজান</span>
             <a href="{{ route('admin.categories.index') }}" @class(['is-active' => request()->routeIs('admin.categories.*')])>বিভাগ ও মেনু</a>

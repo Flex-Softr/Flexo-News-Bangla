@@ -34,6 +34,7 @@ class ArticleRequest extends FormRequest
             'is_featured' => ['nullable', 'boolean'],
             'is_breaking' => ['nullable', 'boolean'],
             'tags' => ['nullable', 'string', 'max:300'],
+            'send_push' => ['nullable', 'boolean'],
         ];
     }
 

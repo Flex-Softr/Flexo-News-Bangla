@@ -21,6 +21,7 @@ return [
         'contact' => 'যোগাযোগ ও সোশ্যাল',
         'footer' => 'ফুটার',
         'seo' => 'SEO ও অ্যানালিটিক্স',
+        'push' => 'পুশ নোটিফিকেশন',
     ],
 
     'fields' => [
@@ -79,6 +80,17 @@ return [
         'footer_links' => ['group' => 'footer', 'type' => 'textarea', 'label' => 'ফুটার লিংক — প্রতি লাইনে একটি:  নাম | লিংক', 'default' => '', 'max' => 1200],
 
         // ---- seo
-        'ga_id' => ['group' => 'seo', 'type' => 'text', 'label' => 'Google Analytics ID (G-XXXXXXX)', 'default' => '', 'max' => 30],
+        'ga_id' => ['group' => 'seo', 'type' => 'text', 'label' => 'Google Analytics 4 Measurement ID', 'default' => '', 'max' => 30, 'pattern' => '/^G-[A-Z0-9]{4,15}$/',
+            'help' => 'analytics.google.com -> Admin -> Data streams -> Web -> "Measurement ID" (G-XXXXXXXXXX)। ফাঁকা রাখলে ট্র্যাকিং বন্ধ।'],
+        'gsc_verify' => ['group' => 'seo', 'type' => 'text', 'label' => 'Google Search Console যাচাই কোড', 'default' => '', 'max' => 100, 'pattern' => '/^[A-Za-z0-9_\-]{20,100}$/',
+            'help' => 'search.google.com/search-console -> Add property (URL prefix) -> "HTML tag" বেছে নিন -> content="..." এর ভেতরের কোডটুকু এখানে দিন। তারপর Sitemaps-এ sitemap.xml ও sitemap-news.xml সাবমিট করুন।'],
+        'bing_verify' => ['group' => 'seo', 'type' => 'text', 'label' => 'Bing Webmaster যাচাই কোড (ঐচ্ছিক)', 'default' => '', 'max' => 100, 'pattern' => '/^[A-Za-z0-9_\-]{16,100}$/'],
+
+        // ---- push notifications (OneSignal, free plan is enough to start)
+        'push_enabled' => ['group' => 'push', 'type' => 'toggle', 'label' => 'ওয়েব পুশ নোটিফিকেশন চালু করুন', 'default' => false],
+        'onesignal_app_id' => ['group' => 'push', 'type' => 'text', 'label' => 'OneSignal App ID', 'default' => '', 'max' => 60, 'pattern' => '/^[0-9a-fA-F\-]{30,40}$/',
+            'help' => 'onesignal.com -> New App -> Web -> Site URL = আপনার ডোমেইন। Settings -> Keys & IDs থেকে App ID নিন।'],
+        'onesignal_api_key' => ['group' => 'push', 'type' => 'secret', 'label' => 'OneSignal REST API Key', 'default' => '', 'max' => 200,
+            'help' => 'একই পেজ থেকে। নিরাপত্তার জন্য সেভ করার পর আর দেখানো হয় না; বদলাতে চাইলে নতুন কী লিখুন, না চাইলে ফাঁকা রাখুন।'],
     ],
 ];

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Site;
 
-use App\Actions\Articles\IncrementArticleViews;
+use App\Actions\Articles\RecordArticleEvent;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Services\HomepageService;
@@ -34,10 +34,10 @@ class ArticleController extends Controller
         ]);
     }
 
-    /** View counter beacon - see IncrementArticleViews for why this exists. */
-    public function hit(int $article, IncrementArticleViews $increment): Response
+    /** View counter beacon - see RecordArticleEvent for why this exists. */
+    public function hit(int $article, RecordArticleEvent $record, string $type = 'view'): Response
     {
-        $increment($article);
+        $record($article, $type);
 
         return response()->noContent();
     }

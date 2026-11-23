@@ -66,9 +66,13 @@
                                 @endif
                             </div>
                             @break
+                        @case('secret')
+                            <label>{{ $field['label'] }}<input type="password" name="{{ $key }}" autocomplete="new-password" maxlength="{{ $field['max'] ?? 255 }}" placeholder="{{ $current ? '✓ সেট করা আছে (বদলাতে নতুন কী লিখুন)' : '' }}"></label>
+                            @break
                         @default
                             <label>{{ $field['label'] }}<input type="text" name="{{ $key }}" value="{{ old($key, $current) }}" maxlength="{{ $field['max'] ?? 255 }}"></label>
                     @endswitch
+                    @if (! empty($field['help']))<small class="hint">{{ $field['help'] }}</small>@endif
                     </div>
                 @endforeach
                 </div>

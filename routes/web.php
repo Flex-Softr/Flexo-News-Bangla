@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\ArticleCardController;
 use App\Http\Controllers\Admin\FontController;
 use App\Http\Controllers\Admin\PhotoCardController;
@@ -33,6 +34,7 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
 
     Route::get('/', DashboardController::class)->name('dashboard');
 
+    Route::get('/analytics', AnalyticsController::class)->name('analytics');
     Route::post('/articles/{article}/card', ArticleCardController::class)->name('articles.card');
     Route::get('/articles/{article}/preview', [ArticleController::class, 'preview'])
         ->name('articles.preview');

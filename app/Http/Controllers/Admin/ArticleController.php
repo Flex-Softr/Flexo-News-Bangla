@@ -11,7 +11,9 @@ use App\Models\Article;
 use App\Models\Category;
 use App\Services\HomepageService;
 use App\Support\Seo;
+use App\Services\PushService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -54,9 +56,10 @@ class ArticleController extends Controller
     {
         Gate::authorize('create', Article::class);
 
-        $article = $create($request->user(), $request->validated(), $request->file('image'));
+        $article = $create($request->user(), Arr::except($request->validated(), 'send_push'), $request->file('image'));
+        $note = $this->push($request, $article);
 
-        return redirect()->route('admin.articles.edit', $article)->with('success', 'সংবাদটি সংরক্ষণ করা হয়েছে।');
+        return redirect()->route('admin.articles.edit', $article)->with('success', 'সংবাদটি সংরক্ষণ করা হয়েছে।'.$note);
     }
 
     public function edit(Article $article)
@@ -71,9 +74,10 @@ class ArticleController extends Controller
     {
         Gate::authorize('update', $article);
 
-        $update($request->user(), $article, $request->validated(), $request->file('image'));
+        $update($request->user(), $article, Arr::except($request->validated(), 'send_push'), $request->file('image'));
+        $note = $this->push($request, $article->refresh());
 
-        return back()->with('success', 'পরিবর্তন সংরক্ষণ করা হয়েছে।');
+        return back()->with('success', 'পরিবর্তন সংরক্ষণ করা হয়েছে।'.$note);
     }
 
     public function destroy(Article $article): RedirectResponse
@@ -99,6 +103,26 @@ class ArticleController extends Controller
             'seo' => Seo::article($article, noindex: true),
             'preview' => true,
         ]);
+    }
+
+    /** Sends the push only for published stories, only once, and only if the editor ticked the box. */
+    private function push(Request $request, Article $article): string
+    {
+        $push = app(PushService::class);
+        if (! $request->boolean('send_push') || ! $request->user()->isNewsDesk() || ! $push->configured()) {
+            return '';
+        }
+        if (! $article->is_visible) {
+            return ' (পুশ পাঠানো হয়নি: সংবাদটি এখনো প্রকাশিত নয়)';
+        }
+        if ($article->push_sent_at) {
+            return ' (এই সংবাদের পুশ আগেই পাঠানো হয়েছে)';
+        }
+
+        // after the response is sent, so a slow push service never delays the editor
+        defer(fn () => $push->send($article));
+
+        return ' পুশ নোটিফিকেশন পাঠানো হচ্ছে।';
     }
 
     /** @return array<string, mixed> */

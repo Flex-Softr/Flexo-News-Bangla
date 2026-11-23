@@ -274,4 +274,76 @@ class PortalFeaturesTest extends TestCase
         $this->assertTrue($article->fresh()->cardIsStale());
         $this->actingAs($this->admin())->get(route('admin.photocard.edit'))->assertOk()->assertSee('data-template="overlay"', false);
     }
+
+    public function test_events_are_counted_per_day_and_unknown_types_are_ignored(): void
+    {
+        $article = Article::factory()->create();
+        $before = (int) $article->views_count;
+        $draft = Article::factory()->create(['status' => 'draft', 'published_at' => null]);
+
+        $this->post(route('article.hit', $article))->assertNoContent();
+        $this->post(route('article.hit', $article))->assertNoContent();
+        $this->post(route('article.hit', [$article, 'card']))->assertNoContent();
+        $this->post(route('article.hit', [$article, 'share']))->assertNoContent();
+        $this->post('/hit/'.$article->id.'/hack')->assertNotFound();
+        $this->post(route('article.hit', [$draft, 'card']))->assertNoContent();
+
+        $row = \DB::table('article_stats')->where('article_id', $article->id)->first();
+        $this->assertSame([2, 1, 1], [(int) $row->views, (int) $row->card_downloads, (int) $row->shares]);
+        $this->assertSame($before + 2, (int) $article->fresh()->views_count);
+        $this->assertSame(0, \DB::table('article_stats')->where('article_id', $draft->id)->count());
+    }
+
+    public function test_analytics_page_shows_counts_to_newsdesk_only(): void
+    {
+        $article = Article::factory()->create(['title' => 'সর্বাধিক পঠিত পরীক্ষা']);
+        $this->post(route('article.hit', $article));
+
+        $this->actingAs($this->admin())->get(route('admin.analytics', ['range' => 30]))
+            ->assertOk()->assertSee('সর্বাধিক পঠিত পরীক্ষা')->assertSee('অ্যানালিটিক্স');
+
+        $reporter = User::factory()->create(['role' => UserRole::Reporter->value, 'is_active' => true]);
+        $this->actingAs($reporter)->get(route('admin.analytics'))->assertForbidden();
+    }
+
+    public function test_search_console_ga4_and_robots(): void
+    {
+        $admin = $this->admin();
+        $this->actingAs($admin)->put(route('admin.settings.update'), ['ga_id' => 'G-ABCD1234', 'gsc_verify' => 'abcdefghijklmnopqrstuvwxyz123456'])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->put(route('admin.settings.update'), ['ga_id' => 'UA-bad'])->assertSessionHasErrors('ga_id');
+
+        $html = $this->get('/')->getContent();
+        $this->assertStringContainsString('google-site-verification" content="abcdefghijklmnopqrstuvwxyz123456', $html);
+        $this->assertStringContainsString('googletagmanager.com/gtag/js?id=G-ABCD1234', $html);
+
+        $robots = $this->get('/robots.txt')->assertOk()->getContent();
+        $this->assertStringContainsString('Sitemap: '.url('/sitemap-news.xml'), $robots);
+        $this->assertStringNotContainsString('example.com', $robots);
+    }
+
+    public function test_push_is_sent_once_on_publish_and_key_survives_empty_saves(): void
+    {
+        \Illuminate\Support\Facades\Http::fake(['api.onesignal.com/*' => \Illuminate\Support\Facades\Http::response(['id' => 'x'], 200)]);
+        $this->withoutDefer();
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->put(route('admin.settings.update'), [
+            'push_enabled' => '1', 'onesignal_app_id' => '12345678-aaaa-bbbb-cccc-1234567890ab', 'onesignal_api_key' => 'secret-key-1',
+        ])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->put(route('admin.settings.update'), ['push_enabled' => '1', 'onesignal_app_id' => '12345678-aaaa-bbbb-cccc-1234567890ab', 'onesignal_api_key' => ''])->assertSessionHasNoErrors();
+        $this->assertSame('secret-key-1', setting('onesignal_api_key'));
+        $this->assertStringContainsString('OneSignalSDK.page.js', $this->get('/')->getContent());
+
+        $article = Article::factory()->create();
+        $payload = fn () => [
+            'title' => 'পুশ পরীক্ষা', 'category_id' => $article->category_id, 'body' => str_repeat('লেখা ', 20),
+            'status' => 'published', 'send_push' => '1',
+        ];
+        $this->actingAs($admin)->put(route('admin.articles.update', $article), $payload())->assertSessionHasNoErrors();
+        $this->actingAs($admin)->put(route('admin.articles.update', $article), $payload());
+
+        \Illuminate\Support\Facades\Http::assertSentCount(1);
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'Key secret-key-1') && str_contains($r['contents']['en'], 'পুশ পরীক্ষা'));
+        $this->assertNotNull($article->fresh()->push_sent_at);
+    }
 }

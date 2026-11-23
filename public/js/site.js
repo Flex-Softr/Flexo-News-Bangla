@@ -175,6 +175,17 @@
         }, { once: true });
     });
 
+    /* ---------- 4a. share / photo-card events -> our own stats + Google Analytics ---------- */
+    window.portalEvent = function (type, label) {
+        var story = document.querySelector('[data-hit-url]');
+        if (story && navigator.sendBeacon) { navigator.sendBeacon(story.getAttribute('data-hit-url') + '/' + type); }
+        if (window.gtag) { window.gtag('event', type === 'card' ? 'photo_card_download' : 'share', { method: label || '' }); }
+    };
+    document.addEventListener('click', function (e) {
+        var link = e.target.closest('.sharebox__links a, .sharebox__links button, [data-native-share]');
+        if (link) { window.portalEvent('share', (link.textContent || '').trim()); }
+    });
+
     /* ---------- 4b. share box: copy link + native share sheet (phones) ---------- */
     function toast(text) {
         var el = $('#toast');

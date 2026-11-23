@@ -55,6 +55,13 @@
                 </label>
                 <label class="check"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $article->is_featured))> প্রধান সংবাদ (হিরো)</label>
                 <label class="check"><input type="checkbox" name="is_breaking" value="1" @checked(old('is_breaking', $article->is_breaking))> ব্রেকিং নিউজ</label>
+                @if ($user->isNewsDesk() && app(\App\Services\PushService::class)->configured())
+                    @if ($article->push_sent_at)
+                        <small class="hint">🔔 পুশ পাঠানো হয়েছে ({{ bn_fulldate($article->push_sent_at) }})</small>
+                    @else
+                        <label class="check"><input type="checkbox" name="send_push" value="1" @checked(old('send_push'))> 🔔 প্রকাশের সাথে পুশ নোটিফিকেশন পাঠান</label>
+                    @endif
+                @endif
             @endif
 
             <label>বিভাগ *

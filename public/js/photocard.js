@@ -302,6 +302,7 @@
         btn.disabled = true; label.textContent = 'তৈরি হচ্ছে…';
         render(d).then(function (blob) {
             download(blob, d.file);
+            if (window.portalEvent) { window.portalEvent('card', d.template); }   // public pages only; admin has no hit url
             if (d.upload) {
                 shareImage(d).then(function (b) { return upload(b, d.upload); })
                     .then(function () { btn.removeAttribute('data-card-auto'); }).catch(function () {});
