@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\ArticleCardController;
 use App\Http\Controllers\Admin\FontController;
 use App\Http\Controllers\Admin\PhotoCardController;
+use App\Http\Controllers\Admin\SystemController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\AdController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -60,6 +61,9 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
     Route::middleware('role:admin')->group(function () {
         Route::get('/photo-card', [PhotoCardController::class, 'edit'])->name('photocard.edit');
         Route::put('/photo-card', [PhotoCardController::class, 'update'])->name('photocard.update');
+        Route::get('/system', [SystemController::class, 'index'])->name('system');
+        Route::post('/system/migrate', [SystemController::class, 'migrate'])->name('system.migrate');
+        Route::post('/system/cache', [SystemController::class, 'clearCache'])->name('system.cache');
         Route::get('/fonts', [FontController::class, 'index'])->name('fonts.index');
         Route::post('/fonts', [FontController::class, 'store'])->name('fonts.store');
         Route::delete('/fonts/{font}', [FontController::class, 'destroy'])->name('fonts.destroy');

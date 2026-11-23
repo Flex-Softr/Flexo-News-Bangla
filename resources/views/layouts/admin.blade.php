@@ -39,6 +39,7 @@
             <a href="{{ route('admin.photocard.edit') }}" @class(['is-active' => request()->routeIs('admin.photocard.*')])>ফটো কার্ড</a>
             <a href="{{ route('admin.fonts.index') }}" @class(['is-active' => request()->routeIs('admin.fonts.*')])>ফন্ট</a>
             <a href="{{ route('admin.settings.edit') }}" @class(['is-active' => request()->routeIs('admin.settings.*')])>সাইট সেটিংস</a>
+            <a href="{{ route('admin.system') }}" @class(['is-active' => request()->routeIs('admin.system*')])>সিস্টেম</a>
         @endcan
         @can('manage-users')
             <span class="sidebar__label">অ্যাকাউন্ট</span>

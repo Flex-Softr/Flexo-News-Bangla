@@ -3,6 +3,7 @@
 use App\Http\Middleware\CachePublicPages;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\RedirectToInstaller;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,9 +22,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // so pages are identical for everybody and can be cached by us + Cloudflare.
         then: function () {
             Route::middleware('public')->group(base_path('routes/public.php'));
+            // First-run setup wizard: no session/CSRF (nothing exists before setup); locks itself afterwards.
+            Route::middleware(SecurityHeaders::class)->group(base_path('routes/install.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Runs first on every request: sends visitors to /install until setup is finished.
+        $middleware->prepend(RedirectToInstaller::class);
+
         $middleware->group('public', [
             SecurityHeaders::class,
             CachePublicPages::class,

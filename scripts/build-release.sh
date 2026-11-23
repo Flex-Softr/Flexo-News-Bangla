@@ -19,10 +19,12 @@ tar --exclude='.git' --exclude='.github' --exclude='dist' --exclude='node_module
     --exclude='vendor' --exclude='tests' --exclude='.env' --exclude='.env.*' \
     --exclude='storage/logs/*' --exclude='storage/framework/cache/data/*' \
     --exclude='storage/framework/sessions/*' --exclude='storage/framework/views/*' \
-    --exclude='database/database.sqlite' --exclude='public/uploads/*' \
+    --exclude='database/database.sqlite' --exclude='storage/app/installed' --exclude='public/uploads/*' \
     --exclude='CLAUDE.md' --exclude='AGENTS.md' --exclude='phpunit.xml' \
     --exclude='.editorconfig' --exclude='.gitattributes' --exclude='CHANGELOG.md' \
     -cf - . | tar -xf - -C "$WORK/app"
+
+echo "$VERSION" > "$WORK/app/VERSION"
 
 # keep the .env template and the protective uploads rules
 cp .env.example "$WORK/app/.env.example"

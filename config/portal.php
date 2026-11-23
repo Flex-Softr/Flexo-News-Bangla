@@ -9,6 +9,14 @@
 */
 
 return [
+    // Shown in Admin -> সিস্টেম. scripts/build-release.sh writes the real number into the VERSION file.
+    'version' => is_file(base_path('VERSION')) ? trim((string) file_get_contents(base_path('VERSION'))) : 'dev',
+
+    // Installer internals (tests override these; leave null in production).
+    'installed_override' => null,
+    'install_lock' => null,
+    'install_sqlite' => null,
+
     'name' => env('APP_NAME', 'বাংলা নিউজ'),
     'tagline' => env('PORTAL_TAGLINE', 'বাংলাদেশের সর্বশেষ সংবাদ'),
     'description' => env('PORTAL_DESCRIPTION', 'দেশ ও বিদেশের সর্বশেষ খবর'),
