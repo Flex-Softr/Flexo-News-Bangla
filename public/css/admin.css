@@ -403,3 +403,15 @@ html.mp-open body{overflow:hidden}
 .palette i{width:16px;height:22px;display:block}
 .owncolor{display:flex;flex-direction:column;gap:.3rem}
 .owncolor input[type=color]:disabled{opacity:.35}
+
+/* shared pager (<x-admin.pager>) */
+.pager{margin:1rem 0 2rem}
+.pager__bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;margin-bottom:.4rem}
+.pager__info{color:var(--muted);margin-right:auto}
+.pager__per,.pager__jump{display:inline-flex;align-items:center;gap:.4rem;margin:0;font-weight:400}
+.pager__per select{width:auto;padding:.3rem .5rem}
+.pager__num{width:5rem !important;padding:.3rem .5rem}
+.pager .pagination{margin:.6rem 0 0;justify-content:flex-start}
+.pager .pagination__item{padding:.3rem .75rem;border:1px solid var(--line);border-radius:6px;background:#fff;text-decoration:none;color:inherit}
+.pager .pagination__item.is-current{background:var(--brand);border-color:var(--brand);color:#fff}
+.pager .pagination__item.is-disabled{color:#aaa}

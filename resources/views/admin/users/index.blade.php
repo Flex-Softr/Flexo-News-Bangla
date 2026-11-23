@@ -33,4 +33,5 @@
         </tbody>
     </table>
     </div>
+    <x-admin.pager :paginator="$users" />
 @endsection

@@ -10,6 +10,7 @@ use App\Http\Requests\Admin\ArticleRequest;
 use App\Models\Article;
 use App\Models\Category;
 use App\Services\HomepageService;
+use App\Support\Paging;
 use App\Support\Seo;
 use App\Services\PushService;
 use Illuminate\Http\RedirectResponse;
@@ -34,9 +35,9 @@ class ArticleController extends Controller
             })
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
             ->when($request->filled('category'), fn ($q) => $q->where('category_id', (int) $request->query('category')))
-            ->latest('id')
-            ->paginate(config('portal.pagination.admin'))
-            ->withQueryString();
+            ->latest('id');
+
+        $articles = Paging::paginate($articles, $request, 'articles');
 
         return view('admin.articles.index', [
             'articles' => $articles,

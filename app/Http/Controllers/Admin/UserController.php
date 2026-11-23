@@ -6,15 +6,16 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserRequest;
 use App\Models\User;
+use App\Support\Paging;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         return view('admin.users.index', [
-            'users' => User::query()->withCount('articles')->orderBy('name')->get(),
+            'users' => Paging::paginate(User::query()->withCount('articles')->orderBy('name')->orderBy('id'), $request, 'users'),
         ]);
     }
 

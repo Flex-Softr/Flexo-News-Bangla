@@ -218,3 +218,14 @@ document.querySelectorAll('[data-font-select]').forEach(function (sel) {
         });
     });
 })();
+
+/* shared pager: choosing a size submits at once; "custom" shows a number box */
+document.addEventListener('change', function (e) {
+    var sel = e.target.closest && e.target.closest('[data-pager-select]');
+    if (!sel) return;
+    var form = sel.closest('form'), num = form.querySelector('[data-pager-num]'), page = form.querySelector('[name=page]');
+    if (page) page.disabled = true; // a new size starts from page 1
+    if (sel.value === 'custom') { num.hidden = false; num.focus(); num.select(); if (page) page.disabled = false; return; }
+    num.value = sel.value;
+    form.submit();
+});

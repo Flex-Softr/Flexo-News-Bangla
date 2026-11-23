@@ -37,6 +37,10 @@ return [
         'category' => 15,
         'search' => 15,
         'admin' => 20,
+        // Admin tables: the choices in the "per page" box, and the limits for a typed-in number.
+        'options' => [20, 50, 100],
+        'min' => 5,
+        'max' => 200,
     ],
 
     'home' => [

@@ -35,5 +35,5 @@
         </form>
     @endif
     @include('admin.articles._table', ['rows' => $articles, 'bulk' => $isDesk])
-    {{ $articles->links() }}
+    <x-admin.pager :paginator="$articles" />
 @endsection
