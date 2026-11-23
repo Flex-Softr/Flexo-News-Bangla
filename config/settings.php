@@ -67,6 +67,17 @@ return [
         'theme_width' => ['hidden' => true, 'group' => 'theme', 'type' => 'select', 'label' => 'কনটেন্টের প্রস্থ', 'default' => '1240', 'options' => ['1140' => 'সরু (১১৪০px)', '1240' => 'স্বাভাবিক (১২৪০px)', '1400' => 'চওড়া (১৪০০px)']],
         'theme_radius' => ['hidden' => true, 'group' => 'theme', 'type' => 'select', 'label' => 'ছবির কোণ', 'default' => '4', 'options' => ['0' => 'সোজা', '4' => 'সামান্য গোল', '8' => 'গোল', '14' => 'বেশি গোল']],
 
+        // ---- locations & home widgets: edited on their own pages (লোকেশন, হোম সাজান)
+        'location_levels' => ['hidden' => true, 'group' => 'location', 'type' => 'text', 'label' => 'স্তরের নাম (কমা দিয়ে)', 'default' => 'বিভাগ,জেলা,উপজেলা,ইউনিয়ন,ওয়ার্ড', 'max' => 200],
+        'locations_required' => ['hidden' => true, 'group' => 'location', 'type' => 'toggle', 'label' => 'সংবাদে লোকেশন বাধ্যতামূলক', 'default' => false],
+        'home_loc_enabled' => ['hidden' => true, 'group' => 'location', 'type' => 'toggle', 'label' => 'হোমে লোকেশন সেকশন', 'default' => true],
+        'home_loc_title' => ['hidden' => true, 'group' => 'location', 'type' => 'text', 'label' => 'সেকশনের নাম', 'default' => 'এলাকার খবর', 'max' => 60],
+        'home_loc_root' => ['hidden' => true, 'group' => 'location', 'type' => 'number', 'label' => 'কোন লোকেশনের নিচের স্তর দেখাবে (০ = সবার উপরের স্তর)', 'default' => 0, 'min' => 0, 'max' => 99999999],
+        'home_loc_style' => ['hidden' => true, 'group' => 'location', 'type' => 'select', 'label' => 'ধরন', 'default' => 'tabs', 'options' => ['tabs' => 'ট্যাব', 'filter' => 'ফিল্টার (ড্রপডাউন)']],
+        'home_loc_after' => ['hidden' => true, 'group' => 'location', 'type' => 'number', 'label' => 'কয়টি ব্লকের পরে বসবে (০ = সবার উপরে)', 'default' => 1, 'min' => 0, 'max' => 50],
+        'home_loc_limit' => ['hidden' => true, 'group' => 'location', 'type' => 'number', 'label' => 'প্রতিবার কয়টি সংবাদ', 'default' => 6, 'min' => 3, 'max' => 12],
+        'sidebar_archive' => ['hidden' => true, 'group' => 'location', 'type' => 'toggle', 'label' => 'ডান পাশে আর্কাইভ উইজেট', 'default' => true],
+
         // ---- fonts (dropdown lists come from config/fonts.php + Admin -> ফন্ট uploads)
         'font_body' => ['group' => 'fonts', 'type' => 'font', 'label' => 'প্রাইমারি ফন্ট — সংবাদের লেখা ও সাধারণ টেক্সট', 'default' => 'noto-sans'],
         'font_heading' => ['group' => 'fonts', 'type' => 'font', 'label' => 'হেডিং ফন্ট — শিরোনাম ও সেকশনের নাম', 'default' => 'noto-sans'],

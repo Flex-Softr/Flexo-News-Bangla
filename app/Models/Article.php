@@ -50,6 +50,11 @@ class Article extends Model
         return $this->belongsToMany(Category::class, 'article_category');
     }
 
+    public function locations(): BelongsToMany
+    {
+        return $this->belongsToMany(Location::class, 'article_location');
+    }
+
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
@@ -75,6 +80,12 @@ class Article extends Model
         return $query->where(fn (Builder $q) => $q
             ->whereIn('category_id', $ids)
             ->orWhereIn('id', fn ($sub) => $sub->select('article_id')->from('article_category')->whereIn('category_id', $ids)));
+    }
+
+    /** In any of these places (pass Location::treeIds() to include everything below). */
+    public function scopeInLocations(Builder $query, array $ids): Builder
+    {
+        return $query->whereIn('id', fn ($sub) => $sub->select('article_id')->from('article_location')->whereIn('location_id', $ids));
     }
 
     public function scopeLatestPublished(Builder $query): Builder

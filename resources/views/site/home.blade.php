@@ -52,6 +52,7 @@
         </div>
         <aside class="layout__side">
             @include('partials.ad', ['slot' => 'sidebar'])
+            @include('partials.archive-widget')
 
             <section class="widget" data-tabs>
                 <div class="tabs" role="tablist">
@@ -74,6 +75,9 @@
         @switch($section['type'])
             @case('video')
                 @include('partials.video-band', ['videos' => $videos])
+                @break
+            @case('location')
+                @include('site.blocks.location', ['data' => $section['data']])
                 @break
             @case('ad')
                 @include('partials.ad', ['slot' => 'home_between', 'index' => $section['index']])

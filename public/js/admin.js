@@ -243,3 +243,36 @@ document.addEventListener('change', function (e) {
     }
     main.addEventListener('change', sync); sync();
 })();
+
+/* news form: pick places by typing (chips + hidden location_ids[]) */
+document.querySelectorAll('[data-locpick]').forEach(function (box) {
+    var q = box.querySelector('[data-q]'), list = box.querySelector('[data-list]'), chips = box.querySelector('[data-chips]'), timer;
+    function has(id) { return !!chips.querySelector('input[value="' + id + '"]'); }
+    function add(item) {
+        if (has(item.id)) return;
+        var s = document.createElement('span'); s.className = 'locpick__chip';
+        s.appendChild(document.createTextNode(item.label));
+        var i = document.createElement('input'); i.type = 'hidden'; i.name = 'location_ids[]'; i.value = item.id; s.appendChild(i);
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-remove', ''); b.textContent = '×'; s.appendChild(b);
+        chips.appendChild(s);
+    }
+    function search() {
+        fetch(box.getAttribute('data-url') + '?q=' + encodeURIComponent(q.value), { headers: { Accept: 'application/json' } })
+            .then(function (r) { return r.json(); })
+            .then(function (items) {
+                list.innerHTML = '';
+                items.forEach(function (item) {
+                    var b = document.createElement('button'); b.type = 'button'; b.textContent = item.label;
+                    b.addEventListener('click', function () { add(item); q.value = ''; list.hidden = true; });
+                    list.appendChild(b);
+                });
+                list.hidden = !items.length;
+            });
+    }
+    q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, 200); });
+    q.addEventListener('focus', search);
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
+    chips.addEventListener('click', function (e) { var r = e.target.closest('[data-remove]'); if (r) r.closest('.locpick__chip').remove(); });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target)) list.hidden = true; });
+})
+;

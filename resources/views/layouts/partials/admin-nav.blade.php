@@ -12,6 +12,7 @@
         'plus' => '<path d="M12 5v14M5 12h14"/>',
         'analytics' => '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
         'categories' => '<path d="M4 6h16M4 12h16M4 18h10"/>',
+        'location' => '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
         'layout' => '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
         'video' => '<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2"/>',
         'ads' => '<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
@@ -35,6 +36,7 @@
         'content' => ['label' => 'কনটেন্ট', 'items' => [
             ['মিডিয়া', 'admin.media.index', ['admin.media.*'], 'photocard'],
             ['বিভাগ ও মেনু', 'admin.categories.index', ['admin.categories.*'], 'categories', $user->can('manage-categories')],
+            ['লোকেশন', 'admin.locations.index', ['admin.locations.*'], 'location', $user->can('manage-categories')],
             ['ভিডিও', 'admin.videos.index', ['admin.videos.*'], 'video', $user->can('manage-videos')],
             ['বিজ্ঞাপন', 'admin.ads.index', ['admin.ads.*'], 'ads', $user->can('manage-ads')],
         ]],

@@ -132,5 +132,6 @@
 
 @stack('scripts')
 <script src="{{ asset('js/site.js') }}?v={{ filemtime(public_path('js/site.js')) }}" defer></script>
+<script src="{{ asset('js/location.js') }}?v={{ filemtime(public_path('js/location.js')) }}" defer></script>
 </body>
 </html>

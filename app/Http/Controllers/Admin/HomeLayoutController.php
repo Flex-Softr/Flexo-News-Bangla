@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\HomeLayout;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Location;
+use App\Services\SettingsService;
 use App\Services\PageCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,10 +26,17 @@ class HomeLayoutController extends Controller
         return view('admin.home.edit', [
             'blocks' => Category::query()->orderBy('home_position')->orderBy('id')->get(),
             'layouts' => HomeLayout::options(),
+            'locOptions' => $this->locationOptions(),
         ]);
     }
 
-    public function update(Request $request, PageCache $cache): RedirectResponse
+    /** @return array<int, string> places the widget can start from (top two levels), id => "খুলনা › খুলনা" */
+    private function locationOptions(): array
+    {
+        return Location::labelsFor(Location::query()->where('depth', '<=', 1)->orderBy('path')->limit(300)->get(['id', 'path']));
+    }
+
+    public function update(Request $request, PageCache $cache, SettingsService $settings): RedirectResponse
     {
         Gate::authorize('manage-categories');
 
@@ -36,6 +45,11 @@ class HomeLayoutController extends Controller
             'blocks.*.layout' => ['required', Rule::enum(HomeLayout::class)],
             'blocks.*.limit' => ['required', 'integer', 'min:1', 'max:12'],
             'blocks.*.color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'home_loc_title' => ['nullable', 'string', 'max:60'],
+            'home_loc_root' => ['nullable', 'integer', 'min:0'],
+            'home_loc_style' => ['sometimes', Rule::in(['tabs', 'filter'])],
+            'home_loc_after' => ['sometimes', 'integer', 'min:0', 'max:50'],
+            'home_loc_limit' => ['sometimes', 'integer', 'min:3', 'max:12'],
         ]);
 
         // PHP keeps the order the browser sent -> that order IS the new home order.
@@ -50,6 +64,18 @@ class HomeLayoutController extends Controller
             ]);
         }
 
+        if ($request->has('home_loc_style')) {
+            $root = (int) ($data['home_loc_root'] ?? 0);
+            $settings->setMany([
+                'home_loc_enabled' => $request->boolean('home_loc_enabled'),
+                'home_loc_title' => $data['home_loc_title'] ?: 'এলাকার খবর',
+                'home_loc_root' => Location::query()->whereKey($root)->exists() ? $root : 0,
+                'home_loc_style' => $data['home_loc_style'],
+                'home_loc_after' => (int) $data['home_loc_after'],
+                'home_loc_limit' => (int) $data['home_loc_limit'],
+                'sidebar_archive' => $request->boolean('sidebar_archive'),
+            ]);
+        }
         $cache->flush();
 
         return back()->with('success', 'হোম পেজের সাজানো সংরক্ষণ হয়েছে।');

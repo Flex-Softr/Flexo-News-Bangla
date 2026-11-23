@@ -420,3 +420,27 @@ html.mp-open body{overflow:hidden}
 .extra-cats{border:1px solid var(--line);border-radius:8px;padding:.6rem .9rem;margin:.8rem 0 0;display:grid;gap:.2rem;max-height:210px;overflow:auto}
 .extra-cats legend{font-weight:600;padding:0 .3rem}
 .extra-cats label[hidden]{display:none}
+
+/* locations */
+.locs-trail{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:1rem 0 .4rem}
+.locs-trail a{padding:.2rem .7rem;border:1px solid var(--line);border-radius:99px;background:#fff;text-decoration:none;color:inherit}
+.locs-trail a.is-current{background:var(--brand);border-color:var(--brand);color:#fff}
+.locs-title{margin:.4rem 0 .6rem}
+.locs-edit{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.locs-edit input[type=text]{min-width:12rem}
+.locs-empty .btn{margin:.3rem .4rem .3rem 0}
+.steps{padding-left:1.2rem;line-height:1.8}
+.csv-demo{margin:1rem 0;font-size:.92rem}
+.csv-demo td,.csv-demo th{border:1px solid var(--line)}
+.hint-list{color:var(--muted);line-height:1.8}
+/* location picker (news form) */
+.locpick{border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;margin:.8rem 0 0;position:relative}
+.locpick legend{font-weight:600;padding:0 .3rem}
+.locpick__chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.4rem}
+.locpick__chip{display:inline-flex;align-items:center;gap:.4rem;background:#eef1f5;border-radius:99px;padding:.2rem .3rem .2rem .8rem;font-size:.92rem}
+.locpick__chip button{border:0;background:#d5dbe3;border-radius:50%;width:1.4rem;height:1.4rem;cursor:pointer;line-height:1}
+.locpick__list{position:absolute;z-index:20;left:.8rem;right:.8rem;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:240px;overflow:auto;margin-top:.2rem}
+.locpick__list button{display:block;width:100%;text-align:left;border:0;background:none;padding:.5rem .8rem;cursor:pointer;font:inherit}
+.locpick__list button:hover{background:#f3f5f8}
+.locs-edit{flex-wrap:nowrap}
+.locs-edit input[type=text]{flex:1;min-width:10rem}

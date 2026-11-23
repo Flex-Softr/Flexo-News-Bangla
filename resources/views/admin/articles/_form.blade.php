@@ -69,6 +69,20 @@
                     </label>
                 @endforeach
             </fieldset>
+            @if (\App\Models\Location::query()->exists())
+                <fieldset class="locpick" data-locpick data-url="{{ route('admin.locations.search') }}">
+                    <legend>লোকেশন @if (setting('locations_required'))*@else(ঐচ্ছিক)@endif</legend>
+                    <div class="locpick__chips" data-chips>
+                        @foreach ($pickedLocations as $id => $label)
+                            <span class="locpick__chip">{{ $label }}<input type="hidden" name="location_ids[]" value="{{ $id }}"><button type="button" data-remove aria-label="সরান">×</button></span>
+                        @endforeach
+                    </div>
+                    <input type="search" data-q placeholder="জেলা/উপজেলা/ইউনিয়নের নাম লিখে খুঁজুন…" autocomplete="off">
+                    <div class="locpick__list" data-list hidden></div>
+                    <small class="hint">একাধিক জায়গা যোগ করা যায়। উপজেলা বাছলে জেলা ও বিভাগের পেজেও সংবাদটি দেখাবে।</small>
+                    @error('location_ids')<p class="error">{{ $message }}</p>@enderror
+                </fieldset>
+            @endif
         </div>
 
         <div class="box">

@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Site\ArchiveController;
 use App\Http\Controllers\Site\ArticleController;
+use App\Http\Controllers\Site\LocationController;
 use App\Http\Controllers\Site\CategoryController;
 use App\Http\Controllers\Site\FeedController;
 use App\Http\Controllers\Site\HomeController;
@@ -33,6 +35,9 @@ Route::post('/hit/{article}/{type?}', [ArticleController::class, 'hit'])
     ->name('article.hit');
 
 Route::get('/category/{category:slug}', CategoryController::class)->name('category.show');
+Route::get('/location/{location:slug}', [LocationController::class, 'show'])->name('location.show');
+Route::get('/location-feed/{id?}', [LocationController::class, 'feed'])->whereNumber('id')->name('location.feed');
+Route::get('/archive', ArchiveController::class)->middleware('throttle:search')->name('archive');
 Route::get('/tag/{tag:slug}', TagController::class)->name('tag.show');
 Route::get('/videos', [VideoController::class, 'index'])->name('videos');
 Route::get('/video/{video}/{slug?}', [VideoController::class, 'show'])->whereNumber('video')->name('video.show');

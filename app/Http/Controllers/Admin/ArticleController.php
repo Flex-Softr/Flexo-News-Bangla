@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ArticleRequest;
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\Location;
 use App\Services\HomepageService;
 use App\Support\Paging;
 use App\Support\Seo;
@@ -151,6 +152,15 @@ class ArticleController extends Controller
         return ' পুশ নোটিফিকেশন পাঠানো হচ্ছে।';
     }
 
+    /** @return array<int, string> id => "খুলনা › খুলনা › দাকোপ" for the places already chosen (or re-shown after a validation error) */
+    private function pickedLocations(Article $article): array
+    {
+        $ids = array_map('intval', (array) old('location_ids', $article->exists ? $article->locations()->pluck('locations.id')->all() : []));
+        $places = Location::query()->whereIn('id', $ids)->get(['id', 'path']);
+
+        return Location::labelsFor($places);
+    }
+
     /** @return list<array{id:int,name:string,depth:int}> parents followed by their children */
     private function categoryTree(): array
     {
@@ -171,6 +181,7 @@ class ArticleController extends Controller
             // main + extras, with sub-categories shown under their parent
             'categoryTree' => $this->categoryTree(),
             'extraIds' => $article->exists ? $article->categories()->pluck('categories.id')->all() : [],
+            'pickedLocations' => $this->pickedLocations($article),
         ];
     }
 }

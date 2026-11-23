@@ -20,6 +20,7 @@ class ReorderRecords
     /** @var array<string, array{0: class-string, 1: string}> */
     private const TARGETS = [
         'categories' => [Category::class, 'position'],
+        'locations' => [\App\Models\Location::class, 'position'],
         'home-blocks' => [Category::class, 'home_position'],
         'videos' => [Video::class, 'position'],
         'ads' => [Ad::class, 'position'],

@@ -36,6 +36,40 @@
             </tbody>
         </table>
         </div>
+
+        <section class="box">
+            <h2>এলাকা অনুযায়ী খবর (হোম সেকশন)</h2>
+            <p class="hint">হোমে একটি সেকশন, যেখানে পাঠক বিভাগ/জেলা বেছে সেই এলাকার খবর দেখে। লোকেশন যোগ করা না থাকলে সেকশনটি দেখায় না। লোকেশন বানান: <a href="{{ route('admin.locations.index') }}">কনটেন্ট → লোকেশন</a>।</p>
+            <div class="theme__checks">
+                <label class="check"><input type="checkbox" name="home_loc_enabled" value="1" @checked(old('home_loc_enabled', setting('home_loc_enabled')))> হোমে এই সেকশন দেখান</label>
+                <label class="check"><input type="checkbox" name="sidebar_archive" value="1" @checked(old('sidebar_archive', setting('sidebar_archive')))> ডান পাশে "আর্কাইভ" উইজেট দেখান (তারিখ + এলাকা + বিভাগ দিয়ে খোঁজা)</label>
+            </div>
+            <div class="settings__grid">
+                <label>সেকশনের নাম
+                    <input type="text" name="home_loc_title" maxlength="60" value="{{ old('home_loc_title', setting('home_loc_title')) }}">
+                </label>
+                <label>ধরন
+                    <select name="home_loc_style">
+                        <option value="tabs" @selected(old('home_loc_style', setting('home_loc_style')) === 'tabs')>ট্যাব (বিভাগের নামে ট্যাব, নিচে জেলার চিপ)</option>
+                        <option value="filter" @selected(old('home_loc_style', setting('home_loc_style')) === 'filter')>ফিল্টার (ড্রপডাউন)</option>
+                    </select>
+                </label>
+                <label>কোথা থেকে শুরু
+                    <select name="home_loc_root">
+                        <option value="0">সবার উপরের স্তর (যেমন সব বিভাগ)</option>
+                        @foreach ($locOptions as $id => $label)
+                            <option value="{{ $id }}" @selected((int) old('home_loc_root', setting('home_loc_root')) === $id)>{{ $label }} -এর নিচের স্তর</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label>কয়টি ব্লকের পরে বসবে (০ = সবার উপরে)
+                    <input type="number" name="home_loc_after" min="0" max="50" value="{{ old('home_loc_after', setting('home_loc_after')) }}">
+                </label>
+                <label>প্রতিবার কয়টি সংবাদ
+                    <input type="number" name="home_loc_limit" min="3" max="12" value="{{ old('home_loc_limit', setting('home_loc_limit')) }}">
+                </label>
+            </div>
+        </section>
         <p><button class="btn" type="submit">সংরক্ষণ</button></p>
     </form>
 @endsection

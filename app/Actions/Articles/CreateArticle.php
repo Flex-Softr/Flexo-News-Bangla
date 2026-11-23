@@ -16,7 +16,7 @@ class CreateArticle
     public function __construct(
         private readonly BuildArticleAttributes $buildAttributes,
         private readonly SyncArticleTags $syncTags,
-        private readonly SyncArticleCategories $syncCategories,
+        private readonly SyncArticleTerms $syncTerms,
         private readonly ImageService $images,
         private readonly MediaService $media,
     ) {}
@@ -34,7 +34,8 @@ class CreateArticle
                 $article->save();
 
                 ($this->syncTags)($article, $input['tags'] ?? null);
-                ($this->syncCategories)($article, $input['extra_categories'] ?? null);
+                ($this->syncTerms)($article, 'categories', $input['extra_categories'] ?? null, (int) $article->category_id);
+                ($this->syncTerms)($article, 'locations', $input['location_ids'] ?? null);
 
                 return $article;
             });

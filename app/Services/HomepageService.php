@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\HomeLayout;
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\Location;
 use App\Models\Video;
 use Illuminate\Support\Collection;
 
@@ -118,6 +119,17 @@ class HomepageService
 
         $sections = [];
         $adIndex = 0;
+        $loc = $this->locationWidget();
+        $locAfter = (int) setting('home_loc_after');
+        $addLoc = function () use (&$sections, $loc) {
+            if ($loc) {
+                $sections[] = ['type' => 'location', 'data' => $loc];
+            }
+        };
+
+        if ($locAfter === 0) {
+            $addLoc();
+        }
 
         if ($showVideo && $videoAfter === 0) {
             $sections[] = ['type' => 'video'];
@@ -127,6 +139,10 @@ class HomepageService
             $sections[] = $group;
             $n = $i + 1;
 
+            if ($locAfter === $n) {
+                $addLoc();
+            }
+
             if ($showVideo && $videoAfter === $n) {
                 $sections[] = ['type' => 'video'];
             }
@@ -134,6 +150,10 @@ class HomepageService
             if ($adEvery > 0 && $n % $adEvery === 0 && $n < count($groups)) {
                 $sections[] = ['type' => 'ad', 'index' => $adIndex++];
             }
+        }
+
+        if ($locAfter > count($groups)) {
+            $addLoc();
         }
 
         if ($showVideo && $videoAfter > count($groups)) {
@@ -187,6 +207,45 @@ class HomepageService
     {
         return $this->cache->remember("latest-$limit", config('portal.cache.data_ttl'), fn () => Article::query()
             ->forListing()->latestPublished()->limit($limit)->get());
+    }
+
+    /**
+     * Latest stories of a place (and everything below it) plus the places directly under it.
+     * Shared by the home widget's first paint and the /location-feed JSON the widget calls.
+     *
+     * @return array{location: Location, children: Collection, articles: Collection}
+     */
+    public function locationFeed(Location $location, ?int $limit = null): array
+    {
+        $limit ??= max(3, min(12, (int) setting('home_loc_limit')));
+
+        return $this->cache->remember("locfeed-{$location->id}-$limit", config('portal.cache.data_ttl'), fn () => [
+            'location' => $location,
+            'children' => $location->children()->active()->get(['id', 'name', 'slug']),
+            'articles' => Article::query()->forListing()->latestPublished()
+                ->inLocations($location->treeIds())->limit($limit)->get(),
+        ]);
+    }
+
+    /** Data for the home "area news" section, or null when it is off / there is nothing to show. */
+    private function locationWidget(): ?array
+    {
+        if (! setting('home_loc_enabled')) {
+            return null;
+        }
+        $root = (int) setting('home_loc_root') ? Location::query()->active()->find((int) setting('home_loc_root')) : null;
+        $tabs = Location::query()->active()->where('parent_id', $root?->id)->orderBy('position')->orderBy('id')->get(['id', 'name', 'slug', 'path']);
+        if ($tabs->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'title' => setting('home_loc_title') ?: 'এলাকার খবর',
+            'style' => setting('home_loc_style') === 'filter' ? 'filter' : 'tabs',
+            'root' => $root,
+            'tabs' => $tabs,
+            'first' => $this->locationFeed($tabs->first()),
+        ];
     }
 
     /** Related stories: same category, newest first (cheap and good enough). */

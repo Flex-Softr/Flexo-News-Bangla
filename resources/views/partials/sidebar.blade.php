@@ -1,5 +1,9 @@
 @include('partials.ad', ['slot' => 'sidebar'])
 
+@unless ($noArchive ?? false)
+    @include('partials.archive-widget')
+@endunless
+
 @if ($mostRead->isNotEmpty())
     <section class="widget">
         <h2 class="widget__title">সর্বাধিক পঠিত</h2>

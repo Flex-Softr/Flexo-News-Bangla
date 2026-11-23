@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HomeLayoutController;
 use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Controllers\Admin\ReorderController;
+use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
@@ -70,6 +71,15 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
         Route::resource('categories', CategoryController::class)->except('show');
         Route::get('/home-layout', [HomeLayoutController::class, 'edit'])->name('home-layout.edit');
         Route::put('/home-layout', [HomeLayoutController::class, 'update'])->name('home-layout.update');
+
+        Route::get('/locations/search', [LocationController::class, 'search'])->name('locations.search');
+        Route::get('/locations/import', [LocationController::class, 'importForm'])->name('locations.import');
+        Route::post('/locations/import', [LocationController::class, 'import'])->name('locations.import.store');
+        Route::post('/locations/import-defaults', [LocationController::class, 'importDefaults'])->name('locations.import.defaults');
+        Route::get('/locations/export', [LocationController::class, 'export'])->name('locations.export');
+        Route::get('/locations/sample', [LocationController::class, 'sample'])->name('locations.sample');
+        Route::put('/locations/settings', [LocationController::class, 'settings'])->name('locations.settings');
+        Route::resource('locations', LocationController::class)->only(['index', 'store', 'update', 'destroy']);
 
         Route::resource('videos', VideoController::class)->except('show');
         Route::resource('ads', AdController::class)->except('show');
