@@ -4,10 +4,17 @@
     @if (setting('show_breaking') && $breaking->isNotEmpty())
         <section class="ticker" aria-label="ব্রেকিং নিউজ">
             <span class="ticker__label">ব্রেকিং</span>
-            <div class="ticker__items">
-                @foreach ($breaking as $item)
-                    <a href="{{ $item->url }}">{{ $item->title }}</a>
-                @endforeach
+            {{-- Auto-scrolling headline strip (pure CSS). The list is printed twice so the loop has no gap; the copy is hidden from screen readers. --}}
+            <div class="ticker__items" style="--ticker-time: {{ max(20, $breaking->count() * 9) }}s">
+                <div class="ticker__track">
+                    @foreach (['', 'copy'] as $copy)
+                        <div class="ticker__group" @if ($copy) aria-hidden="true" @endif>
+                            @foreach ($breaking as $item)
+                                <a href="{{ $item->url }}" @if ($copy) tabindex="-1" @endif>{{ $item->title }}</a>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </section>
     @endif
