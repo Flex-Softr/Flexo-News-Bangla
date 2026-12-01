@@ -24,12 +24,25 @@ if [ -z "$COMPOSER" ]; then
   [ -s "$HOME/composer.phar" ] && COMPOSER="$HOME/composer.phar"
 fi
 
+# cPanel's PHP-version choice (MultiPHP Manager) lives as a block inside public/.htaccess.
+# The copy below overwrites that file, so remember the block and put it back afterwards.
+HT="$SITE/public/.htaccess"
+PHP_BLOCK=""
+if [ -f "$HT" ]; then
+  PHP_BLOCK=$(sed -n '/# php -- BEGIN cPanel-generated handler/,/# php -- END cPanel-generated handler/p' "$HT")
+fi
+
 echo "▶ Copying code to $SITE"
 # (rsync is not installed on many cPanel servers, so tar is used; it only adds/overwrites, never deletes)
 tar -C "$SRC" \
   --exclude='./.git' --exclude='./.github' --exclude='./tests' --exclude='./dist' \
   --exclude='./.env' --exclude='./storage' --exclude='./public/uploads' --exclude='./vendor' \
   --exclude='./bootstrap/cache' -cf - . | tar -C "$SITE" -xf -
+
+if [ -n "$PHP_BLOCK" ] && ! grep -q 'BEGIN cPanel-generated handler' "$HT"; then
+  printf '\n%s\n' "$PHP_BLOCK" >> "$HT"
+  echo "✔ Kept the PHP version setting in public/.htaccess"
+fi
 
 mkdir -p "$SITE/storage/app/public" "$SITE/storage/framework/"{cache/data,sessions,views} "$SITE/storage/logs" "$SITE/bootstrap/cache" "$SITE/public/uploads"
 cd "$SITE"
