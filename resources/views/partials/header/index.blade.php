@@ -8,5 +8,6 @@
     $navCenter = setting('nav_align') === 'center' || $style === 'centered';
 @endphp
 <header class="site-header hdr hdr--{{ $style }}{{ setting('header_sticky') ? ' hdr--sticky' : '' }}">
+    @include('partials.header._mobilebar')
     @include('partials.header.'.$template)
 </header>

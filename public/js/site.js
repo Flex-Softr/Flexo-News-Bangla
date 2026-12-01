@@ -71,12 +71,13 @@
     $$('[data-drawer-close]').forEach(function (b) { b.addEventListener('click', function () { drawerToggle(false); }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { drawerToggle(false); } });
 
-    var searchToggle = $('[data-search-toggle]');
     var searchBox = $('[data-search]');
-    if (searchToggle && searchBox) {
-        searchToggle.addEventListener('click', function () {
-            searchBox.hidden = !searchBox.hidden;
-            if (!searchBox.hidden) { $('input', searchBox).focus(); }
+    if (searchBox) {
+        $$('[data-search-toggle]').forEach(function (toggle) {
+            toggle.addEventListener('click', function () {
+                searchBox.hidden = !searchBox.hidden;
+                if (!searchBox.hidden) { $('input', searchBox).focus(); }
+            });
         });
     }
 
