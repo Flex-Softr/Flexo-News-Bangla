@@ -7,6 +7,8 @@
     var canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
     // Finger taps: tapping a menu name that has a sub-menu must OPEN the sub-menu (not jump to the page).
     // The page itself stays reachable through the "সব দেখুন" link at the top of the list.
+    // Phones (<= 680px): the strip shows main menus only and a tap goes straight to the page; sub-menus live in the ☰ drawer.
+    function phone() { return window.matchMedia('(max-width: 680px)').matches; }
     var touching = !canHover;
     document.addEventListener('pointerdown', function (e) { touching = e.pointerType !== 'mouse'; }, true);
 
@@ -66,6 +68,7 @@
     }
 
     document.addEventListener('click', function (e) {
+        if (phone()) { close(); return; }
         var caret = e.target.closest && e.target.closest('.nav__caret');
         if (caret) { var item = caret.closest('[data-sub]'); openItem === item ? close() : open(item); return; }
         var label = touching && e.target.closest && e.target.closest('.nav__item[data-sub] > a');
@@ -74,6 +77,7 @@
     });
     if (canHover) {
         document.addEventListener('mouseover', function (e) {
+            if (phone()) return;
             var item = e.target.closest && e.target.closest('[data-sub]');
             if (item) { clearTimeout(timer); open(item); }
         });

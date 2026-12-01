@@ -81,8 +81,10 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 .drawer__list { flex: 1; overflow-y: auto; padding: .6rem 0; }
 .drawer__list > li > a, .drawer__list summary { display: block; padding: .7rem 1.4rem; font-size: 1.15rem; font-weight: 600; color: var(--ink); cursor: pointer; list-style: none; position: relative; }
 .drawer__list summary::-webkit-details-marker { display: none; }
-.drawer__list summary::after { content: "⌄"; position: absolute; right: 1.4rem; top: .45rem; font-size: 1.3rem; transition: transform .2s; }
-.drawer__list details[open] summary::after { transform: rotate(180deg); }
+.drawer__list summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.drawer__list summary .chev { flex: none; width: .8em; height: .8em; color: var(--muted); transition: transform .25s ease, color .2s; }
+.drawer__list details[open] > summary .chev { transform: rotate(180deg); color: var(--brand); }
+.drawer__list details > ul { overflow: hidden; }
 .drawer__list details ul { background: var(--soft); padding: .3rem 0; }
 .drawer__list details li a { display: block; padding: .5rem 2.2rem; font-size: 1.02rem; font-weight: 500; }
 .drawer__list a:hover, .drawer__list summary:hover { color: var(--brand); }
@@ -562,3 +564,12 @@ body { overflow-x: clip; }
     .navsub__toggle { min-width: 44px; }
 }
 .navsub__all > a { font-weight: 700 !important; color: var(--brand) !important; }
+
+/* phones: main menus only in the strip (sub-menus are inside the ☰ drawer) */
+@media (max-width: 680px) { .nav__caret { display: none; } }
+
+/* phones: the ☰ button is on the left, so the menu slides in from the left */
+@media (max-width: 680px) {
+    .drawer { right: auto; left: 0; transform: translateX(-100%); box-shadow: 4px 0 24px rgba(0,0,0,.2); }
+    .drawer.is-open { transform: none; }
+}

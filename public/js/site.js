@@ -289,3 +289,28 @@
     window.addEventListener('pointerup', function () { down = false; strip.classList.remove('is-dragging'); });
     strip.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 })();
+
+/* slide-out menu: smooth open / close of the sub-menus (the chevron turns with CSS) */
+(function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.documentElement.animate) { return; }
+    Array.prototype.forEach.call(document.querySelectorAll('.drawer__list details'), function (d) {
+        var s = d.querySelector(':scope > summary'), ul = d.querySelector(':scope > ul');
+        if (!s || !ul) { return; }
+        s.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (d._anim) { d._anim.cancel(); d._anim = null; }
+            if (reduce) { d.open = !d.open; return; }
+            var h;
+            if (!d.open) {
+                d.open = true; h = ul.offsetHeight;
+                d._anim = ul.animate({ height: ['0px', h + 'px'], opacity: [0, 1] }, { duration: 240, easing: 'ease' });
+                d._anim.onfinish = function () { d._anim = null; };
+            } else {
+                h = ul.offsetHeight;
+                d._anim = ul.animate({ height: [h + 'px', '0px'], opacity: [1, 0] }, { duration: 200, easing: 'ease' });
+                d._anim.onfinish = function () { d.open = false; d._anim = null; };
+            }
+        });
+    });
+})();
