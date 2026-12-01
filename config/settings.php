@@ -80,9 +80,9 @@ return [
         'sidebar_archive' => ['hidden' => true, 'group' => 'location', 'type' => 'toggle', 'label' => 'ডান পাশে আর্কাইভ উইজেট', 'default' => true],
 
         // ---- fonts (dropdown lists come from config/fonts.php + Admin -> ফন্ট uploads)
-        'font_body' => ['group' => 'fonts', 'type' => 'font', 'label' => 'প্রাইমারি ফন্ট — সংবাদের লেখা ও সাধারণ টেক্সট', 'default' => 'noto-sans'],
-        'font_heading' => ['group' => 'fonts', 'type' => 'font', 'label' => 'হেডিং ফন্ট — শিরোনাম ও সেকশনের নাম', 'default' => 'noto-sans'],
-        'font_secondary' => ['group' => 'fonts', 'type' => 'font', 'label' => 'সেকেন্ডারি ফন্ট — মেনু, তারিখ, ক্যাপশন, বাটন', 'default' => 'noto-sans'],
+        'font_body' => ['group' => 'fonts', 'type' => 'font', 'label' => 'প্রাইমারি ফন্ট — সংবাদের লেখা ও সাধারণ টেক্সট', 'default' => 'solaiman-lipi'],
+        'font_heading' => ['group' => 'fonts', 'type' => 'font', 'label' => 'হেডিং ফন্ট — শিরোনাম ও সেকশনের নাম', 'default' => 'kalpurush'],
+        'font_secondary' => ['group' => 'fonts', 'type' => 'font', 'label' => 'সেকেন্ডারি ফন্ট — মেনু, তারিখ, ক্যাপশন, বাটন', 'default' => 'noto-serif'],
 
         // ---- photo card: edited on its own page (Admin -> ফটো কার্ড), so 'hidden' from this form
         'card_template' => ['hidden' => true, 'group' => 'card', 'type' => 'select', 'label' => 'ফটো কার্ডের ডিজাইন', 'default' => 'classic',
