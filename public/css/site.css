@@ -554,3 +554,11 @@ body { overflow-x: clip; }
     .hdr__topbar, .hdr__top:not(.mbar), .nav__home, .nav__tools, .navbar .logo { display: none; }
     .hdr--centered .nav, .hdr--compact .nav { justify-content: flex-start; }
 }
+
+/* finger-friendly drop-down: bigger ▾ target and a "see all" link on top of each list */
+@media (hover: none) {
+    .nav__caret { padding: 0 .75rem 0 .1rem; margin-left: 0; min-width: 40px; }
+    .navsub li > a { padding: .75rem 1rem; }
+    .navsub__toggle { min-width: 44px; }
+}
+.navsub__all > a { font-weight: 700 !important; color: var(--brand) !important; }

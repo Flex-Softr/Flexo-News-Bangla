@@ -5,6 +5,18 @@
     'use strict';
     var panel = null, openItem = null, timer = null;
     var canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+    // Finger taps: tapping a menu name that has a sub-menu must OPEN the sub-menu (not jump to the page).
+    // The page itself stays reachable through the "সব দেখুন" link at the top of the list.
+    var touching = !canHover;
+    document.addEventListener('pointerdown', function (e) { touching = e.pointerType !== 'mouse'; }, true);
+
+    function addAllLinks(root, parentHref, label, newTab) {
+        var ul = root.querySelector('ul'); if (!ul) return;
+        var li = document.createElement('li'); li.className = 'navsub__all';
+        var a = document.createElement('a'); a.href = parentHref; a.textContent = 'সব দেখুন — ' + label;
+        if (newTab) { a.target = '_blank'; a.rel = 'noopener'; }
+        li.appendChild(a); ul.insertBefore(li, ul.firstChild);
+    }
 
     function close() {
         clearTimeout(timer);
@@ -24,6 +36,15 @@
         panel = document.createElement('div');
         panel.className = 'navpanel';
         panel.appendChild(tpl.content.cloneNode(true));
+        var top = item.querySelector(':scope > a');
+        if (touching && top) { addAllLinks(panel, top.href, top.textContent.trim(), top.target === '_blank'); }
+        if (touching) {
+            panel.querySelectorAll('li.has-sub').forEach(function (li) {
+                var link = li.querySelector(':scope > a');
+                var kids = li.querySelector(':scope > .navsub');
+                if (link && kids) { addAllLinks(li, link.href, link.textContent.trim(), link.target === '_blank'); }
+            });
+        }
         document.body.appendChild(panel);
         var r = item.getBoundingClientRect(), w = panel.offsetWidth;
         panel.style.top = Math.round(r.bottom) + 'px';
@@ -37,13 +58,18 @@
         panel.addEventListener('mouseleave', function () { if (canHover) later(); });
         panel.addEventListener('click', function (e) {
             var t = e.target.closest('.navsub__toggle');
-            if (t) { t.parentNode.classList.toggle('is-open'); e.preventDefault(); }
+            if (t) { t.parentNode.classList.toggle('is-open'); e.preventDefault(); return; }
+            // finger: tapping the name of an entry that has children opens its list
+            var a = touching && e.target.closest('li.has-sub > a');
+            if (a) { a.parentNode.classList.toggle('is-open'); e.preventDefault(); }
         });
     }
 
     document.addEventListener('click', function (e) {
         var caret = e.target.closest && e.target.closest('.nav__caret');
         if (caret) { var item = caret.closest('[data-sub]'); openItem === item ? close() : open(item); return; }
+        var label = touching && e.target.closest && e.target.closest('.nav__item[data-sub] > a');
+        if (label) { e.preventDefault(); var it = label.closest('[data-sub]'); openItem === it ? close() : open(it); return; }
         if (panel && !panel.contains(e.target)) close();
     });
     if (canHover) {
