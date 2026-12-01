@@ -14,7 +14,7 @@ PHP="${PHP_BIN:-/opt/cpanel/ea-php83/root/usr/bin/php}"
 COMPOSER="${COMPOSER_BIN:-$(command -v composer || echo /opt/cpanel/composer/bin/composer)}"
 
 echo "▶ Copying code to $SITE"
-rsync -a --delete \
+rsync -a \
   --exclude='.git' --exclude='.github' --exclude='tests' --exclude='dist' \
   --exclude='.env' --exclude='storage/' --exclude='public/uploads/' --exclude='vendor/' \
   --exclude='bootstrap/cache/' --exclude='storage/app/installed' \
