@@ -61,6 +61,10 @@ echo "▶ Clearing caches"
 "$PHP" artisan view:clear || true
 "$PHP" artisan cache:clear || true
 "$PHP" artisan config:clear || true
+# route / event / compiled caches (a stale route cache makes new pages fail with "Route [..] not defined")
+"$PHP" artisan route:clear || true
+"$PHP" artisan event:clear || true
+"$PHP" artisan clear-compiled || true
 echo "▶ Fixing folder permissions (web server must be able to pass through the site folder)"
 chmod 711 "$SITE" 2>/dev/null || true
 chmod -R go+rX "$SITE/public" 2>/dev/null || true
