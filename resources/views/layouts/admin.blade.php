@@ -51,6 +51,18 @@
     </header>
 
     <div class="content">
+        @php($pendingDb = \App\Services\MigrationStatus::pending())
+        @if ($pendingDb > 0)
+            <div class="alert alert--err">
+                <strong>{{ bn_digits($pendingDb) }}টি ডাটাবেস আপডেট বাকি।</strong>
+                @can('manage-settings')
+                    নতুন সংস্করণ আপলোডের পর এটা চালানো দরকার।
+                    <form method="post" action="{{ route('admin.system.migrate') }}" style="display:inline">@csrf <button class="btn btn--sm" type="submit">ডাটাবেস আপডেট চালান</button></form>
+                @else
+                    অ্যাডমিনকে জানান।
+                @endcan
+            </div>
+        @endif
         @if (session('success'))
             <div class="alert alert--ok">{{ session('success') }}</div>
         @endif

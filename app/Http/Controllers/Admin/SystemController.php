@@ -22,7 +22,7 @@ class SystemController extends Controller
         return view('admin.system', [
             'version' => config('portal.version'),
             'checks' => $installer->requirements(),
-            'pending' => $this->pendingMigrations(),
+            'pending' => \App\Services\MigrationStatus::pending(),
             'php' => PHP_VERSION,
             'optimized' => app(SiteOptimizer::class)->isOn(),
         ]);
@@ -58,14 +58,6 @@ class SystemController extends Controller
         $removed = $pruner->prune();
 
         return back()->with($result['ok'] ? 'success' : 'error', $result['message'].($removed ? " পুরোনো $removed টি ক্যাশ ফাইল মোছা হয়েছে।" : ''));
-    }
-
-    private function pendingMigrations(): int
-    {
-        $migrator = app('migrator');
-        $files = array_keys($migrator->getMigrationFiles([database_path('migrations')]));
-
-        return count(array_diff($files, $migrator->getRepository()->getRan()));
     }
 
     /** Sends a test email to the logged-in admin so the SMTP details can be checked without waiting for a real reset. */

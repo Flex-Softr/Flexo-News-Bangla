@@ -48,6 +48,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // New code uploaded but its database update not run yet: show a calm "updating" page, not a scary 500.
+        $exceptions->render(function (\Throwable $e, Request $request) {
+            if ($request->expectsJson() || ! \App\Support\SchemaError::matches($e)) {
+                return null;
+            }
+            report($e);
+
+            return response()->view('errors.schema', [], 503, ['Retry-After' => 120]);
+        });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
