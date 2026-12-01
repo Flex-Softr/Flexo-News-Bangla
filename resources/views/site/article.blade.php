@@ -81,9 +81,9 @@
             <section class="sharebox" aria-label="শেয়ার ও ডাউনলোড">
                 <h2 class="sr-only">সংবাদটি শেয়ার করুন বা সংরক্ষণ করুন</h2>
                 <div class="sharebox__main">
-                    <button type="button" class="btn-card" title="ফটো কার্ড ডাউনলোড (JPG)" data-card-download data-card="{{ json_encode($article->cardData(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
+                    <button type="button" class="btn-card" data-card-download data-card="{{ json_encode($article->cardData(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
                         @svg('fas-download', 'i')
-                        <span class="sr-only" data-label>ফটো কার্ড ডাউনলোড (JPG)</span>
+                        <span data-label>ফটো কার্ড ডাউনলোড (JPG)</span>
                     </button>
                     <button type="button" class="btn-share" data-native-share data-url="{{ $article->url }}" data-title="{{ $article->title }}" title="শেয়ার করুন" hidden>@svg('fas-share-nodes', 'i')<span class="sr-only">শেয়ার করুন</span></button>
                 </div>
