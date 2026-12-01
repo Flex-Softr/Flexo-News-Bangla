@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\ReorderController;
 use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VideoController;
@@ -85,6 +86,7 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
         Route::put('/locations/settings', [LocationController::class, 'settings'])->name('locations.settings');
         Route::resource('locations', LocationController::class)->only(['index', 'store', 'update', 'destroy']);
 
+        Route::resource('pages', PageController::class)->except('show');
         Route::resource('videos', VideoController::class)->except('show');
         Route::resource('ads', AdController::class)->except('show');
 

@@ -11,7 +11,7 @@
         'photocard' => 'image', 'categories' => 'folder-tree', 'location' => 'location-dot', 'video' => 'video',
         'ads' => 'bullhorn', 'layout' => 'table-cells-large', 'theme' => 'palette', 'fonts' => 'font',
         'settings' => 'sliders', 'system' => 'server', 'users' => 'users', 'lock' => 'lock',
-        'external' => 'arrow-up-right-from-square',
+        'page' => 'file-lines', 'external' => 'arrow-up-right-from-square',
     ];
 
     $groups = [
@@ -25,6 +25,7 @@
             ['মিডিয়া', 'admin.media.index', ['admin.media.*'], 'photocard'],
             ['বিভাগ ও মেনু', 'admin.categories.index', ['admin.categories.*'], 'categories', $user->can('manage-categories')],
             ['লোকেশন', 'admin.locations.index', ['admin.locations.*'], 'location', $user->can('manage-categories')],
+            ['পেজ', 'admin.pages.index', ['admin.pages.*'], 'page', $user->can('manage-pages')],
             ['ভিডিও', 'admin.videos.index', ['admin.videos.*'], 'video', $user->can('manage-videos')],
             ['বিজ্ঞাপন', 'admin.ads.index', ['admin.ads.*'], 'ads', $user->can('manage-ads')],
         ]],

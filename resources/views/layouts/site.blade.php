@@ -68,6 +68,12 @@
     $footerLinks = collect(preg_split('/\R/', (string) setting('footer_links')))
         ->map(fn ($line) => array_map('trim', explode('|', $line, 2)))
         ->filter(fn ($p) => count($p) === 2 && $p[0] !== '' && preg_match('#^(https?://|/)#', $p[1]));
+    // Static pages ticked "show in footer". try/catch: the site must stay up even if the DB update has not been run yet.
+    try {
+        $footerPages = \App\Models\Page::query()->visible()->where('show_in_footer', true)->ordered()->get(['title', 'slug']);
+    } catch (\Throwable) {
+        $footerPages = collect();
+    }
     $socials = array_filter([
         'fab-facebook-f' => ['Facebook', setting('social_facebook')],
         'fab-youtube' => ['YouTube', setting('social_youtube')],
@@ -79,6 +85,7 @@
 <footer class="site-footer">
     <div class="site-footer__band">
         <nav class="container footer-links" aria-label="ফুটার লিংক">
+            @foreach ($footerPages as $fp)<a href="{{ route('page.show', $fp->slug) }}">{{ $fp->title }}</a>@endforeach
             @foreach ($footerLinks as [$label, $url])<a href="{{ $url }}">{{ $label }}</a>@endforeach
             <a href="{{ route('feed') }}">RSS</a>
             <a href="{{ route('sitemap') }}">সাইটম্যাপ</a>

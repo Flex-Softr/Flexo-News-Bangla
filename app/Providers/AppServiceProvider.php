@@ -67,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-users', fn (User $user) => $user->isAdmin());
         Gate::define('manage-settings', fn (User $user) => $user->isAdmin());
         Gate::define('manage-ads', fn (User $user) => $user->isNewsDesk());
+        Gate::define('manage-pages', fn (User $user) => $user->isNewsDesk());
         Gate::define('manage-videos', fn (User $user) => $user->isNewsDesk());
     }
 

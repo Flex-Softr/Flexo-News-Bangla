@@ -24,6 +24,7 @@ class ReorderRecords
         'home-blocks' => [Category::class, 'home_position'],
         'videos' => [Video::class, 'position'],
         'ads' => [Ad::class, 'position'],
+        'pages' => [\App\Models\Page::class, 'position'],
     ];
 
     public function __construct(private readonly PageCache $cache) {}
