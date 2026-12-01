@@ -79,24 +79,24 @@
                 $shareText = urlencode($article->title);
             @endphp
             <section class="sharebox" aria-label="শেয়ার ও ডাউনলোড">
-                <h2 class="sharebox__title">সংবাদটি শেয়ার করুন বা সংরক্ষণ করুন</h2>
+                <h2 class="sr-only">সংবাদটি শেয়ার করুন বা সংরক্ষণ করুন</h2>
                 <div class="sharebox__main">
-                    <button type="button" class="btn-card" data-card-download data-card="{{ json_encode($article->cardData(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
+                    <button type="button" class="btn-card" title="ফটো কার্ড ডাউনলোড (JPG)" data-card-download data-card="{{ json_encode($article->cardData(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
                         @svg('fas-download', 'i')
-                        <span data-label>ফটো কার্ড ডাউনলোড (JPG)</span>
+                        <span class="sr-only" data-label>ফটো কার্ড ডাউনলোড (JPG)</span>
                     </button>
-                    <button type="button" class="btn-share" data-native-share data-url="{{ $article->url }}" data-title="{{ $article->title }}" hidden>শেয়ার করুন</button>
+                    <button type="button" class="btn-share" data-native-share data-url="{{ $article->url }}" data-title="{{ $article->title }}" title="শেয়ার করুন" hidden>@svg('fas-share-nodes', 'i')<span class="sr-only">শেয়ার করুন</span></button>
                 </div>
                 <div class="sharebox__links">
-                    <a class="s-fb" href="https://www.facebook.com/sharer/sharer.php?u={{ $shareUrl }}" target="_blank" rel="noopener nofollow">@svg('fab-facebook-f', 'i') Facebook</a>
-                    <a class="s-wa" href="https://wa.me/?text={{ $shareText }}%20{{ $shareUrl }}" target="_blank" rel="noopener nofollow">@svg('fab-whatsapp', 'i') WhatsApp</a>
-                    <a class="s-tg" href="https://t.me/share/url?url={{ $shareUrl }}&text={{ $shareText }}" target="_blank" rel="noopener nofollow">@svg('fab-telegram', 'i') Telegram</a>
-                    <a class="s-x" href="https://twitter.com/intent/tweet?url={{ $shareUrl }}&text={{ $shareText }}" target="_blank" rel="noopener nofollow">@svg('fab-x-twitter', 'i') X</a>
-                    <a class="s-in" href="https://www.linkedin.com/sharing/share-offsite/?url={{ $shareUrl }}" target="_blank" rel="noopener nofollow">@svg('fab-linkedin-in', 'i') LinkedIn</a>
-                    <a class="s-mail" href="mailto:?subject={{ $shareText }}&body={{ $shareUrl }}">@svg('fas-envelope', 'i') ইমেইল</a>
-                    <button type="button" class="s-copy" data-copy="{{ $article->url }}">@svg('fas-link', 'i') লিংক কপি</button>
+                    <a class="s-fb" title="Facebook" href="https://www.facebook.com/sharer/sharer.php?u={{ $shareUrl }}" target="_blank" rel="noopener nofollow">@svg('fab-facebook-f', 'i')<span class="sr-only">Facebook</span></a>
+                    <a class="s-wa" title="WhatsApp" href="https://wa.me/?text={{ $shareText }}%20{{ $shareUrl }}" target="_blank" rel="noopener nofollow">@svg('fab-whatsapp', 'i')<span class="sr-only">WhatsApp</span></a>
+                    <a class="s-tg" title="Telegram" href="https://t.me/share/url?url={{ $shareUrl }}&text={{ $shareText }}" target="_blank" rel="noopener nofollow">@svg('fab-telegram', 'i')<span class="sr-only">Telegram</span></a>
+                    <a class="s-x" title="X" href="https://twitter.com/intent/tweet?url={{ $shareUrl }}&text={{ $shareText }}" target="_blank" rel="noopener nofollow">@svg('fab-x-twitter', 'i')<span class="sr-only">X</span></a>
+                    <a class="s-in" title="LinkedIn" href="https://www.linkedin.com/sharing/share-offsite/?url={{ $shareUrl }}" target="_blank" rel="noopener nofollow">@svg('fab-linkedin-in', 'i')<span class="sr-only">LinkedIn</span></a>
+                    <a class="s-mail" title="ইমেইল" href="mailto:?subject={{ $shareText }}&body={{ $shareUrl }}">@svg('fas-envelope', 'i')<span class="sr-only">ইমেইল</span></a>
+                    <button type="button" class="s-copy" title="লিংক কপি" data-copy="{{ $article->url }}">@svg('fas-link', 'i')<span class="sr-only">লিংক কপি</span></button>
                     @if (setting('show_print_button'))
-                        <button type="button" class="s-print" data-print>@svg('fas-print', 'i') প্রিন্ট</button>
+                        <button type="button" class="s-print" title="প্রিন্ট" data-print>@svg('fas-print', 'i')<span class="sr-only">প্রিন্ট</span></button>
                     @endif
                 </div>
             </section>
