@@ -101,10 +101,11 @@ body.no-scroll { overflow: hidden; }
 .ticker__items a::after { content: "•"; position: absolute; right: .8rem; color: var(--brand); }
 .ticker__items:hover .ticker__track, .ticker__items:focus-within .ticker__track { animation-play-state: paused; }
 @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) {
-    .ticker__items { overflow-x: auto; scrollbar-width: none; }
-    .ticker__track { animation: none; }
-    .ticker__group[aria-hidden] { display: none; }
+/* Phones with "reduce motion" on (very common on iPhone) still get the slow headline scroll: it is a news ticker, and the user can touch it to pause. */
+@media (max-width: 680px) {
+    .ticker { margin-top: .6rem; }
+    .ticker__label { font-size: .8rem; padding: .1rem .55rem; }
+    .ticker__items { font-size: .92rem; }
 }
 
 /* ------------------------------------------------ top area */
