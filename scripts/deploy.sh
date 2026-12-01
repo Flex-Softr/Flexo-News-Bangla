@@ -14,13 +14,13 @@ PHP="${PHP_BIN:-/opt/cpanel/ea-php83/root/usr/bin/php}"
 COMPOSER="${COMPOSER_BIN:-$(command -v composer || echo /opt/cpanel/composer/bin/composer)}"
 
 echo "▶ Copying code to $SITE"
-rsync -a \
-  --exclude='.git' --exclude='.github' --exclude='tests' --exclude='dist' \
-  --exclude='.env' --exclude='storage/' --exclude='public/uploads/' --exclude='vendor/' \
-  --exclude='bootstrap/cache/' --exclude='storage/app/installed' \
-  "$SRC/" "$SITE/"
+# (rsync is not installed on many cPanel servers, so tar is used; it only adds/overwrites, never deletes)
+tar -C "$SRC" \
+  --exclude='./.git' --exclude='./.github' --exclude='./tests' --exclude='./dist' \
+  --exclude='./.env' --exclude='./storage' --exclude='./public/uploads' --exclude='./vendor' \
+  --exclude='./bootstrap/cache' -cf - . | tar -C "$SITE" -xf -
 
-mkdir -p "$SITE/storage/framework/"{cache/data,sessions,views} "$SITE/storage/logs" "$SITE/bootstrap/cache" "$SITE/public/uploads"
+mkdir -p "$SITE/storage/app/public" "$SITE/storage/framework/"{cache/data,sessions,views} "$SITE/storage/logs" "$SITE/bootstrap/cache" "$SITE/public/uploads"
 cd "$SITE"
 
 echo "▶ Installing PHP packages"
