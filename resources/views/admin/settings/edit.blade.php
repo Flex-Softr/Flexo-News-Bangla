@@ -16,7 +16,7 @@
             <section class="box" id="{{ $groupKey }}">
                 <h2>{{ $groupLabel }}</h2>
                 <div class="settings__grid">
-                @foreach (collect($fields)->where('group', $groupKey) as $key => $field)
+                @foreach (collect($fields)->where('group', $groupKey)->reject(fn ($f) => $f['hidden'] ?? false) as $key => $field)
                     @php($current = setting($key))
                     <div class="settings__item settings__item--{{ $field['type'] }}">
                     @switch($field['type'])

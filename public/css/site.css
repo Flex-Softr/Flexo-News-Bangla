@@ -573,3 +573,14 @@ body { overflow-x: clip; }
     .drawer { right: auto; left: 0; transform: translateX(-100%); box-shadow: 4px 0 24px rgba(0,0,0,.2); }
     .drawer.is-open { transform: none; }
 }
+
+/* ---- push permission bar ---- */
+.pushbar{position:fixed;left:50%;bottom:16px;z-index:90;display:flex;gap:14px;align-items:center;justify-content:space-between;width:min(560px,calc(100% - 24px));padding:12px 14px;background:#fff;color:#1f2937;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);transform:translate(-50%,24px);opacity:0;transition:transform .3s ease,opacity .3s ease}
+.pushbar.is-in{transform:translate(-50%,0);opacity:1}
+.pushbar__text{display:flex;flex-direction:column;gap:2px;font-size:.88rem;line-height:1.4}
+.pushbar__text span{color:#6b7280;font-size:.8rem}
+.pushbar__btns{display:flex;gap:8px;flex-shrink:0}
+.pushbar button{font:inherit;font-size:.85rem;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+.pushbar__ok{background:var(--brand);color:#fff;font-weight:600}
+.pushbar__no{background:#f3f4f6;color:#374151}
+@media (max-width:520px){.pushbar{flex-direction:column;align-items:stretch;bottom:10px}.pushbar__btns button{flex:1}}

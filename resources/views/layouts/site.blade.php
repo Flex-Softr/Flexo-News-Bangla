@@ -25,7 +25,9 @@
     @if (setting('gsc_verify'))<meta name="google-site-verification" content="{{ setting('gsc_verify') }}">@endif
     @if (setting('bing_verify'))<meta name="msvalidate.01" content="{{ setting('bing_verify') }}">@endif
     <script>document.documentElement.className+=' js'</script>
-    @if (setting('push_enabled') && setting('onesignal_app_id'))
+    @if (app(\App\Services\PushDispatcher::class)->ownDriver())
+        <script src="{{ asset('js/push.js') }}" defer data-key="{{ app(\App\Services\PushKeys::class)->publicKey() }}" data-delay="{{ (int) setting('push_prompt_delay') }}" data-site="{{ setting('site_name') }}"></script>
+    @elseif (setting('push_enabled') && app(\App\Services\PushDispatcher::class)->driver() === 'onesignal' && setting('onesignal_app_id'))
         {{-- Web push (OneSignal). The service worker file is public/OneSignalSDKWorker.js --}}
         <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
         <script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(function(OneSignal){return OneSignal.init({appId:@json(setting('onesignal_app_id')),notifyButton:{enable:true,text:{'tip.state.unsubscribed':'নোটিফিকেশন চালু করুন','tip.state.subscribed':'নোটিফিকেশন চালু আছে'}}})});</script>

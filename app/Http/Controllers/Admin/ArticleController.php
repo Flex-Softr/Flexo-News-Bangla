@@ -135,6 +135,19 @@ class ArticleController extends Controller
     /** Sends the push only for published stories, only once, and only if the editor ticked the box. */
     private function push(Request $request, Article $article): string
     {
+        $dispatcher = app(\App\Services\PushDispatcher::class);
+        if ($dispatcher->ownDriver()) {
+            if (! $request->user()->isNewsDesk()) {
+                return '';
+            }
+            $note = $dispatcher->queueArticle($article, $request->boolean('send_push'));
+            if ($note !== '') {
+                defer(fn () => app(\App\Services\PushDispatcher::class)->tick());
+            }
+
+            return $note;
+        }
+
         $push = app(PushService::class);
         if (! $request->boolean('send_push') || ! $request->user()->isNewsDesk() || ! $push->configured()) {
             return '';

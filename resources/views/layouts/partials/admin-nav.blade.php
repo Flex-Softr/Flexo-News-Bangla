@@ -11,7 +11,7 @@
         'photocard' => 'image', 'categories' => 'folder-tree', 'location' => 'location-dot', 'video' => 'video',
         'ads' => 'bullhorn', 'layout' => 'table-cells-large', 'theme' => 'palette', 'fonts' => 'font',
         'settings' => 'sliders', 'system' => 'server', 'users' => 'users', 'lock' => 'lock',
-        'page' => 'file-lines', 'inbox' => 'inbox', 'external' => 'arrow-up-right-from-square',
+        'page' => 'file-lines', 'inbox' => 'inbox', 'bell' => 'bell', 'external' => 'arrow-up-right-from-square',
     ];
 
     $groups = [
@@ -20,6 +20,7 @@
             ['সংবাদ', 'admin.articles.index', ['admin.articles.index', 'admin.articles.edit'], 'articles'],
             ['নতুন সংবাদ', 'admin.articles.create', ['admin.articles.create'], 'plus'],
             ['বার্তা', 'admin.inbox.index', ['admin.inbox.*'], 'inbox', $user->can('manage-inbox')],
+            ['নোটিফিকেশন', 'admin.push.index', ['admin.push.*'], 'bell', $user->can('manage-push')],
             ['অ্যানালিটিক্স', 'admin.analytics', ['admin.analytics'], 'analytics', $user->isNewsDesk()],
         ]],
         'content' => ['label' => 'কনটেন্ট', 'items' => [

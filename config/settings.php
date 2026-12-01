@@ -137,9 +137,19 @@ return [
         'mail_password' => ['group' => 'mail', 'type' => 'secret', 'label' => 'SMTP পাসওয়ার্ড', 'default' => '', 'max' => 200],
         'mail_from_address' => ['group' => 'mail', 'type' => 'text', 'label' => 'প্রেরকের ইমেইল (From)', 'default' => '', 'max' => 150],
 
-        // ---- push notifications (OneSignal, free plan is enough to start)
+        // ---- push notifications (own Web Push by default; OneSignal still supported)
+        'push_driver' => ['group' => 'push', 'type' => 'select', 'label' => 'পুশ পদ্ধতি', 'default' => 'own',
+            'options' => ['own' => 'নিজস্ব (বিনামূল্যে, কোনো তৃতীয় পক্ষ ছাড়া — সুপারিশকৃত)', 'onesignal' => 'OneSignal'],
+            'help' => 'নিজস্ব পদ্ধতিতে সার্ভারে cPanel Cron বসাতে হয় (অ্যাডমিন → নোটিফিকেশন পেজে নির্দেশনা আছে)।'],
+        'push_auto_breaking' => ['group' => 'push', 'type' => 'toggle', 'label' => 'ব্রেকিং নিউজ হলে নিজে থেকেই পুশ যাবে', 'default' => true],
+        'push_prompt_delay' => ['group' => 'push', 'type' => 'number', 'label' => 'নতুন ভিজিটরকে কত সেকেন্ড পরে অনুমতি চাওয়া হবে', 'default' => 8, 'min' => 0, 'max' => 120],
+        'push_hourly_limit' => ['group' => 'push', 'type' => 'number', 'label' => 'ঘণ্টায় সর্বোচ্চ কয়টি পুশ (স্প্যাম ঠেকাতে)', 'default' => 6, 'min' => 1, 'max' => 60],
+        'push_batch' => ['group' => 'push', 'type' => 'number', 'label' => 'প্রতি মিনিটে সর্বোচ্চ কতজনকে পাঠানো হবে', 'default' => 200, 'min' => 20, 'max' => 1000,
+            'help' => 'শেয়ার্ড হোস্টিংয়ে ২০০ নিরাপদ। বেশি সাবস্ক্রাইবার হলে সবার কাছে পৌঁছাতে কয়েক মিনিট লাগবে।'],
+        'push_vapid_public' => ['group' => 'push', 'type' => 'text', 'label' => 'VAPID public', 'default' => '', 'hidden' => true],
+        'push_vapid_private' => ['group' => 'push', 'type' => 'text', 'label' => 'VAPID private', 'default' => '', 'hidden' => true],
         'push_enabled' => ['group' => 'push', 'type' => 'toggle', 'label' => 'ওয়েব পুশ নোটিফিকেশন চালু করুন', 'default' => false],
-        'onesignal_app_id' => ['group' => 'push', 'type' => 'text', 'label' => 'OneSignal App ID', 'default' => '', 'max' => 60, 'pattern' => '/^[0-9a-fA-F\-]{30,40}$/',
+        'onesignal_app_id' => ['group' => 'push', 'type' => 'text', 'label' => 'OneSignal App ID (শুধু OneSignal পদ্ধতির জন্য)', 'default' => '', 'max' => 60, 'pattern' => '/^[0-9a-fA-F\-]{30,40}$/',
             'help' => 'onesignal.com -> New App -> Web -> Site URL = আপনার ডোমেইন। Settings -> Keys & IDs থেকে App ID নিন।'],
         'onesignal_api_key' => ['group' => 'push', 'type' => 'secret', 'label' => 'OneSignal REST API Key', 'default' => '', 'max' => 200,
             'help' => 'একই পেজ থেকে। নিরাপত্তার জন্য সেভ করার পর আর দেখানো হয় না; বদলাতে চাইলে নতুন কী লিখুন, না চাইলে ফাঁকা রাখুন।'],

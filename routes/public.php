@@ -48,6 +48,8 @@ Route::get('/contact', [SubmissionController::class, 'form'])->defaults('type', 
 Route::post('/contact', [SubmissionController::class, 'store'])->defaults('type', 'contact')->middleware('throttle:submit')->name('contact.store');
 Route::get('/send-news', [SubmissionController::class, 'form'])->defaults('type', 'news')->name('news.send');
 Route::post('/send-news', [SubmissionController::class, 'store'])->defaults('type', 'news')->middleware('throttle:submit')->name('news.send.store');
+Route::post('/push/subscribe', [\App\Http\Controllers\Site\PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
+Route::post('/push/unsubscribe', [\App\Http\Controllers\Site\PushController::class, 'unsubscribe'])->middleware('throttle:20,1')->name('push.unsubscribe');
 Route::get('/search', SearchController::class)->middleware('throttle:search')->name('search');
 
 Route::get('/robots.txt', RobotsController::class)->name('robots');

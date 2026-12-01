@@ -8,3 +8,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Illuminate\Support\Facades\Schedule::call(fn () => app(\App\Services\CachePruner::class)->prune())->daily()->name('prune-cache');
+Illuminate\Support\Facades\Schedule::command('push:dispatch')->everyMinute()->withoutOverlapping(5)->name('push-dispatch');
