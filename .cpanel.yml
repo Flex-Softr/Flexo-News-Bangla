@@ -3,5 +3,5 @@
 # Change the folder below to your live site's folder.
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/flexsoftr/flexonewsdemo1.flexsoftr.com
+    - export DEPLOYPATH=/home/durontot/public_html
     - /bin/bash scripts/deploy.sh $DEPLOYPATH 2>&1 | tee -a $HOME/deploy-news.log
