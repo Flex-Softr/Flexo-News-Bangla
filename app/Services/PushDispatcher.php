@@ -93,9 +93,16 @@ class PushDispatcher
             if ($used >= $limit) {
                 return; // too many in the last hour: keeps readers from being spammed
             }
-            $this->broadcast($a->title, $a->excerpt ?: null, $a->url, $a->image_path ? $a->image_url : null, false, $a->id);
-            Article::query()->whereKey($a->id)->toBase()->update(['push_pending' => false, 'push_sent_at' => now()]);
-            $used++;
+            // one broken article must never block the ones behind it
+            $done = ['push_pending' => false];
+            try {
+                $this->broadcast($a->title, $a->excerpt ?: null, $a->url, $a->image_path ? $a->image_url : null, false, $a->id);
+                $done['push_sent_at'] = now();
+                $used++;
+            } catch (Throwable $e) {
+                Log::warning('Push campaign not created: '.$e->getMessage());
+            }
+            Article::query()->whereKey($a->id)->toBase()->update($done);
         });
     }
 
