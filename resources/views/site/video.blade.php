@@ -10,7 +10,7 @@
             <div class="player" data-embed="{{ $video->embed_url }}">
                 @if ($video->thumb_url)<img src="{{ $video->thumb_url }}" alt="" fetchpriority="high">@endif
                 <button type="button" class="player__btn" aria-label="ভিডিও চালান">
-                    <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    @svg('fas-play', 'i i--xl')
                 </button>
             </div>
             <noscript><p><a href="{{ $video->video_url }}" rel="noopener nofollow">ভিডিওটি দেখুন ↗</a></p></noscript>

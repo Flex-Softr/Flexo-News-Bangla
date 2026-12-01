@@ -50,7 +50,7 @@
 <aside class="drawer" id="drawer" aria-label="সাইট মেনু" aria-hidden="true">
     <div class="drawer__head">
         <a href="{{ route('home') }}">@if ($logo)<img src="{{ $logo }}" alt="{{ setting('site_name') }}" height="48">@else<b>{{ setting('site_name') }}</b>@endif</a>
-        <button type="button" class="icon-btn" data-drawer-close aria-label="বন্ধ করুন">✕</button>
+        <button type="button" class="icon-btn" data-drawer-close aria-label="বন্ধ করুন">@svg('fas-xmark', 'i i--lg')</button>
     </div>
     <ul class="drawer__list">
         @include('partials.drawer-items', ['nodes' => $navTree])
@@ -69,10 +69,10 @@
         ->map(fn ($line) => array_map('trim', explode('|', $line, 2)))
         ->filter(fn ($p) => count($p) === 2 && $p[0] !== '' && preg_match('#^(https?://|/)#', $p[1]));
     $socials = array_filter([
-        'f' => ['Facebook', setting('social_facebook')],
-        '▶' => ['YouTube', setting('social_youtube')],
-        '𝕏' => ['X', setting('social_x')],
-        'in' => ['LinkedIn', setting('social_linkedin')],
+        'fab-facebook-f' => ['Facebook', setting('social_facebook')],
+        'fab-youtube' => ['YouTube', setting('social_youtube')],
+        'fab-x-twitter' => ['X', setting('social_x')],
+        'fab-linkedin-in' => ['LinkedIn', setting('social_linkedin')],
     ], fn ($s) => filled($s[1]) && str_starts_with($s[1], 'http'));
 @endphp
 
@@ -95,7 +95,7 @@
                 @if ($socials)
                     <p class="socials">
                         @foreach ($socials as $icon => [$name, $url])
-                            <a href="{{ $url }}" target="_blank" rel="noopener nofollow" aria-label="{{ $name }}">{{ $icon }}</a>
+                            <a href="{{ $url }}" target="_blank" rel="noopener nofollow" aria-label="{{ $name }}">@svg($icon, 'i')</a>
                         @endforeach
                     </p>
                 @endif

@@ -23,7 +23,7 @@
         <a class="sidebar__brand" href="{{ route('admin.dashboard') }}" title="{{ setting('site_name') }}">
             @if (setting('logo'))<img src="{{ upload_url(setting('logo')) }}" alt="{{ setting('site_name') }}">@else<span class="sidebar__mark">{{ mb_substr(setting('site_name'), 0, 1) }}</span><span class="sidebar__name">{{ setting('site_name') }}</span>@endif
         </a>
-        <button type="button" class="iconbtn sidebar__close" data-sidebar-close aria-label="মেনু বন্ধ করুন">✕</button>
+        <button type="button" class="iconbtn sidebar__close" data-sidebar-close aria-label="মেনু বন্ধ করুন">@svg('fas-xmark', 'ico')</button>
     </div>
 
     @include('layouts.partials.admin-nav')
@@ -34,7 +34,7 @@
         <form method="post" action="{{ route('admin.logout') }}">
             @csrf
             <button type="submit" class="iconbtn" title="লগআউট" aria-label="লগআউট">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                @svg('fas-right-from-bracket', 'ico')
             </button>
         </form>
     </div>
@@ -44,7 +44,7 @@
 <div class="main">
     <header class="topbar">
         <button type="button" class="iconbtn" id="sidebar-toggle" aria-controls="sidebar" aria-label="মেনু খুলুন/বন্ধ করুন" title="মেনু">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            @svg('fas-bars', 'ico')
         </button>
         <span class="topbar__title">@yield('title', 'ড্যাশবোর্ড')</span>
         <a class="btn btn--ghost btn--sm" href="{{ route('home') }}" target="_blank" rel="noopener">সাইট দেখুন ↗</a>

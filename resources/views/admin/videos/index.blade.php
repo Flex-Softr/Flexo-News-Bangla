@@ -19,7 +19,7 @@
                 <td><strong>{{ $video->title }}</strong></td>
                 <td class="muted">{{ $video->provider === 'youtube' ? 'YouTube' : 'Facebook' }}</td>
                 <td><span class="badge {{ $video->is_published ? 'badge--published' : 'badge--draft' }}">{{ $video->is_published ? 'প্রকাশিত' : 'লুকানো' }}</span></td>
-                <td>{{ $video->show_on_home ? '✓' : '—' }}</td>
+                <td>@if ($video->show_on_home)@svg('fas-check', 'i tick')@else<span class=\"muted\">—</span>@endif</td>
                 <td class="actions">
                     <a href="{{ route('admin.videos.edit', $video) }}">সম্পাদনা</a>
                     <form method="post" action="{{ route('admin.videos.destroy', $video) }}" onsubmit="return confirm('মুছে ফেলবেন?')">

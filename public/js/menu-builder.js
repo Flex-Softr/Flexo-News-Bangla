@@ -7,6 +7,9 @@
     var MAX = 2, items = JSON.parse(form.getAttribute('data-items') || '[]');
     var list = document.getElementById('mb-list'), empty = document.getElementById('mb-empty'), count = document.getElementById('mb-count');
     var dragFrom = null;
+    var ICONS = {};
+    var tpl = document.getElementById('mb-icons');
+    if (tpl) { [].forEach.call(tpl.content.querySelectorAll('i[data-i]'), function (n) { ICONS[n.getAttribute('data-i')] = n.innerHTML; }); }
 
     function blockEnd(i) { var j = i + 1; while (j < items.length && items[j].depth > items[i].depth) j++; return j; }
     function blockMax(i) { var m = items[i].depth, e = blockEnd(i); for (var k = i; k < e; k++) m = Math.max(m, items[k].depth); return m; }
@@ -50,8 +53,8 @@
         items.splice.apply(items, [at, 0].concat(blk)); render();
     }
 
-    function btn(txt, title, fn, disabled) {
-        var b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.title = title; b.className = 'mb__btn';
+    function btn(icon, title, fn, disabled) {
+        var b = document.createElement('button'); b.type = 'button'; b.innerHTML = ICONS[icon] || ''; b.title = title; b.setAttribute('aria-label', title); b.className = 'mb__btn';
         if (disabled) b.disabled = true; else b.addEventListener('click', fn);
         return b;
     }
@@ -63,7 +66,7 @@
             var li = document.createElement('li');
             li.className = 'mb__item mb__d' + it.depth + (it.active ? '' : ' is-off');
             li.draggable = false;
-            var handle = document.createElement('span'); handle.className = 'mb__handle'; handle.textContent = '⠿'; handle.title = 'টেনে সরান';
+            var handle = document.createElement('span'); handle.className = 'mb__handle'; handle.innerHTML = ICONS.grip; handle.title = 'টেনে সরান';
             handle.addEventListener('mousedown', function () { li.draggable = true; });
             handle.addEventListener('touchstart', function () { li.draggable = false; }, { passive: true });
             li.addEventListener('dragstart', function (e) { dragFrom = i; li.classList.add('is-drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); });
@@ -94,7 +97,7 @@
             }
             var nt = document.createElement('label'); nt.className = 'mb__chk'; nt.title = 'নতুন ট্যাবে খুলবে';
             var cb1 = document.createElement('input'); cb1.type = 'checkbox'; cb1.checked = !!it.new_tab; cb1.addEventListener('change', function () { it.new_tab = cb1.checked; });
-            nt.appendChild(cb1); nt.appendChild(document.createTextNode(' ↗'));
+            nt.appendChild(cb1); nt.insertAdjacentHTML('beforeend', ' ' + ICONS.out);
             var on = document.createElement('label'); on.className = 'mb__chk'; on.title = 'দেখাবে';
             var cb2 = document.createElement('input'); cb2.type = 'checkbox'; cb2.checked = !!it.active;
             cb2.addEventListener('change', function () { it.active = cb2.checked; li.classList.toggle('is-off', !cb2.checked); });
@@ -103,11 +106,11 @@
             var canUp = false, p = i - 1; while (p >= 0 && items[p].depth > it.depth) p--; canUp = p >= 0 && items[p].depth === it.depth;
             var e = blockEnd(i), canDown = e < items.length && items[e].depth === it.depth;
             var tools = document.createElement('span'); tools.className = 'mb__tools';
-            tools.appendChild(btn('▲', 'উপরে', function () { up(i); }, !canUp));
-            tools.appendChild(btn('▼', 'নিচে', function () { down(i); }, !canDown));
-            tools.appendChild(btn('◀', 'বাইরে আনুন', function () { outdent(i); }, it.depth === 0));
-            tools.appendChild(btn('▶', 'সাব-মেনু করুন', function () { indent(i); }, i === 0 || items[i - 1].depth < it.depth || blockMax(i) >= MAX));
-            tools.appendChild(btn('✕', 'মুছুন', function () { remove(i); }));
+            tools.appendChild(btn('up', 'উপরে', function () { up(i); }, !canUp));
+            tools.appendChild(btn('down', 'নিচে', function () { down(i); }, !canDown));
+            tools.appendChild(btn('left', 'বাইরে আনুন', function () { outdent(i); }, it.depth === 0));
+            tools.appendChild(btn('right', 'সাব-মেনু করুন', function () { indent(i); }, i === 0 || items[i - 1].depth < it.depth || blockMax(i) >= MAX));
+            tools.appendChild(btn('x', 'মুছুন', function () { remove(i); }));
 
             [handle, tag, meta, nt, on, tools].forEach(function (n) { li.appendChild(n); });
             list.appendChild(li);

@@ -22,8 +22,8 @@
                 </td>
                 <td class="muted">{{ $category->home_layout->label() }} · {{ bn_digits($category->home_limit) }}টি</td>
                 <td>{{ bn_digits($category->articles_count) }}</td>
-                <td>{{ $category->show_in_menu ? '✓' : '—' }}</td>
-                <td>{{ $category->show_on_home ? '✓' : '—' }}</td>
+                <td>@if ($category->show_in_menu)@svg('fas-check', 'i tick')@else<span class=\"muted\">—</span>@endif</td>
+                <td>@if ($category->show_on_home)@svg('fas-check', 'i tick')@else<span class=\"muted\">—</span>@endif</td>
                 <td class="actions">
                     <a href="{{ route('admin.categories.edit', $category) }}">সম্পাদনা</a>
                     <form method="post" action="{{ route('admin.categories.destroy', $category) }}" onsubmit="return confirm('মুছে ফেলবেন?')">

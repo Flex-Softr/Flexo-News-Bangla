@@ -5,25 +5,13 @@
 @php
     $user = auth()->user();
 
-    // icon name => SVG inner markup (24x24, stroke icons)
-    $icons = [
-        'dashboard' => '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',
-        'articles' => '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/>',
-        'plus' => '<path d="M12 5v14M5 12h14"/>',
-        'analytics' => '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
-        'categories' => '<path d="M4 6h16M4 12h16M4 18h10"/>',
-        'location' => '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-        'layout' => '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
-        'video' => '<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2"/>',
-        'ads' => '<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
-        'photocard' => '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
-        'theme' => '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h9"/>',
-        'fonts' => '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>',
-        'settings' => '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
-        'system' => '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
-        'users' => '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 1 0 0-6M21 20a5 5 0 0 0-4-4.9"/>',
-        'lock' => '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-        'external' => '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    // icon name => Font Awesome (Free) solid icon, via the owenvoke/blade-fontawesome package
+    $faIcons = [
+        'dashboard' => 'gauge-high', 'articles' => 'newspaper', 'plus' => 'plus', 'analytics' => 'chart-line',
+        'photocard' => 'image', 'categories' => 'folder-tree', 'location' => 'location-dot', 'video' => 'video',
+        'ads' => 'bullhorn', 'layout' => 'table-cells-large', 'theme' => 'palette', 'fonts' => 'font',
+        'settings' => 'sliders', 'system' => 'server', 'users' => 'users', 'lock' => 'lock',
+        'external' => 'arrow-up-right-from-square',
     ];
 
     $groups = [
@@ -55,7 +43,7 @@
         ]],
     ];
 
-    $svg = fn (string $name) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'.($icons[$name] ?? '').'</svg>';
+    $svg = fn (string $name) => svg('fas-'.($faIcons[$name] ?? 'circle'), 'ico')->toHtml();
 @endphp
 
 <nav class="nav" aria-label="অ্যাডমিন মেনু">
@@ -69,7 +57,7 @@
         <div class="nav__group" data-group="{{ $key }}" @if ($hasActive) data-has-active @endif>
             <button type="button" class="nav__head" aria-expanded="true">
                 <span>{{ $group['label'] }}</span>
-                <svg class="ico ico--chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                @svg('fas-chevron-down', 'ico ico--chev')
             </button>
             <div class="nav__items">
                 @foreach ($items as [$label, $route, $patterns, $icon])

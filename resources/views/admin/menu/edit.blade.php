@@ -11,6 +11,10 @@
           data-items='@json($items)' data-search="{{ route('admin.locations.search') }}">
         @csrf @method('PUT')
         <input type="hidden" name="tree" id="menu-tree">
+        <template id="mb-icons">
+            <i data-i="grip">@svg('fas-grip-vertical', 'i')</i><i data-i="up">@svg('fas-chevron-up', 'i')</i><i data-i="down">@svg('fas-chevron-down', 'i')</i>
+            <i data-i="left">@svg('fas-outdent', 'i')</i><i data-i="right">@svg('fas-indent', 'i')</i><i data-i="x">@svg('fas-xmark', 'i')</i><i data-i="out">@svg('fas-arrow-up-right-from-square', 'i')</i>
+        </template>
 
         <section class="box">
             <h2>মেনুর ধরন</h2>
@@ -44,7 +48,7 @@
 
             <section class="box mb__tree">
                 <h2>মেনুর কাঠামো <small class="muted" id="mb-count"></small></h2>
-                <p class="hint">⠿ ধরে টেনে সাজান: আইটেমের <b>উপরের অর্ধেকে</b> ছাড়লে তার আগে, <b>নিচের অর্ধেকে</b> ছাড়লে তার ভেতরে (সাব-মেনু) বসবে। অথবা ▲ ▼ ◀ ▶ বাটন (মোবাইলে সুবিধা)।</p>
+                <p class="hint">হ্যান্ডেল ধরে টেনে সাজান: আইটেমের <b>উপরের অর্ধেকে</b> ছাড়লে তার আগে, <b>নিচের অর্ধেকে</b> ছাড়লে তার ভেতরে (সাব-মেনু) বসবে। অথবা তীর বাটন (মোবাইলে সুবিধা): উপরে, নিচে, বাইরে আনা, সাব-মেনু করা।</p>
                 <ol class="mb__list" id="mb-list"></ol>
                 <p class="muted" id="mb-empty" hidden>এখনও কিছু নেই। বাঁ দিক থেকে যোগ করুন, অথবা অটো মেনুর কপি দিয়ে শুরু করুন।</p>
                 @error('tree')<p class="error">{{ $message }}</p>@enderror

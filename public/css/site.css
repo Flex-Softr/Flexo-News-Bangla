@@ -483,3 +483,14 @@ main img, .card__media, .top__media, .vcard__media { border-radius: var(--radius
     .print-foot p { margin: .15rem 0; }
     .print-foot__url { word-break: break-all; }
 }
+
+/* icons (Font Awesome Free via blade-fontawesome): inline SVG, inherit the text colour */
+.i { display: inline-block; width: 1em; height: 1em; fill: currentColor; vertical-align: -.14em; flex: none; }
+.i--lg { width: 22px; height: 22px; } .i--xl { width: 34px; height: 34px; }
+.socials a, .hdr__social a { font-size: .95rem; }
+.sharebox__links a, .sharebox__links button, .btn-card { display: inline-flex; align-items: center; gap: .4rem; }
+.sharebox__links .i { width: 1.05em; height: 1.05em; }
+.s-mail { background: #6b7280; } .s-in { background: #0a66c2; } .s-copy { background: #4b5563; } .s-print { background: #374151; }
+.nav__caret { display: inline-grid; place-items: center; } .nav__caret .i { width: .7em; height: .7em; }
+.play .i { width: 20px; height: 20px; margin-left: 2px; } .player__btn .i { margin-left: 4px; }
+.band__title .i { width: .8em; height: .8em; }

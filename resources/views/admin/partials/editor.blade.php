@@ -41,13 +41,13 @@
             <button class="ql-clean" title="ফরম্যাট মুছুন" aria-label="ফরম্যাট মুছুন"></button>
         </span>
         <span class="ql-formats ed__media">
-            <button type="button" data-act="images" title="লাইব্রেরি থেকে ছবি (একাধিক বাছা যায়)">🖼 ছবি</button>
-            <button type="button" data-act="gallery" title="কয়েকটি ছবি দিয়ে গ্যালারি">🗂 গ্যালারি</button>
-            <button type="button" data-act="table" title="টেবিল">▦ টেবিল</button>
-            <button type="button" data-act="video" title="YouTube / Facebook ভিডিও">▶ ভিডিও</button>
+            <button type="button" data-act="images" title="লাইব্রেরি থেকে ছবি (একাধিক বাছা যায়)">@svg('fas-image', 'i') ছবি</button>
+            <button type="button" data-act="gallery" title="কয়েকটি ছবি দিয়ে গ্যালারি">@svg('fas-images', 'i') গ্যালারি</button>
+            <button type="button" data-act="table" title="টেবিল">@svg('fas-table', 'i') টেবিল</button>
+            <button type="button" data-act="video" title="YouTube / Facebook ভিডিও">@svg('fas-circle-play', 'i') ভিডিও</button>
         </span>
         <span class="ql-formats ed__right">
-            <button type="button" data-act="full" title="ফুল স্ক্রিন" aria-label="ফুল স্ক্রিন">⛶</button>
+            <button type="button" data-act="full" title="ফুল স্ক্রিন" aria-label="ফুল স্ক্রিন">@svg('fas-expand', 'i')</button>
         </span>
     </div>
     <div class="ed__fig" id="ed-fig" hidden></div>

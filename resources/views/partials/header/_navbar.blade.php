@@ -4,7 +4,7 @@
         @if (! empty($withLogo))@include('partials.header._logo')@endif
         @if (setting('header_show_home'))
             <a class="nav__home" href="{{ route('home') }}" aria-label="প্রচ্ছদ" @class(['is-active' => request()->routeIs('home')])>
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+                @svg('fas-house', 'i i--lg')
             </a>
         @endif
         <div class="nav__scroll">
@@ -13,7 +13,7 @@
                 @if ($node['children'])
                     <span class="nav__item" data-sub>
                         <a href="{{ $node['url'] }}" @class(['is-active' => $active]) @if ($node['new_tab']) target="_blank" rel="noopener" @endif>{{ $node['label'] }}</a>
-                        <button type="button" class="nav__caret" aria-label="{{ $node['label'] }} — সাব-মেনু" aria-expanded="false">▾</button>
+                        <button type="button" class="nav__caret" aria-label="{{ $node['label'] }} — সাব-মেনু" aria-expanded="false">@svg('fas-chevron-down', 'i')</button>
                         <template data-subtpl>@include('partials.nav-sub', ['nodes' => $node['children']])</template>
                     </span>
                 @else
@@ -24,11 +24,11 @@
         <div class="nav__tools">
             @if (setting('header_show_search'))
                 <button type="button" class="icon-btn" data-search-toggle aria-label="অনুসন্ধান">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    @svg('fas-magnifying-glass', 'i i--lg')
                 </button>
             @endif
             <button type="button" class="icon-btn" data-drawer-open aria-label="মেনু খুলুন" aria-controls="drawer">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                @svg('fas-bars', 'i i--lg')
             </button>
         </div>
     </nav>
