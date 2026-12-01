@@ -241,3 +241,50 @@
     var f = document.querySelector('[data-ts]');
     if (f) { f.value = String(Date.now()); }
 })();
+
+/* header menu strip: swipe hint (edge fade), keep the current section in view, mouse drag on desktop */
+(function () {
+    var strip = document.querySelector('.nav__scroll');
+    if (!strip) { return; }
+
+    function edges() {
+        var max = strip.scrollWidth - strip.clientWidth;
+        strip.classList.toggle('has-left', strip.scrollLeft > 4);
+        strip.classList.toggle('has-right', strip.scrollLeft < max - 4);
+    }
+    strip.addEventListener('scroll', function () {
+        edges();
+        window.dispatchEvent(new Event('scroll')); // nav.js closes an open sub-menu panel on scroll
+    }, { passive: true });
+    window.addEventListener('resize', edges);
+
+    // bring the active section into view (e.g. you opened "খেলা" and it is the 9th item)
+    var active = strip.querySelector('a.is-active');
+    if (active && strip.scrollWidth > strip.clientWidth) {
+        strip.scrollLeft = Math.max(0, active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2);
+    }
+    edges();
+
+    // one small "there is more" nudge per visit on touch screens
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var seen = false;
+    try { seen = !!sessionStorage.getItem('nav-nudge'); sessionStorage.setItem('nav-nudge', '1'); } catch (e) { /* private mode */ }
+    if (!seen && !reduce && !active && 'ontouchstart' in window && strip.scrollWidth > strip.clientWidth + 40) {
+        setTimeout(function () { strip.scrollTo({ left: 56, behavior: 'smooth' }); setTimeout(function () { strip.scrollTo({ left: 0, behavior: 'smooth' }); }, 700); }, 900);
+    }
+
+    // desktop: drag with the mouse (touch screens already swipe natively)
+    var down = false, startX = 0, startLeft = 0, moved = false;
+    strip.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) { return; }
+        down = true; moved = false; startX = e.clientX; startLeft = strip.scrollLeft;
+    });
+    window.addEventListener('pointermove', function (e) {
+        if (!down) { return; }
+        var dx = e.clientX - startX;
+        if (Math.abs(dx) > 5) { moved = true; strip.classList.add('is-dragging'); }
+        if (moved) { strip.scrollLeft = startLeft - dx; }
+    });
+    window.addEventListener('pointerup', function () { down = false; strip.classList.remove('is-dragging'); });
+    strip.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+})();

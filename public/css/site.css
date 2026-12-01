@@ -523,3 +523,17 @@ main img, .card__media, .top__media, .vcard__media { border-radius: var(--radius
 .sform-info { list-style: none; padding: 0; margin: .5rem 0 1rem; display: grid; gap: .4rem; }
 .sform-info .i { width: 1.05em; height: 1.05em; margin-right: .35rem; color: var(--brand); }
 .sform .btn-card { justify-self: start; padding: .7rem 2rem; }
+
+/* header menu strip on small screens: swipe sideways, edge fade shows that there is more */
+.nav__scroll { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; --fl: 0px; --fr: 0px;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
+.nav__scroll.has-left { --fl: 28px; } .nav__scroll.has-right { --fr: 28px; }
+.nav__scroll.is-dragging { cursor: grabbing; scroll-behavior: auto; user-select: none; }
+.nav__scroll.is-dragging a { pointer-events: none; }
+@media (max-width: 680px) {
+    .nav__home { padding-right: .4rem; }
+    .nav__tools { padding-left: .2rem; }
+    .nav__tools .icon-btn { padding: .5rem .55rem; }
+}
+@media (prefers-reduced-motion: reduce) { .nav__scroll { scroll-behavior: auto; } }
