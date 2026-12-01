@@ -67,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-users', fn (User $user) => $user->isAdmin());
         Gate::define('manage-settings', fn (User $user) => $user->isAdmin());
         Gate::define('manage-ads', fn (User $user) => $user->isNewsDesk());
+        Gate::define('manage-inbox', fn (User $user) => $user->isNewsDesk());
         Gate::define('manage-pages', fn (User $user) => $user->isNewsDesk());
         Gate::define('manage-videos', fn (User $user) => $user->isNewsDesk());
     }
@@ -96,6 +97,9 @@ class AppServiceProvider extends ServiceProvider
 
         // "Forgot password" sends email: keep it slow so nobody can spam a mailbox.
         RateLimiter::for('reset', fn (Request $request) => Limit::perMinute(3)->by($request->ip()));
+
+        // Public contact / send-news forms: a handful per hour per visitor.
+        RateLimiter::for('submit', fn (Request $request) => Limit::perHour(6)->by($request->ip()));
 
         // Public search is the most expensive public query.
         RateLimiter::for('search', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));

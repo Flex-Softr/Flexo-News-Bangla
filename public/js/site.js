@@ -235,3 +235,9 @@
         }
     }
 })();
+
+/* contact / send-news form: stamp the time the page was opened (anti-spam: bots submit instantly) */
+(function () {
+    var f = document.querySelector('[data-ts]');
+    if (f) { f.value = String(Date.now()); }
+})();

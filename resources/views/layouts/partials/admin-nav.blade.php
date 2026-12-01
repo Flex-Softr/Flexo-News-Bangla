@@ -11,7 +11,7 @@
         'photocard' => 'image', 'categories' => 'folder-tree', 'location' => 'location-dot', 'video' => 'video',
         'ads' => 'bullhorn', 'layout' => 'table-cells-large', 'theme' => 'palette', 'fonts' => 'font',
         'settings' => 'sliders', 'system' => 'server', 'users' => 'users', 'lock' => 'lock',
-        'page' => 'file-lines', 'external' => 'arrow-up-right-from-square',
+        'page' => 'file-lines', 'inbox' => 'inbox', 'external' => 'arrow-up-right-from-square',
     ];
 
     $groups = [
@@ -19,6 +19,7 @@
             ['ড্যাশবোর্ড', 'admin.dashboard', ['admin.dashboard'], 'dashboard'],
             ['সংবাদ', 'admin.articles.index', ['admin.articles.index', 'admin.articles.edit'], 'articles'],
             ['নতুন সংবাদ', 'admin.articles.create', ['admin.articles.create'], 'plus'],
+            ['বার্তা', 'admin.inbox.index', ['admin.inbox.*'], 'inbox', $user->can('manage-inbox')],
             ['অ্যানালিটিক্স', 'admin.analytics', ['admin.analytics'], 'analytics', $user->isNewsDesk()],
         ]],
         'content' => ['label' => 'কনটেন্ট', 'items' => [
@@ -44,6 +45,7 @@
         ]],
     ];
 
+    $unread = \App\Models\Submission::unreadCount();
     $svg = fn (string $name) => svg('fas-'.($faIcons[$name] ?? 'circle'), 'ico')->toHtml();
 @endphp
 
@@ -63,7 +65,7 @@
             <div class="nav__items">
                 @foreach ($items as [$label, $route, $patterns, $icon])
                     <a href="{{ route($route) }}" title="{{ $label }}" @class(['nav__item', 'is-active' => request()->routeIs(...$patterns)])>
-                        {!! $svg($icon) !!}<span>{{ $label }}</span>
+                        {!! $svg($icon) !!}<span>{{ $label }}</span>@if ($route === 'admin.inbox.index' && $unread > 0)<b class="nav__badge">{{ $unread }}</b>@endif
                     </a>
                 @endforeach
             </div>

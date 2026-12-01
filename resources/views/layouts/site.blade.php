@@ -87,6 +87,8 @@
         <nav class="container footer-links" aria-label="ফুটার লিংক">
             @foreach ($footerPages as $fp)<a href="{{ route('page.show', $fp->slug) }}">{{ $fp->title }}</a>@endforeach
             @foreach ($footerLinks as [$label, $url])<a href="{{ $url }}">{{ $label }}</a>@endforeach
+            <a href="{{ route('news.send') }}">খবর পাঠান</a>
+            <a href="{{ route('contact') }}">যোগাযোগ</a>
             <a href="{{ route('feed') }}">RSS</a>
             <a href="{{ route('sitemap') }}">সাইটম্যাপ</a>
         </nav>

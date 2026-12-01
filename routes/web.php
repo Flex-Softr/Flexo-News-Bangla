@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HomeLayoutController;
 use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Controllers\Admin\ReorderController;
+use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuController;
@@ -86,6 +87,9 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
         Route::put('/locations/settings', [LocationController::class, 'settings'])->name('locations.settings');
         Route::resource('locations', LocationController::class)->only(['index', 'store', 'update', 'destroy']);
 
+        Route::get('/inbox', [InboxController::class, 'index'])->name('inbox.index');
+        Route::get('/inbox/{submission}', [InboxController::class, 'show'])->name('inbox.show');
+        Route::delete('/inbox/{submission}', [InboxController::class, 'destroy'])->name('inbox.destroy');
         Route::resource('pages', PageController::class)->except('show');
         Route::resource('videos', VideoController::class)->except('show');
         Route::resource('ads', AdController::class)->except('show');

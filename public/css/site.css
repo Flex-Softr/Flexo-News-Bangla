@@ -501,3 +501,16 @@ main img, .card__media, .top__media, .vcard__media { border-radius: var(--radius
 .sharebox__links .i { width: 1.15em; height: 1.15em; }
 .btn-share { width: 2.9rem; height: 2.9rem; padding: 0; justify-content: center; border-radius: 50%; }
 .btn-share .i { width: 1.25em; height: 1.25em; }
+
+/* contact / send-news forms */
+.sform { display: grid; gap: .9rem; max-width: 640px; margin-top: 1rem; }
+.sform label { display: grid; gap: .3rem; font-weight: 600; font-family: var(--font-2); }
+.sform input[type=text], .sform input[type=tel], .sform input[type=email], .sform textarea { padding: .6rem .75rem; border: 1px solid #c9ced5; border-radius: 8px; font: inherit; font-weight: 400; width: 100%; background: #fff; }
+.sform input[type=file] { font-weight: 400; }
+.sform-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.sform-ok { background: #e7f6ec; color: #17692b; padding: 1rem 1.2rem; border-radius: 8px; font-weight: 600; }
+.sform-err { background: #fdecec; color: #9b1c1c; padding: .7rem 1rem; border-radius: 8px; margin-top: 1rem; }
+.sform-err p { margin: .15rem 0; }
+.sform-info { list-style: none; padding: 0; margin: .5rem 0 1rem; display: grid; gap: .4rem; }
+.sform-info .i { width: 1.05em; height: 1.05em; margin-right: .35rem; color: var(--brand); }
+.sform .btn-card { justify-self: start; padding: .7rem 2rem; }
