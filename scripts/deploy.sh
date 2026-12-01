@@ -11,7 +11,18 @@ SRC="$(cd "$(dirname "$0")/.." && pwd)"
 
 PHP="${PHP_BIN:-/opt/cpanel/ea-php83/root/usr/bin/php}"
 [ -x "$PHP" ] || PHP="$(command -v php)"
-COMPOSER="${COMPOSER_BIN:-$(command -v composer || echo /opt/cpanel/composer/bin/composer)}"
+export COMPOSER_HOME="${COMPOSER_HOME:-$HOME/.composer}"
+mkdir -p "$COMPOSER_HOME"
+COMPOSER=""
+for c in "${COMPOSER_BIN:-}" "$(command -v composer || true)" /opt/cpanel/composer/bin/composer /usr/local/bin/composer "$HOME/composer.phar"; do
+  [ -n "$c" ] && [ -f "$c" ] && COMPOSER="$c" && break
+done
+if [ -z "$COMPOSER" ]; then
+  echo "▶ Composer not found, downloading it once to $HOME/composer.phar"
+  curl -fsSL https://getcomposer.org/download/latest-stable/composer.phar -o "$HOME/composer.phar" 2>&1 \
+    || "$PHP" -r "copy('https://getcomposer.org/download/latest-stable/composer.phar', getenv('HOME').'/composer.phar');" 2>&1 || true
+  [ -s "$HOME/composer.phar" ] && COMPOSER="$HOME/composer.phar"
+fi
 
 echo "▶ Copying code to $SITE"
 # (rsync is not installed on many cPanel servers, so tar is used; it only adds/overwrites, never deletes)
@@ -24,7 +35,11 @@ mkdir -p "$SITE/storage/app/public" "$SITE/storage/framework/"{cache/data,sessio
 cd "$SITE"
 
 echo "▶ Installing PHP packages"
-"$PHP" "$COMPOSER" install --no-dev --optimize-autoloader --no-interaction --no-progress
+if [ -n "$COMPOSER" ]; then
+  "$PHP" "$COMPOSER" install --no-dev --optimize-autoloader --no-interaction --no-progress
+else
+  echo "⚠ Composer unavailable: keeping the existing vendor/ folder (fine unless composer.lock changed)"
+fi
 
 echo "▶ Updating database"
 "$PHP" artisan migrate --force
