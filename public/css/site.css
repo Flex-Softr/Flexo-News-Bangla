@@ -548,8 +548,8 @@ body { overflow-x: clip; }
     .mbar { display: block; padding: .35rem 0 .45rem; }
     .mbar__row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
     .mbar .logo { justify-self: center; max-width: 100%; display: flex; }
-    .mbar .logo img { height: max(28px, calc(var(--logo-h, 64px) * .55)); max-width: 100%; width: auto; }
-    .mbar .logo__text { font-size: 1.5rem; }
+    .mbar .logo img { height: max(44px, calc(var(--logo-h, 64px) * .85)); max-width: 100%; width: auto; }
+    .mbar .logo__text { font-size: 1.85rem; }
     .mbar .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; color: var(--hdr-fg); }
     .mbar__date { text-align: center; font-size: .8rem; color: var(--hdr-muted); line-height: 1.3; padding: 0 .5rem; }
     /* the desktop pieces are replaced by the phone bar */
