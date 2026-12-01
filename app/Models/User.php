@@ -14,7 +14,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * A newsroom staff member (admin / editor / reporter).
  * There is no public registration: admins create accounts.
  */
-#[Fillable(['name', 'email', 'username', 'password', 'role', 'is_active', 'bio'])]
+#[Fillable(['name', 'email', 'username', 'password', 'role', 'is_active', 'bio', 'designation', 'avatar_path'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -35,6 +35,12 @@ class User extends Authenticatable
     public function setUsernameAttribute(?string $value): void
     {
         $this->attributes['username'] = $value === null ? null : strtolower(trim($value));
+    }
+
+    /** Public URL of the staff photo, or null (then the first letter of the name is shown). */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        return upload_url($this->avatar_path);
     }
 
     public function articles(): HasMany

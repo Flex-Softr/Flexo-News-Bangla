@@ -10,6 +10,12 @@
     <div class="layout">
         <article class="layout__main story"
                  @unless ($preview ?? false) data-hit-url="{{ route('article.hit', $article) }}" @endunless>
+            <header class="print-head" aria-hidden="true">
+                @if ($pl = upload_url(setting('logo')))<img src="{{ $pl }}" alt="" height="44">@endif
+                <strong>{{ setting('site_name') }}</strong>
+                <span>{{ $article->category->name }}</span>
+            </header>
+
             <nav class="breadcrumb" aria-label="breadcrumb">
                 <a href="{{ route('home') }}">প্রচ্ছদ</a> ›
                 <a href="{{ route('category.show', ['category' => $article->category->slug]) }}">{{ $article->category->name }}</a>
@@ -22,8 +28,15 @@
 
             <h1 class="story__title">{{ $article->title }}</h1>
 
+            <div class="byline">
+                <span class="byline__pic" aria-hidden="true">@if ($article->author->avatar_url)<img src="{{ $article->author->avatar_url }}" alt="" width="48" height="48" loading="lazy">@else{{ mb_substr($article->author->name, 0, 1) }}@endif</span>
+                <span class="byline__who">
+                    <strong class="byline__name">{{ $article->author->name }}</strong>
+                    @if ($article->author->designation)<span class="byline__role">{{ $article->author->designation }}</span>@endif
+                </span>
+            </div>
+
             <p class="story__meta">
-                <span>{{ $article->author->name }}</span>
                 <time datetime="{{ $article->published_at?->toIso8601String() }}">
                     প্রকাশ: {{ bn_datetime($article->published_at) }}
                 </time>
@@ -46,6 +59,12 @@
             <div class="story__body">{!! $article->body !!}</div>
 
             @include('partials.ad', ['slot' => 'article_bottom'])
+
+            <footer class="print-foot" aria-hidden="true">
+                <p>মূল সংবাদ: <span class="print-foot__url">{{ urldecode($article->url) }}</span></p>
+                <p>{{ setting('footer_text') ?: '© '.bn_digits(now()->year).' '.setting('site_name').'। সর্বস্বত্ব সংরক্ষিত।' }}</p>
+                <p>প্রিন্টের তারিখ: <span data-print-date></span></p>
+            </footer>
 
             @if ($article->tags->isNotEmpty())
                 <p class="story__tags">
@@ -76,6 +95,9 @@
                     <a class="s-in" href="https://www.linkedin.com/sharing/share-offsite/?url={{ $shareUrl }}" target="_blank" rel="noopener nofollow">LinkedIn</a>
                     <a class="s-mail" href="mailto:?subject={{ $shareText }}&body={{ $shareUrl }}">ইমেইল</a>
                     <button type="button" class="s-copy" data-copy="{{ $article->url }}">লিংক কপি</button>
+                    @if (setting('show_print_button'))
+                        <button type="button" class="s-print" data-print>প্রিন্ট</button>
+                    @endif
                 </div>
             </section>
 

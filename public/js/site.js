@@ -204,6 +204,16 @@
             } else { window.prompt('লিংক কপি করুন:', url); }
         });
     });
+
+    // print: the button opens the browser's print dialog; the page's @media print CSS removes ads, menus and side content
+    $$('[data-print]').forEach(function (btn) { btn.addEventListener('click', function () { window.print(); }); });
+    window.addEventListener('beforeprint', function () {
+        $$('img[loading="lazy"]').forEach(function (img) { img.loading = 'eager'; });   // lazy photos must be loaded before printing
+        $$('[data-print-date]').forEach(function (el) {
+            var d = new Date();
+            el.textContent = d.toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' }) + ', ' + d.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', hour12: false });
+        });
+    });
     $$('[data-native-share]').forEach(function (btn) {
         if (!navigator.share) { return; }   // desktop browsers: the buttons next to it are enough
         btn.hidden = false;

@@ -79,6 +79,8 @@ return [
         'menu_mode' => ['hidden' => true, 'group' => 'location', 'type' => 'select', 'label' => 'হেডার মেনুর ধরন', 'default' => 'auto', 'options' => ['auto' => 'অটো (বিভাগ থেকে)', 'custom' => 'কাস্টম (মেনু বিল্ডার)']],
         'sidebar_archive' => ['hidden' => true, 'group' => 'location', 'type' => 'toggle', 'label' => 'ডান পাশে আর্কাইভ উইজেট', 'default' => true],
 
+        'show_print_button' => ['group' => 'layout', 'type' => 'toggle', 'label' => 'সংবাদের নিচে "প্রিন্ট" বাটন দেখান', 'default' => true],
+
         // ---- fonts (dropdown lists come from config/fonts.php + Admin -> ফন্ট uploads)
         'font_body' => ['group' => 'fonts', 'type' => 'font', 'label' => 'প্রাইমারি ফন্ট — সংবাদের লেখা ও সাধারণ টেক্সট', 'default' => 'solaiman-lipi'],
         'font_heading' => ['group' => 'fonts', 'type' => 'font', 'label' => 'হেডিং ফন্ট — শিরোনাম ও সেকশনের নাম', 'default' => 'kalpurush'],
