@@ -6,7 +6,7 @@
  * cannot. It also costs the server nothing.
  *
  * PhotoCard.render(data, scale) -> Promise<Blob>
- *   data.template : classic | gradient | panel | mono | quote | overlay
+ *   data.template : classic | gradient | panel | mono | quote | overlay | crimson
  *   data.size     : square 1080x1080 | portrait 1080x1350 | landscape 1200x630
  *
  * Markup:  <button data-card-download data-card='{json}'>   click = download JPG
@@ -263,7 +263,83 @@
                 text((d.cta ? d.cta + ' · ' : '') + (d.host || ''), W - P, H - foot * 0.2, body(500), fs * 0.9, '#777', 'right');
             }
 
-            ({ classic: classic, gradient: gradient, panel: panel, mono: mono, quote: quote, overlay: overlay }[d.template] || classic)();
+            /* ------------------------------------------------ 7. crimson (red banner, framed photo, white + yellow headline) */
+            /** small round/square brand icon, drawn (no image files); returns its width */
+            function socialIcon(kind, x, cy, s) {
+                var glyph = function (str, size, color) {
+                    ctx.font = '700 ' + size + 'px Arial, sans-serif'; ctx.fillStyle = color || '#fff'; ctx.textAlign = 'center';
+                    ctx.fillText(str, x + s / 2, cy + size * 0.36); ctx.textAlign = 'left';
+                };
+                if (kind === 'youtube') {
+                    var yh = s * 0.72;
+                    ctx.fillStyle = '#ff0000'; roundRect(ctx, x, cy - yh / 2, s, yh, yh * 0.28); ctx.fill();
+                    ctx.fillStyle = '#fff'; ctx.beginPath();
+                    ctx.moveTo(x + s * 0.4, cy - yh * 0.25); ctx.lineTo(x + s * 0.68, cy); ctx.lineTo(x + s * 0.4, cy + yh * 0.25);
+                    ctx.closePath(); ctx.fill();
+                } else if (kind === 'linkedin') {
+                    ctx.fillStyle = '#0a66c2'; roundRect(ctx, x, cy - s / 2, s, s, s * 0.2); ctx.fill();
+                    glyph('in', s * 0.62);
+                } else {
+                    ctx.fillStyle = kind === 'facebook' ? '#1877f2' : '#000';
+                    ctx.beginPath(); ctx.arc(x + s / 2, cy, s / 2, 0, 7); ctx.fill();
+                    if (kind === 'x') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
+                    glyph(kind === 'facebook' ? 'f' : 'X', s * (kind === 'facebook' ? 0.78 : 0.6));
+                }
+                return s;
+            }
+            function crimson() {
+                var YELLOW = '#ffd23f';
+                // red background with a darker edge (radial), so the site's primary colour is the base
+                ctx.fillStyle = C; ctx.fillRect(0, 0, W, H);
+                var rg = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.15, W / 2, H * 0.45, Math.max(W, H) * 0.8);
+                rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,.55)');
+                ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+                ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 2;   // faint diagonal texture
+                for (var t = -H; t < W; t += 26) { ctx.beginPath(); ctx.moveTo(t, 0); ctx.lineTo(t + H, H); ctx.stroke(); }
+
+                // top bar: full date (with weekday) on the left, logo on the right
+                var hb = H * (landscape ? 0.14 : 0.115);
+                text(d.dateFull || d.date || '', P, hb * 0.6, body(600), fs * 1.25, '#fff');
+                drawLogo(W - P - W * 0.24, hb * 0.14, W * 0.24, hb * 0.66, 'right', '#fff');
+
+                // photo: almost full width, rounded, thin white frame
+                var m = W * 0.008, py = hb, ph = H * (landscape ? 0.5 : 0.55), r = W * 0.025;
+                photoBox(m, py, W - 2 * m, ph, false, r);
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; roundRect(ctx, m, py, W - 2 * m, ph, r); ctx.stroke();
+
+                // headline: first half of the lines white, the rest yellow (as in print news cards)
+                var bb = H * (landscape ? 0.085 : 0.065);
+                var ty = py + ph + H * 0.02, th = H - bb - ty - H * 0.02;
+                // prefer exactly two lines (one white, one yellow) if the text still reads big enough; else fit normally
+                var tw = W - P, f = null, max = Math.round(H * 0.068);
+                for (var s2 = max; s2 >= Math.round(Math.min(W, H) * 0.05) && !f; s2 -= 2) {
+                    ctx.font = head(800)(s2);
+                    var l2 = wrap(ctx, d.title || '', tw);
+                    if (l2.length <= 2 && l2.length * s2 * 1.38 <= th) { f = { size: s2, lines: l2 }; }
+                }
+                f = f || fit(ctx, d.title || '', head(800), tw, th, max, 22, 1.38);
+                var lh = f.size * 1.38;
+                var top = ty + (th - f.lines.length * lh) / 2, white = Math.ceil(f.lines.length / 2);
+                ctx.font = head(800)(f.size); ctx.textAlign = 'center';
+                f.lines.forEach(function (line, i) {
+                    ctx.fillStyle = (f.lines.length > 1 && i >= white) ? YELLOW : '#fff';
+                    ctx.fillText(line, W / 2, top + i * lh + f.size * 1.02);
+                });
+                ctx.textAlign = 'left';
+
+                // bottom bar: social icons + site name | cta | website
+                var by = H - bb, cy = by + bb / 2;
+                ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, by, W, bb);
+                ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(0, by, W, 2);
+                var ic = bb * 0.42, x = P * 0.6;
+                (d.socials || []).forEach(function (k) { x += socialIcon(k, x, cy, ic) + ic * 0.25; });
+                var small = fs * 0.85;
+                text(d.site || '', x + ic * 0.15, cy + small * 0.36, body(700), small, '#fff');
+                text(d.cta || '', W / 2, cy + fs * 0.36, body(700), fs, '#fff', 'center');
+                text(d.host || '', W - P * 0.6, cy + small * 0.36, body(600), small, '#fff', 'right');
+            }
+
+            ({ classic: classic, gradient: gradient, panel: panel, mono: mono, quote: quote, overlay: overlay, crimson: crimson }[d.template] || classic)();
 
             return new Promise(function (resolve, reject) {
                 canvas.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error('toBlob')); }, 'image/jpeg', 0.92);

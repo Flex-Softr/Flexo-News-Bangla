@@ -26,7 +26,7 @@ class PhotoCardController extends Controller
             'sizes' => config('settings.fields.card_size.options'),
             'fonts' => $fonts->grouped(),
             'sample' => $sample?->cardData() ?? [
-                'title' => 'কৃষকের ছেলে এখন নাসার গবেষণা দলে, গ্রামজুড়ে আনন্দ', 'category' => 'সাফল্যের গল্প', 'date' => bn_fulldate(now()),
+                'title' => 'কৃষকের ছেলে এখন নাসার গবেষণা দলে, গ্রামজুড়ে আনন্দ', 'category' => 'সাফল্যের গল্প', 'date' => bn_fulldate(now()), 'dateFull' => bn_fulldate(now()), 'socials' => Article::cardSocials(),
                 'image' => null, 'site' => setting('site_name'), 'host' => parse_url(url('/'), PHP_URL_HOST),
                 'logo' => upload_url(setting('logo')), 'color' => setting('color_primary'),
             ],

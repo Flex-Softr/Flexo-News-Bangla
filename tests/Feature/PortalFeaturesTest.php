@@ -276,6 +276,22 @@ class PortalFeaturesTest extends TestCase
         $this->actingAs($this->admin())->get(route('admin.photocard.edit'))->assertOk()->assertSee('data-template="overlay"', false);
     }
 
+    public function test_crimson_card_can_be_chosen_and_gets_full_date_and_socials(): void
+    {
+        $this->actingAs($this->admin())->put(route('admin.photocard.update'), ['card_template' => 'crimson', 'card_size' => 'square', 'card_font' => 'noto-sans'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('crimson', setting('card_template'));
+
+        $article = Article::factory()->create(['published_at' => '2026-11-30 10:00:00']);
+        Article::query()->whereKey($article->id)->toBase()->update(['card_path' => 'cards/x.jpg', 'card_for' => $article->updated_at->format('Y-m-d H:i:s')]);
+        $this->actingAs($this->admin())->put(route('admin.settings.update'), ['social_facebook' => 'https://facebook.com/x', 'social_x' => ''])->assertSessionHasNoErrors();
+
+        $card = $article->fresh()->cardData();
+        $this->assertSame('সোমবার, ৩০ নভেম্বর ২০২৬', $card['dateFull']);
+        $this->assertSame(['facebook'], $card['socials']);
+        $this->assertTrue($article->fresh()->cardIsStale(), 'a new social link changes the crimson card, so stored cards must be redrawn');
+    }
+
     public function test_events_are_counted_per_day_and_unknown_types_are_ignored(): void
     {
         $article = Article::factory()->create();

@@ -88,7 +88,7 @@ return [
 
         // ---- photo card: edited on its own page (Admin -> ফটো কার্ড), so 'hidden' from this form
         'card_template' => ['hidden' => true, 'group' => 'card', 'type' => 'select', 'label' => 'ফটো কার্ডের ডিজাইন', 'default' => 'classic',
-            'options' => ['classic' => 'ক্লাসিক', 'gradient' => 'গ্র্যাডিয়েন্ট', 'panel' => 'ব্ল্যাক প্যানেল', 'mono' => 'মনোক্রোম', 'quote' => 'কোট কার্ড', 'overlay' => 'ফুল ফটো']],
+            'options' => ['classic' => 'ক্লাসিক', 'gradient' => 'গ্র্যাডিয়েন্ট', 'panel' => 'ব্ল্যাক প্যানেল', 'mono' => 'মনোক্রোম', 'quote' => 'কোট কার্ড', 'overlay' => 'ফুল ফটো', 'crimson' => 'লাল ব্যানার (দুই রঙের শিরোনাম)']],
         'card_size' => ['hidden' => true, 'group' => 'card', 'type' => 'select', 'label' => 'কার্ডের সাইজ', 'default' => 'square',
             'options' => ['square' => 'স্কোয়ার ১০৮০×১০৮০', 'portrait' => 'পোর্ট্রেট ১০৮০×১৩৫০', 'landscape' => 'ল্যান্ডস্কেপ ১২০০×৬৩০']],
         'card_font' => ['hidden' => true, 'group' => 'card', 'type' => 'font', 'label' => 'কার্ডের শিরোনাম ফন্ট', 'default' => 'noto-sans'],

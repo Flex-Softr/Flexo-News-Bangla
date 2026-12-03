@@ -41,7 +41,8 @@ class SettingsService
     public function setMany(array $values): void
     {
         // Anything that changes how a photo card looks makes every stored share card outdated.
-        $cardKeys = ['card_template', 'card_cta', 'card_font', 'font_secondary', 'logo', 'color_primary', 'site_name'];
+        $cardKeys = ['card_template', 'card_cta', 'card_font', 'font_secondary', 'logo', 'color_primary', 'site_name',
+            'social_facebook', 'social_youtube', 'social_x', 'social_linkedin'];   // socials: the crimson card draws their icons
         $restyle = false;
         foreach ($cardKeys as $k) {
             if (array_key_exists($k, $values) && (string) $values[$k] !== (string) $this->get($k)) {

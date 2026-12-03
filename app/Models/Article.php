@@ -134,6 +134,8 @@ class Article extends Model
             'title' => $this->title,
             'category' => $this->loadMissing('category')->category?->name,
             'date' => bn_date($this->published_at),
+            'dateFull' => bn_fulldate($this->published_at),   // "সোমবার, ৩০ নভেম্বর ২০২৬" (crimson card)
+            'socials' => self::cardSocials(),
             'image' => $this->image_path ? $this->image_url : null,
             'site' => setting('site_name'),
             'host' => parse_url(url('/'), PHP_URL_HOST),
@@ -147,6 +149,22 @@ class Article extends Model
             'file' => 'news-card-'.$this->id.'.jpg',
             'upload' => $forStaff && $this->is_visible && $this->cardIsStale() ? route('admin.articles.card', $this) : null,
         ];
+    }
+
+    /**
+     * Which social networks have a link set (Admin -> সেটিংস -> যোগাযোগ), in a fixed order.
+     * The crimson card draws one small icon for each, next to the site name.
+     *
+     * @return list<string>
+     */
+    public static function cardSocials(): array
+    {
+        return array_keys(array_filter([
+            'facebook' => setting('social_facebook'),
+            'youtube' => setting('social_youtube'),
+            'x' => setting('social_x'),
+            'linkedin' => setting('social_linkedin'),
+        ]));
     }
 
     public function getImageUrlAttribute(): ?string
