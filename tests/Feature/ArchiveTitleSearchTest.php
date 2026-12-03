@@ -16,7 +16,7 @@ class ArchiveTitleSearchTest extends TestCase
         Article::factory()->create(['title' => 'একেবারে ভিন্ন সংবাদ']);
 
         $this->get('/archive?q='.urlencode('উক্ত সমাবেশে'))
-            ->assertOk()->assertSee('উক্ত সমাবেশে বক্তব্য')->assertDontSee('একেবারে ভিন্ন সংবাদ');
+            ->assertOk()->assertSee('উক্ত সমাবেশে বক্তব্য')->assertSee('মোট ১টি সংবাদ');
         $this->get('/archive')->assertOk()->assertSee('name="q"', false);
     }
 }
