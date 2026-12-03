@@ -5,6 +5,7 @@
     $cats = app(\App\Services\HomepageService::class)->menu()->flatMap(fn ($c) => collect([$c])->merge($c->children));
 @endphp
 <form class="archive-form" action="{{ route('archive') }}" method="get">
+    <input type="search" name="q" value="{{ $f['q'] ?? '' }}" maxlength="120" placeholder="শিরোনাম বা শব্দ লিখে খুঁজুন…" aria-label="শিরোনাম দিয়ে খুঁজুন" class="archive-form__q">
     <div class="archive-form__dates">
         <label>থেকে <input type="date" name="date_from" value="{{ $f['date_from'] ?? '' }}" max="{{ now()->format('Y-m-d') }}"></label>
         <label>পর্যন্ত <input type="date" name="date_to" value="{{ $f['date_to'] ?? '' }}" max="{{ now()->format('Y-m-d') }}"></label>

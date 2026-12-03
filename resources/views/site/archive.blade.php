@@ -10,6 +10,7 @@
 
             @if ($articles)
                 <p class="muted archive-summary">
+                    @if (! empty($f['q'])) “{{ $f['q'] }}” @endif
                     @if ($location) {{ $location->fullName() }} @endif
                     @if ($category) {{ $location ? '·' : '' }} {{ $category->name }} @endif
                     @if (! empty($f['date_from']) || ! empty($f['date_to']))
@@ -27,7 +28,7 @@
                 </div>
                 {{ $articles->links() }}
             @else
-                <p class="empty">তারিখ, এলাকা বা বিভাগ বেছে "খুঁজুন" চাপুন।</p>
+                <p class="empty">শিরোনাম লিখে, বা তারিখ, এলাকা, বিভাগ বেছে "খুঁজুন" চাপুন।</p>
             @endif
         </div>
         <aside class="layout__side">
