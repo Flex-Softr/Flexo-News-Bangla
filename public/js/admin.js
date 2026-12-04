@@ -276,3 +276,19 @@ document.querySelectorAll('[data-locpick]').forEach(function (box) {
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) list.hidden = true; });
 })
 ;
+
+/* any button with data-copy="URL" copies it to the clipboard */
+document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]');
+    if (!b) { return; }
+    e.preventDefault();
+    var text = b.getAttribute('data-copy'), old = b.textContent;
+    var done = function () { b.textContent = '✓ কপি হয়েছে'; setTimeout(function () { b.textContent = old; }, 1800); };
+    var fallback = function () {
+        var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        try { document.execCommand('copy') ? done() : window.prompt('লিংক:', text); } catch (x) { window.prompt('লিংক:', text); }
+        document.body.removeChild(t);
+    };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, fallback); } else { fallback(); }
+});
