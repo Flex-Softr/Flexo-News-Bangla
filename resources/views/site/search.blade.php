@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
 @section('content')
-    <div class="layout">
+    <div class="{{ \App\Support\Sidebar::layoutClass('other') }}">
         <div class="layout__main">
             <x-section-title title="অনুসন্ধান" />
 
@@ -23,8 +23,10 @@
                 {{ $articles->links() }}
             @endif
         </div>
-        <aside class="layout__side">
-            @include('partials.sidebar', ['mostRead' => $mostRead])
-        </aside>
+        @if (\App\Support\Sidebar::on('other'))
+            <aside class="layout__side">
+                @include('partials.sidebar')
+            </aside>
+        @endif
     </div>
 @endsection

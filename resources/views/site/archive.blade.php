@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
 @section('content')
-    <div class="layout">
+    <div class="{{ \App\Support\Sidebar::layoutClass('other') }}">
         <div class="layout__main">
             <x-section-title title="আর্কাইভ" />
             <div class="archive-page">
@@ -31,8 +31,10 @@
                 <p class="empty">শিরোনাম লিখে, বা তারিখ, এলাকা, বিভাগ বেছে "খুঁজুন" চাপুন।</p>
             @endif
         </div>
-        <aside class="layout__side">
-            @include('partials.sidebar', ['mostRead' => $mostRead, 'noArchive' => true])
-        </aside>
+        @if (\App\Support\Sidebar::on('other'))
+            <aside class="layout__side">
+                @include('partials.sidebar')
+            </aside>
+        @endif
     </div>
 @endsection

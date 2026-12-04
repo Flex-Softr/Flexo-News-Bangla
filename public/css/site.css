@@ -586,3 +586,11 @@ body { overflow-x: clip; }
 .pushbar__no{background:#f3f4f6;color:#374151}
 @media (max-width:520px){.pushbar{flex-direction:column;align-items:stretch;bottom:10px}.pushbar__btns button{flex:1}}
 .archive-form__q { width: 100%; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+
+/* ---- sidebar placement (Admin -> সাইডবার) ---- */
+.layout--full { grid-template-columns: minmax(0, 1fr); }
+.layout--left { grid-template-columns: 320px minmax(0, 1fr); }
+.layout--left > .layout__side { order: -1; }
+@media (max-width: 900px) { .layout--left { grid-template-columns: 1fr; } .layout--left > .layout__side { order: 0; } }
+.catlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+.catlist a { display: block; padding: .4rem 0; border-bottom: 1px solid var(--line); }

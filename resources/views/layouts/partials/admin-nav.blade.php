@@ -34,6 +34,7 @@
         'design' => ['label' => 'ডিজাইন', 'items' => [
             ['হেডার মেনু', 'admin.menu.edit', ['admin.menu.*'], 'categories', $user->can('manage-categories')],
             ['হোম সাজান', 'admin.home-layout.edit', ['admin.home-layout.*'], 'layout', $user->can('manage-categories')],
+            ['সাইডবার', 'admin.sidebar.edit', ['admin.sidebar.*'], 'layout', $user->can('manage-categories')],
             ['থিম ও হেডার', 'admin.theme.edit', ['admin.theme.*'], 'theme', $user->can('manage-settings')],
             ['ফটো কার্ড', 'admin.photocard.edit', ['admin.photocard.*'], 'photocard', $user->can('manage-settings')],
             ['ফন্ট', 'admin.fonts.index', ['admin.fonts.*'], 'fonts', $user->can('manage-settings')],

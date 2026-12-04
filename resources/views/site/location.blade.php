@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
 @section('content')
-    <div class="layout">
+    <div class="{{ \App\Support\Sidebar::layoutClass('category') }}">
         <div class="layout__main">
             <nav class="breadcrumb" aria-label="breadcrumb">
                 <a href="{{ route('home') }}">প্রচ্ছদ</a>
@@ -24,8 +24,10 @@
             </div>
             {{ $articles->links() }}
         </div>
-        <aside class="layout__side">
-            @include('partials.sidebar', ['mostRead' => $mostRead])
-        </aside>
+        @if (\App\Support\Sidebar::on('category'))
+            <aside class="layout__side">
+                @include('partials.sidebar')
+            </aside>
+        @endif
     </div>
 @endsection

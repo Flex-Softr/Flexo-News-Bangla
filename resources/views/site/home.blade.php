@@ -48,7 +48,7 @@
         </div>
     @endif
 
-    <div class="layout">
+    <div class="{{ \App\Support\Sidebar::layoutClass('home') }}">
         <div class="layout__main">
             <x-section-title title="সর্বশেষ" />
             <div class="list">
@@ -57,25 +57,11 @@
                 @endforeach
             </div>
         </div>
-        <aside class="layout__side">
-            @include('partials.ad', ['slot' => 'sidebar'])
-            @include('partials.archive-widget')
-
-            <section class="widget" data-tabs>
-                <div class="tabs" role="tablist">
-                    <button type="button" role="tab" class="is-active" data-tab="latest">সর্বশেষ</button>
-                    <button type="button" role="tab" data-tab="popular">জনপ্রিয়</button>
-                </div>
-                <ol class="rank" data-panel="latest">
-                    @foreach ($latest->take(6) as $item)<li><a href="{{ $item->url }}">{{ $item->title }}</a></li>@endforeach
-                </ol>
-                <ol class="rank" data-panel="popular" hidden>
-                    @forelse ($mostRead as $item)<li><a href="{{ $item->url }}">{{ $item->title }}</a></li>@empty
-                        <li class="muted">এখনও তথ্য নেই।</li>
-                    @endforelse
-                </ol>
-            </section>
-        </aside>
+        @if (\App\Support\Sidebar::on('home'))
+            <aside class="layout__side">
+                @include('partials.sidebar')
+            </aside>
+        @endif
     </div>
 
     @foreach ($sections as $section)

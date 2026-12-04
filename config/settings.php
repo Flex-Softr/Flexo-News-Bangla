@@ -86,6 +86,14 @@ return [
         'font_heading' => ['group' => 'fonts', 'type' => 'font', 'label' => 'হেডিং ফন্ট — শিরোনাম ও সেকশনের নাম', 'default' => 'kalpurush'],
         'font_secondary' => ['group' => 'fonts', 'type' => 'font', 'label' => 'সেকেন্ডারি ফন্ট — মেনু, তারিখ, ক্যাপশন, বাটন', 'default' => 'noto-serif'],
 
+        // ---- sidebar: edited on its own page (Admin -> সাইডবার), so 'hidden' from this form
+        'sidebar_widgets' => ['hidden' => true, 'group' => 'location', 'type' => 'text', 'label' => 'সাইডবার উইজেটের ক্রম', 'default' => ''],
+        'sidebar_position' => ['hidden' => true, 'group' => 'location', 'type' => 'select', 'label' => 'সাইডবার কোন পাশে', 'default' => 'right', 'options' => ['right' => 'ডান পাশে', 'left' => 'বাম পাশে']],
+        'sidebar_on_home' => ['hidden' => true, 'group' => 'location', 'type' => 'toggle', 'label' => 'হোমে সাইডবার', 'default' => true],
+        'sidebar_on_category' => ['hidden' => true, 'group' => 'location', 'type' => 'toggle', 'label' => 'বিভাগের পেজে সাইডবার', 'default' => true],
+        'sidebar_on_article' => ['hidden' => true, 'group' => 'location', 'type' => 'toggle', 'label' => 'সংবাদের পেজে সাইডবার', 'default' => true],
+        'sidebar_on_other' => ['hidden' => true, 'group' => 'location', 'type' => 'toggle', 'label' => 'অন্যান্য পেজে সাইডবার', 'default' => true],
+
         // ---- photo card: edited on its own page (Admin -> ফটো কার্ড), so 'hidden' from this form
         'card_template' => ['hidden' => true, 'group' => 'card', 'type' => 'select', 'label' => 'ফটো কার্ডের ডিজাইন', 'default' => 'bulletin',
             'options' => ['bulletin' => 'ডিপ রেড বুলেটিন (দুরন্ত টাইমস স্টাইল)', 'classic' => 'ক্লাসিক', 'gradient' => 'গ্র্যাডিয়েন্ট', 'panel' => 'ব্ল্যাক প্যানেল', 'mono' => 'মনোক্রোম', 'quote' => 'কোট কার্ড', 'overlay' => 'ফুল ফটো']],

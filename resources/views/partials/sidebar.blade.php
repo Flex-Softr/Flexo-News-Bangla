@@ -1,16 +1,6 @@
-@include('partials.ad', ['slot' => 'sidebar'])
-
-@unless ($noArchive ?? false)
-    @include('partials.archive-widget')
-@endunless
-
-@if ($mostRead->isNotEmpty())
-    <section class="widget">
-        <h2 class="widget__title">সর্বাধিক পঠিত</h2>
-        <ol class="rank">
-            @foreach ($mostRead as $item)
-                <li><a href="{{ $item->url }}">{{ $item->title }}</a></li>
-            @endforeach
-        </ol>
-    </section>
-@endif
+{{-- The sidebar column: widgets in the order (and on/off state) chosen in Admin -> সাইডবার. --}}
+@foreach (\App\Support\Sidebar::widgets() as $w)
+    @if ($w['on'])
+        @include('partials.widgets.'.$w['key'])
+    @endif
+@endforeach

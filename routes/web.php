@@ -72,6 +72,8 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
     // Newsroom management: admin + editor
     Route::middleware('role:admin,editor')->group(function () {
         Route::resource('categories', CategoryController::class)->except('show');
+        Route::get('/sidebar', [\App\Http\Controllers\Admin\SidebarController::class, 'edit'])->name('sidebar.edit');
+        Route::put('/sidebar', [\App\Http\Controllers\Admin\SidebarController::class, 'update'])->name('sidebar.update');
         Route::get('/home-layout', [HomeLayoutController::class, 'edit'])->name('home-layout.edit');
         Route::put('/home-layout', [HomeLayoutController::class, 'update'])->name('home-layout.update');
 

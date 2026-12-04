@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
 @section('content')
-    <div class="layout">
+    <div class="{{ \App\Support\Sidebar::layoutClass('other') }}">
         <article class="layout__main story">
             <nav class="breadcrumb" aria-label="breadcrumb"><a href="{{ route('home') }}">প্রচ্ছদ</a> › <a href="{{ route('videos') }}">ভিডিও</a></nav>
             <h1 class="story__title">{{ $video->title }}</h1>
@@ -29,8 +29,10 @@
                 </div>
             @endif
         </article>
-        <aside class="layout__side">
-            @include('partials.sidebar', ['mostRead' => $mostRead])
-        </aside>
+        @if (\App\Support\Sidebar::on('other'))
+            <aside class="layout__side">
+                @include('partials.sidebar')
+            </aside>
+        @endif
     </div>
 @endsection

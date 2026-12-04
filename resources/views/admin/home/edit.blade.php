@@ -42,7 +42,6 @@
             <p class="hint">হোমে একটি সেকশন, যেখানে পাঠক বিভাগ/জেলা বেছে সেই এলাকার খবর দেখে। লোকেশন যোগ করা না থাকলে সেকশনটি দেখায় না। লোকেশন বানান: <a href="{{ route('admin.locations.index') }}">কনটেন্ট → লোকেশন</a>।</p>
             <div class="theme__checks">
                 <label class="check"><input type="checkbox" name="home_loc_enabled" value="1" @checked(old('home_loc_enabled', setting('home_loc_enabled')))> হোমে এই সেকশন দেখান</label>
-                <label class="check"><input type="checkbox" name="sidebar_archive" value="1" @checked(old('sidebar_archive', setting('sidebar_archive')))> ডান পাশে "আর্কাইভ" উইজেট দেখান (তারিখ + এলাকা + বিভাগ দিয়ে খোঁজা)</label>
             </div>
             <div class="settings__grid">
                 <label>সেকশনের নাম

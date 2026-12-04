@@ -7,7 +7,7 @@
         </div>
     @endif
 
-    <div class="layout">
+    <div class="{{ \App\Support\Sidebar::layoutClass('article') }}">
         <article class="layout__main story"
                  @unless ($preview ?? false) data-hit-url="{{ route('article.hit', $article) }}" @endunless>
             <header class="print-head" aria-hidden="true">
@@ -113,9 +113,11 @@
             @endif
         </article>
 
-        <aside class="layout__side">
-            @include('partials.sidebar', ['mostRead' => $mostRead])
-        </aside>
+        @if (\App\Support\Sidebar::on('article'))
+            <aside class="layout__side">
+                @include('partials.sidebar')
+            </aside>
+        @endif
     </div>
 @endsection
 

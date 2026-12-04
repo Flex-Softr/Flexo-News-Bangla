@@ -73,7 +73,6 @@ class HomeLayoutController extends Controller
                 'home_loc_style' => $data['home_loc_style'],
                 'home_loc_after' => (int) $data['home_loc_after'],
                 'home_loc_limit' => (int) $data['home_loc_limit'],
-                'sidebar_archive' => $request->boolean('sidebar_archive'),
             ]);
         }
         $cache->flush();
