@@ -31,8 +31,9 @@ class MenuTest extends TestCase
         Category::factory()->create(['name' => 'ক্রিকেট', 'parent_id' => $sports->id]);
 
         $tree = app(NavigationService::class)->tree();
-        $this->assertSame('খেলা', $tree[0]['label']);
-        $this->assertSame('ক্রিকেট', $tree[0]['children'][0]['label']);
+        $this->assertSame('সর্বশেষ', $tree[0]['label']);
+        $this->assertSame('খেলা', $tree[1]['label']);
+        $this->assertSame('ক্রিকেট', $tree[1]['children'][0]['label']);
         $this->assertSame('ভিডিও', end($tree)['label']);
 
         $html = $this->get('/')->getContent();
@@ -107,7 +108,7 @@ class MenuTest extends TestCase
         $admin = $this->admin();
 
         $this->actingAs($admin)->post(route('admin.menu.seed'))->assertRedirect();
-        $this->assertSame(3, MenuItem::count()); // খেলা, ফুটবল, ভিডিও
+        $this->assertSame(4, MenuItem::count()); // সর্বশেষ, খেলা, ফুটবল, ভিডিও
         $this->assertSame(1, MenuItem::whereNotNull('parent_id')->count());
 
         $this->get(route('admin.menu.edit'))->assertOk()->assertSee('data-items', false)->assertSee('ফুটবল');
@@ -127,6 +128,6 @@ class MenuTest extends TestCase
 
         $nav = app(NavigationService::class);
         $nav->tree();
-        $this->assertSame('খেলা', $nav->tree()[0]['label']);
+        $this->assertSame('খেলা', $nav->tree()[1]['label']);
     }
 }

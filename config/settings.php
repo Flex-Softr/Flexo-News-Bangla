@@ -37,6 +37,11 @@ return [
         'site_tagline' => ['group' => 'general', 'type' => 'text', 'label' => 'ট্যাগলাইন', 'default' => 'সাফল্যের গল্প, সবার আগে', 'max' => 120],
         'site_description' => ['group' => 'general', 'type' => 'textarea', 'label' => 'সাইটের বিবরণ (Google-এ দেখায়)', 'default' => 'দেশ ও বিদেশের সর্বশেষ খবর এবং সফল মানুষের অনুপ্রেরণার গল্প।', 'max' => 300],
 
+        // ---- the automatic header menu (categories) can start with "সর্বশেষ" and end with "ভিডিও"
+        'menu_latest_show' => ['group' => 'theme', 'type' => 'toggle', 'label' => 'মেনুর শুরুতে "সর্বশেষ" লিংক (সব সংবাদের তালিকা)', 'default' => true],
+        'menu_latest_label' => ['group' => 'theme', 'type' => 'text', 'label' => '"সর্বশেষ" লিংকের নাম', 'default' => 'সর্বশেষ', 'allow_empty' => false, 'max' => 40],
+        'menu_videos_show' => ['group' => 'theme', 'type' => 'toggle', 'label' => 'মেনুর শেষে "ভিডিও" লিংক (ভিডিও পেজ)', 'default' => true],
+
         // ---- byline shown when no প্রতিনিধি is picked on a story
         'byline_default_name' => ['group' => 'general', 'type' => 'text', 'label' => 'প্রতিনিধি না বাছলে সংবাদে যে নাম দেখাবে', 'default' => 'ডেস্ক রিপোর্ট', 'max' => 80],
         'byline_default_designation' => ['group' => 'general', 'type' => 'text', 'label' => 'ওই নামের নিচের লেখা (ঐচ্ছিক)', 'default' => '', 'max' => 120],
@@ -105,7 +110,7 @@ return [
         'card_size' => ['hidden' => true, 'group' => 'card', 'type' => 'select', 'label' => 'কার্ডের সাইজ', 'default' => 'square',
             'options' => ['square' => 'স্কোয়ার ১০৮০×১০৮০', 'portrait' => 'পোর্ট্রেট ১০৮০×১৩৫০', 'landscape' => 'ল্যান্ডস্কেপ ১২০০×৬৩০']],
         'card_font' => ['hidden' => true, 'group' => 'card', 'type' => 'font', 'label' => 'কার্ডের শিরোনাম ফন্ট', 'default' => 'noto-sans'],
-        'card_cta' => ['hidden' => true, 'group' => 'card', 'type' => 'text', 'label' => 'কার্ডের নিচের লেখা', 'default' => 'বিস্তারিত কমেন্টে', 'max' => 40],
+        'card_cta' => ['hidden' => true, 'allow_empty' => true, 'group' => 'card', 'type' => 'text', 'label' => 'কার্ডের নিচের লেখা', 'default' => 'বিস্তারিত কমেন্টে', 'max' => 40],
 
         // ---- layout & pagination
         'pagination_mode' => ['group' => 'layout', 'type' => 'select', 'label' => 'পেজিনেশনের ধরন', 'default' => 'load_more',

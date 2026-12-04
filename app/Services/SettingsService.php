@@ -28,6 +28,11 @@ class SettingsService
             return $all[$key];
         }
 
+        // a box the owner emptied on purpose stays empty (no built-in name coming back)
+        if (array_key_exists($key, $all) && $all[$key] === '' && $this->allowsEmpty($key)) {
+            return '';
+        }
+
         return $default ?? config("settings.fields.$key.default");
     }
 
@@ -50,6 +55,9 @@ class SettingsService
         }
 
         foreach ($values as $key => $value) {
+            if ($value === null && $this->allowsEmpty($key)) {
+                $value = ''; // the form sends "" as null; keep it as an explicit "empty"
+            }
             Setting::updateOrCreate(['key' => $key], ['value' => is_bool($value) ? ($value ? '1' : '0') : $value]);
         }
 
@@ -60,6 +68,17 @@ class SettingsService
         Cache::forget($this->cacheKey());
         $this->memo = null;
         $this->pageCache->flush();
+    }
+
+    /** Free-text fields (site name, tagline ...) may be emptied; numbers, colours and selects always fall back to their default. */
+    private function allowsEmpty(string $key): bool
+    {
+        $field = config("settings.fields.$key");
+        if (! is_array($field)) {
+            return false;
+        }
+
+        return $field['allow_empty'] ?? (in_array($field['type'] ?? '', ['text', 'textarea'], true) && ! ($field['hidden'] ?? false));
     }
 
     /** @return array<string, mixed> */

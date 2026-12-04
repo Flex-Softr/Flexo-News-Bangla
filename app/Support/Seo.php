@@ -23,7 +23,7 @@ final class Seo
         $site = setting('site_name');
 
         return [
-            'title' => $title ? "$title | $site" : $site.' - '.setting('site_tagline'),
+            'title' => $title ? "$title | $site" : trim($site.(filled(setting('site_tagline')) ? ' - '.setting('site_tagline') : ''), ' -'),
             'description' => Str::limit(strip_tags($description ?: setting('site_description')), 200),
             'canonical' => $canonical ?: url()->current(),
             'image' => $image ?: (upload_url(setting('share_image')) ?: asset(ltrim(config('portal.seo.default_image'), '/'))),

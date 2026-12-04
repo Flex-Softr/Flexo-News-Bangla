@@ -8,7 +8,7 @@ use App\Support\Slug;
 use Illuminate\Database\Seeder;
 
 /**
- * Starter menu for a "success stories" portal. Everything here can be renamed,
+ * Standard starter menu ("সর্বশেষ" first and "ভিডিও" last are added by the menu itself). Everything here can be renamed,
  * re-ordered or re-designed later from  Admin -> বিভাগ ও মেনু / হোম সাজান.
  * Safe to run again: existing categories (matched by slug) are left as they are.
  */
@@ -16,13 +16,12 @@ class CategorySeeder extends Seeder
 {
     /** name => [layout, home stories, [children]] ; array order = menu order = home order */
     private const MENU = [
+        'জাতীয়' => [HomeLayout::LeadCards, 5, []],
         'সাফল্যের গল্প' => [HomeLayout::LeadSide, 5, []],
-        'স্কলারশিপ' => [HomeLayout::LeadCards, 5, []],
-        'শিক্ষা' => [HomeLayout::Compact, 4, ['উচ্চশিক্ষা', 'বিদেশে পড়াশোনা']],
-        'ক্যারিয়ার' => [HomeLayout::Compact, 4, []],
-        'স্বাস্থ্য' => [HomeLayout::Compact, 4, []],
         'উদ্যোক্তা' => [HomeLayout::LeadSide, 5, []],
-        'প্রযুক্তি' => [HomeLayout::Grid, 4, ['স্টার্টআপ']],
+        'শিক্ষা' => [HomeLayout::Compact, 4, ['উচ্চশিক্ষা']],
+        'চাকুরি' => [HomeLayout::Compact, 4, []],
+        'স্বাস্থ্য' => [HomeLayout::Compact, 4, []],
         'খেলা' => [HomeLayout::LeadCards, 5, []],
         'বিনোদন' => [HomeLayout::Grid, 4, []],
         'মতামত' => [HomeLayout::LeadSide, 5, []],

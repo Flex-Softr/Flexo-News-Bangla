@@ -54,7 +54,16 @@ class DemoContentSeeder extends Seeder
             'name' => 'রিপোর্টার (ডেমো)', 'password' => 'demo-password-1', 'role' => UserRole::Reporter->value, 'is_active' => true,
         ]);
 
-        $categories = Category::pluck('id', 'name');
+        // the demo texts were written for an older starter list; they land in the closest standard category
+        $renamed = ['স্কলারশিপ' => 'শিক্ষা', 'ক্যারিয়ার' => 'চাকুরি', 'প্রযুক্তি' => 'জাতীয়', 'বিদেশে পড়াশোনা' => 'উচ্চশিক্ষা', 'স্টার্টআপ' => 'উদ্যোক্তা'];
+        $ids = Category::pluck('id', 'name');
+        $categories = new class($ids, $renamed) implements \ArrayAccess {
+            public function __construct(private $ids, private array $renamed) {}
+            public function offsetGet(mixed $k): mixed { return $this->ids[$this->renamed[$k] ?? $k]; }
+            public function offsetExists(mixed $k): bool { return isset($this->ids[$this->renamed[$k] ?? $k]); }
+            public function offsetSet(mixed $k, mixed $v): void {}
+            public function offsetUnset(mixed $k): void {}
+        };
         $colors = [[200, 16, 46], [20, 90, 160], [30, 130, 90], [210, 120, 20], [90, 50, 150], [20, 110, 120]];
 
         foreach ($this->interleave($this->stories()) as $i => $s) {

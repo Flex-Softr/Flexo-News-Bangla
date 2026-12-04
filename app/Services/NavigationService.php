@@ -84,7 +84,12 @@ class NavigationService
         // a sub-category whose parent is hidden from the menu moves up to the top level
         $roots = $all->filter(fn (Category $c) => ! $c->parent_id || ! in_array($c->parent_id, $ids, true));
         $nodes = $roots->map(fn (Category $c) => ['ref' => $c->id, 'label' => $c->name, 'url' => $c->url, 'children' => $build($c->id, 1)])->values()->all();
-        $nodes[] = ['ref' => null, 'label' => 'ভিডিও', 'url' => route('videos'), 'children' => []];
+        if (setting('menu_latest_show')) {
+            array_unshift($nodes, ['ref' => null, 'label' => (string) (setting('menu_latest_label') ?: 'সর্বশেষ'), 'url' => route('latest'), 'children' => []]);
+        }
+        if (setting('menu_videos_show')) {
+            $nodes[] = ['ref' => null, 'label' => 'ভিডিও', 'url' => route('videos'), 'children' => []];
+        }
 
         return $nodes;
     }
