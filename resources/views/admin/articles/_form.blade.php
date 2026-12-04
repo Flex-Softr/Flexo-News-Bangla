@@ -114,6 +114,6 @@
             </label>
         </div>
 
-        <button type="submit" class="btn btn--block">সংরক্ষণ করুন</button>
+        <button type="submit" class="btn btn--block">{{ $article->exists ? 'সংরক্ষণ করুন' : 'নিউজ প্রকাশ করুন' }}</button>
     </div>
 </div>
