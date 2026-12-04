@@ -28,13 +28,21 @@
 
             <h1 class="story__title">{{ $article->title }}</h1>
 
-            <div class="byline">
-                <span class="byline__pic" aria-hidden="true">@if ($article->author->avatar_url)<img src="{{ $article->author->avatar_url }}" alt="" width="48" height="48" loading="lazy">@else{{ mb_substr($article->author->name, 0, 1) }}@endif</span>
-                <span class="byline__who">
-                    <strong class="byline__name">{{ $article->author->name }}</strong>
-                    @if ($article->author->designation)<span class="byline__role">{{ $article->author->designation }}</span>@endif
-                </span>
-            </div>
+            @php
+                $rep = $article->reporter;
+                $byName = $rep?->name ?? setting('byline_default_name');
+                $byRole = $rep ? $rep->designation : setting('byline_default_designation');
+                $byPic = $rep ? $rep->avatar_url : (upload_url(setting('byline_default_photo')) ?: upload_url(setting('favicon')));
+            @endphp
+            @if (filled($byName))
+                <div class="byline">
+                    <span class="byline__pic" aria-hidden="true">@if ($byPic)<img src="{{ $byPic }}" alt="" width="48" height="48" loading="lazy">@elseif ($rep){{ mb_substr($byName, 0, 1) }}@else @svg('fas-newspaper', 'ico')@endif</span>
+                    <span class="byline__who">
+                        <strong class="byline__name">{{ $byName }}</strong>
+                        @if (filled($byRole))<span class="byline__role">{{ $byRole }}</span>@endif
+                    </span>
+                </div>
+            @endif
 
             <p class="story__meta">
                 <time datetime="{{ $article->published_at?->toIso8601String() }}">

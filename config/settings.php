@@ -37,6 +37,11 @@ return [
         'site_tagline' => ['group' => 'general', 'type' => 'text', 'label' => 'ট্যাগলাইন', 'default' => 'সাফল্যের গল্প, সবার আগে', 'max' => 120],
         'site_description' => ['group' => 'general', 'type' => 'textarea', 'label' => 'সাইটের বিবরণ (Google-এ দেখায়)', 'default' => 'দেশ ও বিদেশের সর্বশেষ খবর এবং সফল মানুষের অনুপ্রেরণার গল্প।', 'max' => 300],
 
+        // ---- byline shown when no প্রতিনিধি is picked on a story
+        'byline_default_name' => ['group' => 'general', 'type' => 'text', 'label' => 'প্রতিনিধি না বাছলে সংবাদে যে নাম দেখাবে', 'default' => 'ডেস্ক রিপোর্ট', 'max' => 80],
+        'byline_default_designation' => ['group' => 'general', 'type' => 'text', 'label' => 'ওই নামের নিচের লেখা (ঐচ্ছিক)', 'default' => '', 'max' => 120],
+        'byline_default_photo' => ['group' => 'general', 'type' => 'image', 'label' => 'ওই নামের ছবি (ফাঁকা থাকলে ফেভিকন, তা-ও না থাকলে আইকন)', 'width' => 400],
+
         // ---- branding
         'logo' => ['group' => 'branding', 'type' => 'image', 'label' => 'লোগো (হেডার) — স্বচ্ছ PNG ভালো', 'width' => 600],
         'logo_footer' => ['group' => 'branding', 'type' => 'image', 'label' => 'ফুটার লোগো (ফাঁকা থাকলে হেডার লোগো)', 'width' => 600],

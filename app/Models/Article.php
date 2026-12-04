@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 #[Fillable([
-    'category_id', 'user_id', 'title', 'slug', 'excerpt', 'body',
+    'category_id', 'user_id', 'reporter_id', 'title', 'slug', 'excerpt', 'body',
     'image_path', 'image_caption', 'status', 'published_at',
     'is_featured', 'is_breaking',
 ])]
@@ -53,6 +53,11 @@ class Article extends Model
     public function locations(): BelongsToMany
     {
         return $this->belongsToMany(Location::class, 'article_location');
+    }
+
+    public function reporter(): BelongsTo
+    {
+        return $this->belongsTo(Reporter::class);
     }
 
     public function author(): BelongsTo

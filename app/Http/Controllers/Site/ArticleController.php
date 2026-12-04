@@ -15,7 +15,7 @@ class ArticleController extends Controller
     public function show(int $article, HomepageService $home, ?string $slug = null): Response|RedirectResponse|\Illuminate\Contracts\View\View
     {
         $model = Article::query()
-            ->with(['category:id,name,slug', 'author:id,name,designation,avatar_path', 'tags:id,name,slug', 'categories:id,name,slug'])
+            ->with(['category:id,name,slug', 'author:id,name,designation,avatar_path', 'reporter', 'tags:id,name,slug', 'categories:id,name,slug'])
             ->findOrFail($article);
 
         // Drafts, pending and still-scheduled articles do not exist for the public.

@@ -52,6 +52,21 @@
                 @endif
             @endif
 
+            @php
+                $reporters = \App\Models\Reporter::query()->ordered()->get(['id', 'name', 'designation', 'is_active']);
+            @endphp
+            @if ($reporters->isNotEmpty())
+                <label>প্রতিনিধি (সংবাদের পেজে নাম, পদবি ও ছবি দেখাবে)
+                    <select name="reporter_id">
+                        <option value="">— {{ setting('byline_default_name') ?: 'নেই' }} (ডিফল্ট) —</option>
+                        @foreach ($reporters as $r)
+                            @continue(! $r->is_active && (int) $article->reporter_id !== $r->id)
+                            <option value="{{ $r->id }}" @selected((int) old('reporter_id', $article->reporter_id) === $r->id)>{{ $r->name }}@if ($r->designation) — {{ $r->designation }}@endif</option>
+                        @endforeach
+                    </select>
+                </label>
+            @endif
+
             <label>প্রধান বিভাগ *
                 <select name="category_id" required data-main-category>
                     <option value="">— নির্বাচন করুন —</option>

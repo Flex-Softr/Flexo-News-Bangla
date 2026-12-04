@@ -38,6 +38,7 @@ class ArticleRequest extends FormRequest
             'published_at' => ['nullable', 'date'],
             'is_featured' => ['nullable', 'boolean'],
             'is_breaking' => ['nullable', 'boolean'],
+            'reporter_id' => ['nullable', 'integer', Rule::exists('reporters', 'id')],
             'tags' => ['nullable', 'string', 'max:300'],
             'send_push' => ['nullable', 'boolean'],
         ];
@@ -56,6 +57,7 @@ class ArticleRequest extends FormRequest
             'image_caption' => 'ছবির ক্যাপশন',
             'status' => 'স্ট্যাটাস',
             'published_at' => 'প্রকাশের সময়',
+            'reporter_id' => 'প্রতিনিধি',
             'tags' => 'ট্যাগ',
         ];
     }

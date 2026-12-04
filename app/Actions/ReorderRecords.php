@@ -25,6 +25,7 @@ class ReorderRecords
         'videos' => [Video::class, 'position'],
         'ads' => [Ad::class, 'position'],
         'pages' => [\App\Models\Page::class, 'position'],
+        'reporters' => [\App\Models\Reporter::class, 'position'],
     ];
 
     public function __construct(private readonly PageCache $cache) {}

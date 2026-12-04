@@ -22,24 +22,51 @@ class ByLinePrintTest extends TestCase
         return Article::factory()->create(['user_id' => $author->id]);
     }
 
-    public function test_story_shows_author_photo_name_and_title(): void
+    public function test_story_shows_the_chosen_reporter_not_the_staff_author(): void
     {
-        $author = $this->staff(['name' => 'আবদুল্লাহ বিন জিয়াদ', 'designation' => 'নিজস্ব প্রতিনিধি', 'avatar_path' => 'avatars/me.webp']);
-        $html = $this->get($this->story($author)->url)->assertOk()->getContent();
+        $author = $this->staff(['name' => 'ডেস্কের স্টাফ', 'designation' => 'সাব এডিটর', 'avatar_path' => 'avatars/staff.webp']);
+        $reporter = \App\Models\Reporter::create(['name' => 'আবদুল্লাহ বিন জিয়াদ', 'designation' => 'নিজস্ব প্রতিনিধি', 'photo_path' => 'reporters/me.webp']);
+        $article = $this->story($author);
+        $article->update(['reporter_id' => $reporter->id]);
+        $html = $this->get($article->url)->assertOk()->getContent();
 
         $this->assertStringContainsString('আবদুল্লাহ বিন জিয়াদ', $html);
         $this->assertStringContainsString('নিজস্ব প্রতিনিধি', $html);
-        $this->assertStringContainsString('uploads/avatars/me.webp', $html);
+        $this->assertStringContainsString('uploads/reporters/me.webp', $html);
+        $this->assertStringNotContainsString('ডেস্কের স্টাফ', $html);
+        $this->assertStringNotContainsString('uploads/avatars/staff.webp', $html);
     }
 
-    public function test_without_photo_the_first_letter_is_shown_and_no_title_line_appears(): void
+    public function test_without_a_reporter_the_story_shows_desk_report_never_the_logged_in_staff(): void
     {
-        $author = $this->staff(['name' => 'রাহিম', 'designation' => null, 'avatar_path' => null]);
+        $author = $this->staff(['name' => 'রাহিম', 'designation' => 'সাব এডিটর', 'avatar_path' => 'avatars/r.webp']);
         $html = $this->get($this->story($author)->url)->getContent();
 
+        $this->assertStringContainsString('ডেস্ক রিপোর্ট', $html);
         $this->assertStringContainsString('class="byline__pic"', $html);
         $this->assertStringNotContainsString('byline__role', $html);
         $this->assertStringNotContainsString('uploads/avatars', $html);
+        $this->assertStringNotContainsString('সাব এডিটর', $html);
+    }
+
+    public function test_admin_manages_reporters_and_picks_one_on_a_story(): void
+    {
+        $admin = $this->staff();
+        $this->actingAs($admin)->post(route('admin.reporters.store'), ['name' => 'কামাল হোসেন', 'designation' => 'চাঁদপুর প্রতিনিধি', 'is_active' => '1'])->assertSessionHasNoErrors();
+        $reporter = \App\Models\Reporter::firstOrFail();
+        $this->actingAs($admin)->get(route('admin.reporters.index'))->assertOk()->assertSee('কামাল হোসেন');
+
+        $article = $this->story($admin);
+        $this->actingAs($admin)->put(route('admin.articles.update', $article), [
+            'title' => 'নতুন শিরোনাম', 'category_id' => $article->category_id, 'body' => str_repeat('লেখা ', 20),
+            'status' => 'published', 'reporter_id' => $reporter->id,
+        ])->assertSessionHasNoErrors();
+        $this->assertSame($reporter->id, $article->fresh()->reporter_id);
+        $this->get($article->fresh()->url)->assertSee('কামাল হোসেন')->assertSee('চাঁদপুর প্রতিনিধি');
+
+        $this->actingAs($admin)->delete(route('admin.reporters.destroy', $reporter))->assertRedirect();
+        $this->assertNull($article->fresh()->reporter_id);
+        $this->get($article->fresh()->url)->assertSee('ডেস্ক রিপোর্ট');
     }
 
     public function test_admin_can_save_designation_and_upload_then_remove_a_photo(): void

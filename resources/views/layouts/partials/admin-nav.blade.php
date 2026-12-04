@@ -27,6 +27,7 @@
             ['মিডিয়া', 'admin.media.index', ['admin.media.*'], 'photocard'],
             ['বিভাগ ও মেনু', 'admin.categories.index', ['admin.categories.*'], 'categories', $user->can('manage-categories')],
             ['লোকেশন', 'admin.locations.index', ['admin.locations.*'], 'location', $user->can('manage-categories')],
+            ['প্রতিনিধি', 'admin.reporters.index', ['admin.reporters.*'], 'users', $user->can('manage-reporters')],
             ['পেজ', 'admin.pages.index', ['admin.pages.*'], 'page', $user->can('manage-pages')],
             ['ভিডিও', 'admin.videos.index', ['admin.videos.*'], 'video', $user->can('manage-videos')],
             ['বিজ্ঞাপন', 'admin.ads.index', ['admin.ads.*'], 'ads', $user->can('manage-ads')],

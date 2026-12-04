@@ -43,6 +43,7 @@ class BuildArticleAttributes
 
         return [
             'category_id' => (int) $input['category_id'],
+            'reporter_id' => filled($input['reporter_id'] ?? null) ? (int) $input['reporter_id'] : null,
             'title' => trim($input['title']),
             'slug' => Slug::make($input['title']),
             'excerpt' => filled($input['excerpt'] ?? null) ? trim($input['excerpt']) : null,

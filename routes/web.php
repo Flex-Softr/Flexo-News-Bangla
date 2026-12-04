@@ -95,6 +95,7 @@ Route::middleware(['auth', 'active'])->prefix('admin')->name('admin.')->group(fu
         Route::get('/push', [\App\Http\Controllers\Admin\PushController::class, 'index'])->name('push.index');
         Route::post('/push/register', [\App\Http\Controllers\Admin\PushController::class, 'register'])->name('push.register');
         Route::post('/push/send', [\App\Http\Controllers\Admin\PushController::class, 'send'])->name('push.send');
+        Route::resource('reporters', \App\Http\Controllers\Admin\ReporterController::class)->except('show');
         Route::resource('pages', PageController::class)->except('show');
         Route::resource('videos', VideoController::class)->except('show');
         Route::resource('ads', AdController::class)->except('show');

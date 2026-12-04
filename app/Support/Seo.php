@@ -42,7 +42,7 @@ final class Seo
                 'type' => 'article',
                 'published' => $article->published_at?->toIso8601String(),
                 'modified' => $article->updated_at?->toIso8601String(),
-                'author' => $article->author?->name,
+                'author' => $article->reporter?->name ?? setting('byline_default_name'),
                 'section' => $article->category?->name,
                 'headline' => $article->title,
             ],
