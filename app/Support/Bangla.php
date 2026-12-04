@@ -61,6 +61,20 @@ final class Bangla
         return '';
     }
 
+    /** ['শনিবার', '৫ ডিসেম্বর, ২০২৬, ২১ অগ্রহায়ণ ১৪৩৩ বঙ্গাব্দ'] for the header */
+    public static function headerDate(?DateTimeInterface $date): array
+    {
+        if (! $date) {
+            return ['', ''];
+        }
+        $c = Carbon::instance($date);
+
+        return [
+            self::WEEKDAYS[(int) $c->format('w')],
+            self::digits($c->format('j')).' '.self::MONTHS[(int) $c->format('n')].', '.self::digits($c->format('Y')).', '.self::banglaDate($date),
+        ];
+    }
+
     /** "শুক্রবার, ৪ ডিসেম্বর ২০২৬ খ্রিস্টাব্দ | ২০ অগ্রহায়ণ ১৪৩৩ বঙ্গাব্দ" */
     public static function fullDateBoth(?DateTimeInterface $date): string
     {
