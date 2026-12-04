@@ -28,7 +28,7 @@ class PhotoCardController extends Controller
             'sample' => $sample?->cardData() ?? [
                 'title' => 'কৃষকের ছেলে এখন নাসার গবেষণা দলে, গ্রামজুড়ে আনন্দ', 'category' => 'সাফল্যের গল্প', 'date' => bn_fulldate(now()),
                 'image' => null, 'site' => setting('site_name'), 'host' => parse_url(url('/'), PHP_URL_HOST),
-                'logo' => upload_url(setting('logo')), 'color' => setting('color_primary'),
+                'logo' => upload_url(setting('logo')), 'logoLight' => upload_url(setting('logo_dark')), 'dateFull' => bn_fulldate(now()), 'color' => setting('color_primary'),
             ],
         ]);
     }

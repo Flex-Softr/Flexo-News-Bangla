@@ -49,7 +49,7 @@ return [
 
         // ---- theme & header: edited on its own page (Admin -> থিম ও হেডার), so 'hidden' from the general settings form
         'header_style' => ['hidden' => true, 'group' => 'theme', 'type' => 'select', 'label' => 'হেডারের ডিজাইন', 'default' => 'classic',
-            'options' => ['classic' => 'ক্লাসিক', 'centered' => 'সেন্টার্ড', 'compact' => 'কমপ্যাক্ট', 'dark' => 'ডার্ক', 'brand' => 'ব্র্যান্ড বার', 'magazine' => 'ম্যাগাজিন']],
+            'options' => ['bulletin' => 'ডিপ রেড বুলেটিন (দুরন্ত টাইমস স্টাইল)', 'classic' => 'ক্লাসিক', 'centered' => 'সেন্টার্ড', 'compact' => 'কমপ্যাক্ট', 'dark' => 'ডার্ক', 'brand' => 'ব্র্যান্ড বার', 'magazine' => 'ম্যাগাজিন']],
         'header_sticky' => ['hidden' => true, 'group' => 'theme', 'type' => 'toggle', 'label' => 'স্ক্রল করলে মেনু উপরে আটকে থাকবে', 'default' => true],
         'header_show_ad' => ['hidden' => true, 'group' => 'theme', 'type' => 'toggle', 'label' => 'হেডারে ব্যানার বিজ্ঞাপন', 'default' => true],
         'header_show_date' => ['hidden' => true, 'group' => 'theme', 'type' => 'toggle', 'label' => 'তারিখ দেখান', 'default' => true],
@@ -87,8 +87,8 @@ return [
         'font_secondary' => ['group' => 'fonts', 'type' => 'font', 'label' => 'সেকেন্ডারি ফন্ট — মেনু, তারিখ, ক্যাপশন, বাটন', 'default' => 'noto-serif'],
 
         // ---- photo card: edited on its own page (Admin -> ফটো কার্ড), so 'hidden' from this form
-        'card_template' => ['hidden' => true, 'group' => 'card', 'type' => 'select', 'label' => 'ফটো কার্ডের ডিজাইন', 'default' => 'classic',
-            'options' => ['classic' => 'ক্লাসিক', 'gradient' => 'গ্র্যাডিয়েন্ট', 'panel' => 'ব্ল্যাক প্যানেল', 'mono' => 'মনোক্রোম', 'quote' => 'কোট কার্ড', 'overlay' => 'ফুল ফটো']],
+        'card_template' => ['hidden' => true, 'group' => 'card', 'type' => 'select', 'label' => 'ফটো কার্ডের ডিজাইন', 'default' => 'bulletin',
+            'options' => ['bulletin' => 'ডিপ রেড বুলেটিন (দুরন্ত টাইমস স্টাইল)', 'classic' => 'ক্লাসিক', 'gradient' => 'গ্র্যাডিয়েন্ট', 'panel' => 'ব্ল্যাক প্যানেল', 'mono' => 'মনোক্রোম', 'quote' => 'কোট কার্ড', 'overlay' => 'ফুল ফটো']],
         'card_size' => ['hidden' => true, 'group' => 'card', 'type' => 'select', 'label' => 'কার্ডের সাইজ', 'default' => 'square',
             'options' => ['square' => 'স্কোয়ার ১০৮০×১০৮০', 'portrait' => 'পোর্ট্রেট ১০৮০×১৩৫০', 'landscape' => 'ল্যান্ডস্কেপ ১২০০×৬৩০']],
         'card_font' => ['hidden' => true, 'group' => 'card', 'type' => 'font', 'label' => 'কার্ডের শিরোনাম ফন্ট', 'default' => 'noto-sans'],

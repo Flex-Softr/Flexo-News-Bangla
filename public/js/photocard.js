@@ -6,7 +6,7 @@
  * cannot. It also costs the server nothing.
  *
  * PhotoCard.render(data, scale) -> Promise<Blob>
- *   data.template : classic | gradient | panel | mono | quote | overlay
+ *   data.template : bulletin | classic | gradient | panel | mono | quote | overlay
  *   data.size     : square 1080x1080 | portrait 1080x1350 | landscape 1200x630
  *
  * Markup:  <button data-card-download data-card='{json}'>   click = download JPG
@@ -77,13 +77,13 @@
         var body = function (wt) { return function (s) { return wt + ' ' + s + 'px "' + bodyF + '"' + tail; }; };
 
         // make sure every font is really loaded before drawing (else the canvas uses a fallback)
-        var sample = (d.title || '') + (d.date || '') + (d.cta || '');
+        var sample = (d.title || '') + (d.date || '') + (d.dateFull || '') + (d.cta || '') + (d.site || '');
         var fonts = Promise.all([
             document.fonts.load('700 40px "' + headF + '"', sample), document.fonts.load('400 24px "' + headF + '"', sample),
             document.fonts.load('700 24px "' + bodyF + '"', sample), document.fonts.load('400 24px "' + bodyF + '"', sample)
         ]).catch(function () {});
         var photo = d.image ? loadImage(d.image).catch(function () { return null; }) : Promise.resolve(null);
-        var logo = d.logo ? loadImage(d.logo).catch(function () { return null; }) : Promise.resolve(null);
+        var logo = (d.template === 'bulletin' && d.logoLight ? d.logoLight : d.logo) ? loadImage(d.template === 'bulletin' && d.logoLight ? d.logoLight : d.logo).catch(function () { return null; }) : Promise.resolve(null);
 
         return Promise.all([fonts, photo, logo]).then(function (r) {
             var img = r[1], logoImg = r[2];
@@ -263,7 +263,61 @@
                 text((d.cta ? d.cta + ' · ' : '') + (d.host || ''), W - P, H - foot * 0.2, body(500), fs * 0.9, '#777', 'right');
             }
 
-            ({ classic: classic, gradient: gradient, panel: panel, mono: mono, quote: quote, overlay: overlay }[d.template] || classic)();
+            /* ------------------------------------------------ 7. bulletin (deep-red, dotted, framed photo, white+yellow headline) */
+            function bulletin() {
+                // background: radial deep red with halftone dots fading in from the top and bottom edges
+                var g = ctx.createRadialGradient(W / 2, H * 0.5, H * 0.1, W / 2, H * 0.5, H * 0.8);
+                g.addColorStop(0, '#b80000'); g.addColorStop(0.65, '#8f0000'); g.addColorStop(1, '#4d0000');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+                var step = Math.max(10, W * 0.011);
+                function dots(y0, y1, up) {
+                    for (var yy = y0; yy < y1; yy += step) {
+                        var t = (yy - y0) / (y1 - y0); t = up ? 1 - t : t;
+                        for (var xx = (Math.round(yy / step) % 2) * step / 2; xx < W; xx += step) {
+                            ctx.fillStyle = 'rgba(0,0,0,' + (0.32 * (1 - t)).toFixed(3) + ')';
+                            ctx.beginPath(); ctx.arc(xx, yy, step * 0.17 * (1 - t * 0.6), 0, 7); ctx.fill();
+                        }
+                    }
+                }
+                dots(0, H * 0.12, false); dots(H * 0.66, H * 0.96, false);
+
+                var top = H * 0.116, ph = H * 0.548, foot = H * 0.054;
+                // date (top left) and logo (top right)
+                var df = Math.round(H * 0.034);
+                text(d.dateFull || d.date || '', W * 0.063, top * 0.62, head(700), df, '#fff');
+                drawLogo(W * 0.74, top * 0.1, W * 0.225, top * 0.8, 'right', '#fff', d.site);
+                // framed photo
+                var fx = W * 0.002, fw = W - 2 * fx;
+                photoBox(fx, top, fw, ph, false, H * 0.026);
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(3, H * 0.004);
+                roundRect(ctx, fx, top, fw, ph, H * 0.026); ctx.stroke();
+                // headline: first lines white, the last half yellow
+                var ty = top + ph + H * 0.02, th = H - foot - ty - H * 0.012;
+                var f = fit(ctx, d.title || '', head(800), W - 2 * P * 0.9, th, Math.round(H * (landscape ? 0.088 : 0.062)), 22, 1.5), lh = f.size * 1.5;
+                var whiteN = Math.ceil(f.lines.length / 2), y0 = ty + (th - f.lines.length * lh) / 2;
+                ctx.font = head(800)(f.size); ctx.textAlign = 'center';
+                f.lines.forEach(function (line, i) {
+                    ctx.fillStyle = f.lines.length === 1 ? '#fff' : (i < whiteN ? '#fff' : '#ffd24a');
+                    ctx.fillText(line, W / 2, y0 + i * lh + f.size * 1.05);
+                });
+                ctx.textAlign = 'left';
+                // footer bar
+                var fy = H - foot;
+                ctx.fillStyle = 'rgba(60,0,0,.55)'; ctx.fillRect(0, fy, W, foot);
+                ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(0, fy, W, 2);
+                var sf = Math.round(foot * 0.46), mid = fy + foot / 2 + sf * 0.34, ic = foot * 0.34, ix = W * 0.017;
+                [['#1877f2', 'f'], ['#ff0000', '▶'], ['#111', '♪'], ['#d6249f', '◎']].forEach(function (b, i) {
+                    var cx = ix + ic / 2 + i * (ic * 1.2);
+                    ctx.fillStyle = b[0]; ctx.beginPath(); ctx.arc(cx, fy + foot / 2, ic / 2, 0, 7); ctx.fill();
+                    ctx.fillStyle = '#fff'; ctx.font = head(700)(Math.round(ic * 0.62)); ctx.textAlign = 'center';
+                    ctx.fillText(b[1], cx, fy + foot / 2 + ic * 0.22); ctx.textAlign = 'left';
+                });
+                text(d.site || '', ix + ic * 4.9, mid, head(700), sf, '#fff');
+                text(d.cta || '', W / 2, mid, head(700), Math.round(sf * 1.08), '#fff', 'center');
+                text(d.host || '', W - W * 0.017, mid, body(600), sf, '#fff', 'right');
+            }
+
+            ({ bulletin: bulletin, classic: classic, gradient: gradient, panel: panel, mono: mono, quote: quote, overlay: overlay }[d.template] || classic)();
 
             return new Promise(function (resolve, reject) {
                 canvas.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error('toBlob')); }, 'image/jpeg', 0.92);
