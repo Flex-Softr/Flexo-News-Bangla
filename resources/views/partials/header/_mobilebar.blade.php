@@ -11,6 +11,6 @@
         @endif
     </div>
     @if (setting('header_show_date'))
-        <div class="mbar__date">{{ bn_fulldate(now()) }}</div>
+        <div class="mbar__date">{{ bn_fulldate_both(now()) }}</div>
     @endif
 </div>

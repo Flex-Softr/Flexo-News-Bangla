@@ -1,7 +1,6 @@
 <div class="hdr__topbar">
     <div class="container hdr__topbar-in">
         @include('partials.header._date')
-        @include('partials.header._social')
     </div>
 </div>
 <div class="hdr__top">

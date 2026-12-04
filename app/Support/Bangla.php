@@ -32,6 +32,41 @@ final class Bangla
         return self::WEEKDAYS[(int) Carbon::instance($date)->format('w')].', '.self::date($date);
     }
 
+    private const BN_MONTHS = ['বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন', 'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র'];
+
+    /** Bangladesh revised calendar: "২০ অগ্রহায়ণ ১৪৩৩ বঙ্গাব্দ" (new year on 14 April). */
+    public static function banglaDate(?DateTimeInterface $date): string
+    {
+        if (! $date) {
+            return '';
+        }
+
+        $c = Carbon::instance($date)->startOfDay();
+        $start = Carbon::create($c->year, 4, 14)->startOfDay();
+        if ($c->lt($start)) {
+            $start = Carbon::create($c->year - 1, 4, 14)->startOfDay();
+        }
+        $year = $start->year - 593;
+        $leap = Carbon::create($start->year + 1, 1, 1)->isLeapYear();
+        $lengths = [31, 31, 31, 31, 31, 30, 30, 30, 30, 30, $leap ? 31 : 30, 30];
+
+        $day = (int) $start->diffInDays($c); // 0-based day of the Bangla year
+        foreach ($lengths as $i => $len) {
+            if ($day < $len) {
+                return self::digits((string) ($day + 1)).' '.self::BN_MONTHS[$i].' '.self::digits((string) $year).' বঙ্গাব্দ';
+            }
+            $day -= $len;
+        }
+
+        return '';
+    }
+
+    /** "শুক্রবার, ৪ ডিসেম্বর ২০২৬ খ্রিস্টাব্দ | ২০ অগ্রহায়ণ ১৪৩৩ বঙ্গাব্দ" */
+    public static function fullDateBoth(?DateTimeInterface $date): string
+    {
+        return $date ? self::fullDate($date).' খ্রিস্টাব্দ | '.self::banglaDate($date) : '';
+    }
+
     public static function digits(string $value): string
     {
         return strtr($value, array_combine(range(0, 9), self::DIGITS) ?: []);

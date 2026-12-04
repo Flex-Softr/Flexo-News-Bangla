@@ -57,7 +57,7 @@
     <ul class="drawer__list">
         @include('partials.drawer-items', ['nodes' => $navTree])
     </ul>
-    <div class="drawer__foot">{{ bn_fulldate(now()) }}</div>
+    <div class="drawer__foot">{{ bn_fulldate_both(now()) }}</div>
 </aside>
 
 <main id="main" class="container">
@@ -76,12 +76,7 @@
     } catch (\Throwable) {
         $footerPages = collect();
     }
-    $socials = array_filter([
-        'fab-facebook-f' => ['Facebook', setting('social_facebook')],
-        'fab-youtube' => ['YouTube', setting('social_youtube')],
-        'fab-x-twitter' => ['X', setting('social_x')],
-        'fab-linkedin-in' => ['LinkedIn', setting('social_linkedin')],
-    ], fn ($s) => filled($s[1]) && str_starts_with($s[1], 'http'));
+    $socials = social_links();
 @endphp
 
 <footer class="site-footer">

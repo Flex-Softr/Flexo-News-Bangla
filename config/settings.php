@@ -131,6 +131,7 @@ return [
         'contact_address' => ['group' => 'contact', 'type' => 'textarea', 'label' => 'ঠিকানা', 'default' => '', 'max' => 300],
         'editor_name' => ['group' => 'contact', 'type' => 'text', 'label' => 'সম্পাদক ও প্রকাশকের নাম', 'default' => '', 'max' => 120],
         'social_facebook' => ['group' => 'contact', 'type' => 'text', 'label' => 'Facebook লিংক', 'default' => '', 'max' => 250],
+        'social_instagram' => ['group' => 'contact', 'type' => 'text', 'label' => 'Instagram লিংক', 'default' => '', 'max' => 250],
         'social_youtube' => ['group' => 'contact', 'type' => 'text', 'label' => 'YouTube লিংক', 'default' => '', 'max' => 250],
         'social_x' => ['group' => 'contact', 'type' => 'text', 'label' => 'X (Twitter) লিংক', 'default' => '', 'max' => 250],
         'social_linkedin' => ['group' => 'contact', 'type' => 'text', 'label' => 'LinkedIn লিংক', 'default' => '', 'max' => 250],

@@ -41,4 +41,28 @@ class EmptySettingTest extends TestCase
         $this->assertDatabaseHas('categories', ['name' => 'পুরনো', 'show_in_menu' => false]);
         $this->get('/latest')->assertOk();
     }
+
+    public function test_bangla_calendar_dates(): void
+    {
+        $f = fn (string $d) => \App\Support\Bangla::banglaDate(\Illuminate\Support\Carbon::parse($d));
+        $this->assertSame('২০ অগ্রহায়ণ ১৪৩৩ বঙ্গাব্দ', $f('2026-12-04'));
+        $this->assertSame('১ বৈশাখ ১৪৩৩ বঙ্গাব্দ', $f('2026-04-14'));
+        $this->assertSame('৩০ চৈত্র ১৪৩২ বঙ্গাব্দ', $f('2026-04-13'));
+        $this->assertSame('৩১ ফাল্গুন ১৪৩০ বঙ্গাব্দ', $f('2024-03-14'));
+        $this->assertSame('১ চৈত্র ১৪৩০ বঙ্গাব্দ', $f('2024-03-15'));
+        $this->assertSame('১৪ মাঘ ১৪৩২ বঙ্গাব্দ', $f('2026-01-27'));
+    }
+
+    public function test_header_has_archive_button_and_instagram_in_order(): void
+    {
+        app(SettingsService::class)->setMany([
+            'social_facebook' => 'https://facebook.com/x', 'social_instagram' => 'https://instagram.com/x',
+            'social_youtube' => 'https://youtube.com/x', 'header_show_social' => true,
+        ]);
+        $html = $this->get('/')->getContent();
+        $this->assertStringContainsString('hdr__archive', $html);
+        $this->assertStringContainsString('আর্কাইভ', $html);
+        $this->assertTrue(strpos($html, 'aria-label="Facebook"') < strpos($html, 'aria-label="Instagram"'));
+        $this->assertTrue(strpos($html, 'aria-label="Instagram"') < strpos($html, 'aria-label="YouTube"'));
+    }
 }

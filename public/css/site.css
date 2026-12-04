@@ -594,3 +594,16 @@ body { overflow-x: clip; }
 @media (max-width: 900px) { .layout--left { grid-template-columns: 1fr; } .layout--left > .layout__side { order: 0; } }
 .catlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
 .catlist a { display: block; padding: .4rem 0; border-bottom: 1px solid var(--line); }
+
+/* header: archive button + social icons under the date */
+.hdr__tools { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; margin-top: .35rem; }
+.hdr__archive { display: inline-block; padding: .22rem .8rem; border-radius: 999px; background: var(--brand); color: #fff; font-size: .8rem; font-weight: 700; line-height: 1.4; }
+.hdr__archive:hover { filter: brightness(1.1); }
+.masthead__side .hdr__tools { justify-content: flex-start; }
+.hdr__topbar .hdr__tools { margin: 0; }
+.hdr__topbar .hdr__archive { background: rgba(255,255,255,.18); }
+@media (max-width: 760px) { .masthead__date .hdr__tools { display: none; } }
+.hdr__topbar .masthead__date br { display: none; } .hdr__topbar .masthead__date strong { margin-right: .5rem; } .hdr__topbar .hdr__tools { margin-left: auto; }
+.hdr__sep { display: block; font-size: 0; font-style: normal; height: 0; }
+.hdr__topbar .hdr__sep { display: inline; font-size: inherit; margin: 0 .5rem; opacity: .6; }
+.hdr__topbar .masthead__date br { display: none; }

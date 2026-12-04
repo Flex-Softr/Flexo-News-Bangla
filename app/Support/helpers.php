@@ -70,3 +70,24 @@ if (! function_exists('bn_fulldate')) {
         return Bangla::fullDate($date);
     }
 }
+
+if (! function_exists('social_links')) {
+    /** Social icons in a fixed order: Facebook, Instagram, YouTube, X, LinkedIn (only the ones with a real link). */
+    function social_links(): array
+    {
+        return array_filter([
+            'fab-facebook-f' => ['Facebook', setting('social_facebook')],
+            'fab-instagram' => ['Instagram', setting('social_instagram')],
+            'fab-youtube' => ['YouTube', setting('social_youtube')],
+            'fab-x-twitter' => ['X', setting('social_x')],
+            'fab-linkedin-in' => ['LinkedIn', setting('social_linkedin')],
+        ], fn ($s) => filled($s[1]) && str_starts_with($s[1], 'http'));
+    }
+}
+
+if (! function_exists('bn_fulldate_both')) {
+    function bn_fulldate_both(?DateTimeInterface $date): string
+    {
+        return \App\Support\Bangla::fullDateBoth($date);
+    }
+}
