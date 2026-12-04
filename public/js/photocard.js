@@ -40,20 +40,26 @@
         return lines;
     }
 
-    /** Largest font size (<= max) whose wrapped text fits the box. */
+    /** Largest font size (<= max) whose wrapped text fits the box in at most MAX_LINES lines (house rule: headlines are never longer than 2 lines). */
+    var MAX_LINES = 2;
     function fit(ctx, text, fontFn, maxW, maxH, max, min, lh) {
         var size = max, lines;
         for (; size >= min; size -= 2) {
             ctx.font = fontFn(size);
             lines = wrap(ctx, text, maxW);
-            if (lines.length * size * lh <= maxH) { return { size: size, lines: lines }; }
+            if (lines.length <= MAX_LINES && lines.length * size * lh <= maxH) { return { size: size, lines: lines }; }
         }
+        // still too long at the smallest size: keep 2 lines and end the second with "…"
         size = min; ctx.font = fontFn(size);
         lines = wrap(ctx, text, maxW);
-        var maxLines = Math.max(1, Math.floor(maxH / (size * lh)));
+        var maxLines = Math.max(1, Math.min(MAX_LINES, Math.floor(maxH / (size * lh))));
         if (lines.length > maxLines) {
             lines = lines.slice(0, maxLines);
             var last = lines[maxLines - 1];
+            // the text that did not fit is dropped: first whole words, never half a word
+            var parts = last.split(' ');
+            while (parts.length > 1 && ctx.measureText(parts.join(' ') + '…').width > maxW) { parts.pop(); }
+            last = parts.join(' ');
             while (last.length > 1 && ctx.measureText(last + '…').width > maxW) { last = last.slice(0, -1); }
             lines[maxLines - 1] = last + '…';
         }
@@ -132,7 +138,7 @@
             }
             /** headline lines inside box, vertically centred (or bottom-aligned) */
             function headline(x, y, w, h, color, align, max, valign, wt) {
-                var f = fit(ctx, d.title || '', head(wt || 800), w, h, max, 22, 1.38), lh = f.size * 1.38;
+                var f = fit(ctx, d.title || '', head(wt || 800), w, h, max, Math.round(Math.min(W, H) * 0.04), 1.38), lh = f.size * 1.38;
                 var total = f.lines.length * lh, top = valign === 'bottom' ? y + h - total : y + (h - total) / 2;
                 ctx.font = head(wt || 800)(f.size); ctx.fillStyle = color; ctx.textAlign = align;
                 f.lines.forEach(function (line, i) {
@@ -293,7 +299,7 @@
                 roundRect(ctx, fx, top, fw, ph, H * 0.026); ctx.stroke();
                 // headline: first lines white, the last half yellow
                 var ty = top + ph + H * 0.02, th = H - foot - ty - H * 0.012;
-                var f = fit(ctx, d.title || '', head(800), W - 2 * P * 0.9, th, Math.round(H * (landscape ? 0.088 : 0.062)), 22, 1.5), lh = f.size * 1.5;
+                var f = fit(ctx, d.title || '', head(800), W - 2 * P * 0.9, th, Math.round(H * (landscape ? 0.088 : 0.062)), Math.round(Math.min(W, H) * 0.04), 1.5), lh = f.size * 1.5;
                 var whiteN = Math.ceil(f.lines.length / 2), y0 = ty + (th - f.lines.length * lh) / 2;
                 ctx.font = head(800)(f.size); ctx.textAlign = 'center';
                 f.lines.forEach(function (line, i) {

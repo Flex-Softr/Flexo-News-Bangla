@@ -49,7 +49,7 @@ return [
 
         // ---- theme & header: edited on its own page (Admin -> থিম ও হেডার), so 'hidden' from the general settings form
         'header_style' => ['hidden' => true, 'group' => 'theme', 'type' => 'select', 'label' => 'হেডারের ডিজাইন', 'default' => 'classic',
-            'options' => ['bulletin' => 'ডিপ রেড বুলেটিন (দুরন্ত টাইমস স্টাইল)', 'classic' => 'ক্লাসিক', 'centered' => 'সেন্টার্ড', 'compact' => 'কমপ্যাক্ট', 'dark' => 'ডার্ক', 'brand' => 'ব্র্যান্ড বার', 'magazine' => 'ম্যাগাজিন']],
+            'options' => ['classic' => 'ক্লাসিক', 'centered' => 'সেন্টার্ড', 'compact' => 'কমপ্যাক্ট', 'dark' => 'ডার্ক', 'brand' => 'ব্র্যান্ড বার', 'magazine' => 'ম্যাগাজিন']],
         'header_sticky' => ['hidden' => true, 'group' => 'theme', 'type' => 'toggle', 'label' => 'স্ক্রল করলে মেনু উপরে আটকে থাকবে', 'default' => true],
         'header_show_ad' => ['hidden' => true, 'group' => 'theme', 'type' => 'toggle', 'label' => 'হেডারে ব্যানার বিজ্ঞাপন', 'default' => true],
         'header_show_date' => ['hidden' => true, 'group' => 'theme', 'type' => 'toggle', 'label' => 'তারিখ দেখান', 'default' => true],
