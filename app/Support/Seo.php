@@ -36,8 +36,8 @@ final class Seo
     public static function article(Article $article, bool $noindex = false): array
     {
         return array_merge(
-            self::page($article->title, $article->summary, $article->url, $article->card_url ?: $article->image_url, $noindex),
-            $article->card_url ? ['image_w' => 1200, 'image_h' => 630] : [],
+            self::page($article->title, $article->summary, $article->url, $article->image_url, $noindex),
+            [],
             [
                 'type' => 'article',
                 'published' => $article->published_at?->toIso8601String(),

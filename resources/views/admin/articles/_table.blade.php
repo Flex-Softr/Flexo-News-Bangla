@@ -20,7 +20,7 @@
                 @if ($row->is_visible)
                     {{-- Download the photo card; also (re)makes the share-preview image in the background when it is missing or outdated. --}}
                     <button type="button" class="icon-act" title="ফটো কার্ড ডাউনলোড (JPG)" aria-label="ফটো কার্ড ডাউনলোড"
-                            data-card-download @if ($row->cardIsStale()) data-card-auto @endif
+                            data-card-download
                             data-card="{{ json_encode($row->cardData(true), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
                         @svg('fas-image', 'i')
                     </button>

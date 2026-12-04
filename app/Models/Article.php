@@ -152,7 +152,7 @@ class Article extends Model
             'fontHead' => app(\App\Services\FontService::class)->family(setting('card_font')),
             'fontBody' => app(\App\Services\FontService::class)->family(setting('font_secondary')),
             'file' => 'news-card-'.$this->id.'.jpg',
-            'upload' => $forStaff && $this->is_visible && $this->cardIsStale() ? route('admin.articles.card', $this) : null,
+            'upload' => null,
         ];
     }
 

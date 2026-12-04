@@ -190,7 +190,8 @@ class PortalFeaturesTest extends TestCase
 
         $article->refresh();
         $this->assertFalse($article->cardIsStale());
-        $this->assertStringContainsString('og:image" content="'.upload_url($article->card_path), $this->get($article->url)->getContent());
+        // the share preview is the story's own main photo, never the photo card
+        $this->assertStringNotContainsString('uploads/cards/', $this->get($article->url)->getContent());
 
         // editing the article invalidates the card, falls back to the normal photo
         $this->travel(5)->seconds();
