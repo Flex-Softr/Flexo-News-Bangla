@@ -513,3 +513,9 @@ tr.is-unread td{font-weight:700;background:#fffbea}
 .btn--danger:hover{background:#b00020;color:#fff;border-color:#b00020}
 .mp__del:hover{background:#fef2f2;color:#991b1b;border-color:#fca5a5}
 .ml label.ml__upbtn:hover{background:#9a0c23;color:#fff}
+
+/* media field: buttons never wrap inside, the file name gets its own line */
+.media-field__btns{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:center}
+.media-field__btns .btn,.media-field__btns .link-danger{white-space:nowrap;flex:none}
+.media-field__btns .link-danger{background:none;border:0;padding:0;cursor:pointer;font:inherit}
+.media-field__name{flex:1 1 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85rem}
