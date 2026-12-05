@@ -306,19 +306,26 @@
     /* ------------------------------------------------------------------ form fields: [data-media-field] */
     function initField(wrap) {
         var input = wrap.querySelector('input[type=hidden]'), img = wrap.querySelector('.media-field__preview');
-        var clear = wrap.querySelector('[data-media-clear]'), btn = wrap.querySelector('[data-media-pick]');
-        var form = wrap.closest('form'), fileName = wrap.getAttribute('data-file');
+        var clear = wrap.querySelector('[data-media-clear]'), empty = wrap.querySelector('.imgbox__empty'), nameEl = wrap.querySelector('.media-field__name');
+        var form = wrap.closest('form'), fileName = wrap.getAttribute('data-file'), current = wrap.getAttribute('data-current') || '';
         var file = form && fileName ? form.querySelector('input[type=file][name="' + fileName + '"]') : null;
         function set(item) {
             input.value = item ? item.id : '';
-            img.hidden = !item; clear.hidden = !item;
-            if (item) { img.src = item.thumb; }
+            var src = item ? item.thumb : current;
+            if (src) { img.src = src; }
+            img.hidden = !src; clear.hidden = !item;
+            if (empty) { empty.hidden = !!src; }
+            if (nameEl) { nameEl.hidden = !item; nameEl.textContent = item ? 'নতুন ছবি বাছাই হয়েছে' + (item.name ? ': ' + item.name : '') : ''; }
+            var box = wrap.querySelector('.imgbox'); if (box) { box.classList.toggle('imgbox--new', !!item); }
         }
-        btn.addEventListener('click', function () {
-            pick({ multiple: false }, function (items) { set(items[0]); if (file) { file.value = ''; file.dispatchEvent(new Event('change')); } });
+        Array.prototype.forEach.call(wrap.querySelectorAll('[data-media-pick]'), function (btn) {
+            btn.addEventListener('click', function () {
+                pick({ multiple: false }, function (items) { set(items[0]); if (file) { file.value = ''; file.dispatchEvent(new Event('change')); } });
+            });
         });
         clear.addEventListener('click', function () { set(null); });
         if (file) { file.addEventListener('change', function () { if (file.files.length) { set(null); } }); }
+        set(null);
     }
     Array.prototype.forEach.call(document.querySelectorAll('[data-media-field]'), initField);
 

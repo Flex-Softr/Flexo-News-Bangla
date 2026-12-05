@@ -101,12 +101,10 @@
         </div>
 
         <div class="box">
-            <label>প্রধান ছবি (JPG/PNG/WebP, সর্বোচ্চ {{ bn_digits(config('portal.images.max_upload_kb') / 1024) }} MB)
-                <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
-            </label>
-            @include('admin.partials.media-field', ['name' => 'image_media', 'file' => 'image'])
+            <span class="lbl">প্রধান ছবি (ফিচার/থাম্বনেইল) — সর্বোচ্চ {{ bn_digits(config('portal.images.max_upload_kb') / 1024) }} MB</span>
+            <input type="file" name="image" accept="image/jpeg,image/png,image/webp" hidden>
+            @include('admin.partials.media-field', ['name' => 'image_media', 'file' => 'image', 'big' => true, 'current' => $article->image_path ? $article->thumb_url : null])
             @if ($article->image_path)
-                <img class="thumb" src="{{ $article->thumb_url }}" alt="">
                 <label class="check"><input type="checkbox" name="remove_image" value="1"> ছবি সরিয়ে ফেলুন</label>
             @endif
             <label>ছবির ক্যাপশন
