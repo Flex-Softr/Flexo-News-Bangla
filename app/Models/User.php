@@ -15,7 +15,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * There is no public registration: admins create accounts.
  */
 #[Fillable(['name', 'email', 'username', 'password', 'role', 'is_active', 'bio', 'designation', 'avatar_path'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -28,7 +28,13 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => UserRole::class,
             'is_active' => 'boolean',
+            'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && filled($this->two_factor_secret);
     }
 
     /** usernames are not case sensitive */

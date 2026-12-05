@@ -33,6 +33,14 @@
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
 </IfModule>
 
+# Backups, logs, dumps and config files are never downloadable
+<FilesMatch "\.(sql|sqlite|log|bak|old|orig|swp|zip|tar|gz|env|ini|yml|yaml|lock|md)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(composer\.(json|lock)|artisan|phpunit\.xml|package\.json)$">
+    Require all denied
+</FilesMatch>
+
 # Compress text responses (smaller pages = faster on mobile data)
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/xml application/rss+xml image/svg+xml

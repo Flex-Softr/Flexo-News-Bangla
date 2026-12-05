@@ -45,6 +45,7 @@
             ['সিস্টেম', 'admin.system', ['admin.system*'], 'system', $user->can('manage-settings')],
             ['স্টাফ', 'admin.users.index', ['admin.users.*'], 'users', $user->can('manage-users')],
             ['পাসওয়ার্ড', 'admin.password.edit', ['admin.password.*'], 'lock'],
+            ['দুই ধাপে লগইন', 'admin.two-factor.show', ['admin.two-factor.*'], 'lock'],
         ]],
     ];
 

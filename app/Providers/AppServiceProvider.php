@@ -94,8 +94,11 @@ class AppServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         // Brute-force protection: 5 login attempts per minute per email+IP.
-        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
-            ->by(mb_strtolower((string) ($request->input('login') ?? $request->input('email'))).'|'.$request->ip()));
+        // + a second wall per IP (30 / 10 min) so one machine cannot try thousands of different accounts.
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(5)->by(mb_strtolower((string) ($request->input('login') ?? $request->input('email'))).'|'.$request->ip()),
+            Limit::perMinutes(10, 30)->by('ip|'.$request->ip()),
+        ]);
 
         // "Forgot password" sends email: keep it slow so nobody can spam a mailbox.
         RateLimiter::for('reset', fn (Request $request) => Limit::perMinute(3)->by($request->ip()));

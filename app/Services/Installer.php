@@ -182,6 +182,7 @@ class Installer
             'APP_KEY' => 'base64:'.base64_encode(random_bytes(32)),
             'APP_DEBUG' => 'false',
             'APP_URL' => rtrim($data['site_url'], '/'),
+            'SESSION_SECURE_COOKIE' => str_starts_with((string) $data['site_url'], 'https://') ? 'true' : 'false', // login cookie only over https
             'PORTAL_TAGLINE' => $data['site_tagline'] ?? '',
             'DB_CONNECTION' => $db['driver'],
             'ADMIN_NAME' => '',

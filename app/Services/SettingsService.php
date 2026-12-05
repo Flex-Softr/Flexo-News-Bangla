@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
@@ -39,7 +40,8 @@ class SettingsService
     /** @return array<string, mixed> only the values stored in the database */
     public function all(): array
     {
-        return $this->memo ??= $this->load();
+        // the cache and the database only ever hold the encrypted form of secrets; they are opened in memory here
+        return $this->memo ??= $this->openSecrets($this->load());
     }
 
     /** @param array<string, mixed> $values */
@@ -58,6 +60,9 @@ class SettingsService
             if ($value === null && $this->allowsEmpty($key)) {
                 $value = ''; // the form sends "" as null; keep it as an explicit "empty"
             }
+            if ($this->isSecret($key) && is_string($value) && $value !== '' && ! str_starts_with($value, 'enc:')) {
+                $value = 'enc:'.Crypt::encryptString($value);
+            }
             Setting::updateOrCreate(['key' => $key], ['value' => is_bool($value) ? ($value ? '1' : '0') : $value]);
         }
 
@@ -68,6 +73,28 @@ class SettingsService
         Cache::forget($this->cacheKey());
         $this->memo = null;
         $this->pageCache->flush();
+    }
+
+    /** SMTP password, API keys and the push private key are stored encrypted (key = APP_KEY). */
+    public function isSecret(string $key): bool
+    {
+        return $key === 'push_vapid_private' || (config("settings.fields.$key.type") === 'secret');
+    }
+
+    /** @param array<string, mixed> $all */
+    private function openSecrets(array $all): array
+    {
+        foreach ($all as $key => $value) {
+            if (is_string($value) && str_starts_with($value, 'enc:') && $this->isSecret($key)) {
+                try {
+                    $all[$key] = Crypt::decryptString(substr($value, 4));
+                } catch (Throwable) {
+                    $all[$key] = null; // APP_KEY changed: treat as not set instead of crashing
+                }
+            }
+        }
+
+        return $all;
     }
 
     /** Free-text fields (site name, tagline ...) may be emptied; numbers, colours and selects always fall back to their default. */
@@ -96,6 +123,12 @@ class SettingsService
             // Database not ready yet (fresh install / `php artisan migrate` running).
             return [];
         }
+    }
+
+    public function forgetCache(): void
+    {
+        Cache::forget($this->cacheKey());
+        $this->memo = null;
     }
 
     private function cacheKey(): string

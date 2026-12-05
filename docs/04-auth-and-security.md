@@ -71,3 +71,17 @@
 - দ্বি-স্তর যাচাই (2FA) — রিপোর্টার বেশি হলে।
 - অডিট লগ (কে কবে কোন সংবাদ বদলাল)।
 - মন্তব্য থাকলে স্প্যাম ফিল্টার + মডারেশন (এখন মন্তব্য নেই, ইচ্ছা করেই — Facebook কমেন্ট প্লাগইনই সহজ)।
+
+## Hardening checklist (v1.0.30)
+
+Built in:
+- **Dependencies:** `composer audit` is clean (Laravel/Symfony/JWT updated). The release script warns if an advisory appears; run `composer audit` before every release.
+- **Two-step login (TOTP):** staff turn it on at *দুই ধাপে লগইন* (authenticator app + 8 backup codes). Secrets and codes are stored encrypted; codes are brute-force limited like passwords.
+- **Secrets encrypted at rest:** SMTP password, OneSignal key and the push private key are stored as `enc:` values (Laravel encryption, key = `APP_KEY`). Never change/lose `APP_KEY` after install (secrets would have to be typed again).
+- **Login:** 5 tries/min per account+IP and 30 per 10 min per IP; failed logins are written to `storage/logs/laravel.log`; session id regenerated on login; admin pages are `no-store` and `noindex`.
+- **Headers:** nosniff, frame-ancestors/object-src/base-uri/form-action CSP subset, HSTS on https, COOP, Permissions-Policy.
+- **Session cookie:** HttpOnly, SameSite=Lax, encrypted; `SESSION_SECURE_COOKIE=true` is set automatically by the installer when the site URL is https.
+- **Files:** uploads are re-encoded images only, PHP never executes in `public/uploads`; `.sql .log .env .md .zip …` and `composer.*` are refused by `public/.htaccess`.
+- **Article HTML** passes a whitelist sanitizer; all forms are CSRF-protected; staff roles/policies guard every admin action.
+
+On the server (not code): Cloudflare in front, cPanel/WHM 2-factor, daily off-server backups, `chmod 640 .env`, keep PHP/cPanel updated, delete unused staff accounts.

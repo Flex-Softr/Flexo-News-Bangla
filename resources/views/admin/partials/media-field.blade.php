@@ -6,7 +6,9 @@
       big     = show a large clickable preview box instead of a small button
       current = URL of the image already saved (shown until a new one is chosen)
 --}}
-<div class="media-field" data-media-field data-file="{{ $file }}" data-current="{{ $current ?? '' }}">
+@php($oldMedia = old($name) ? \App\Models\Media::query()->find((int) old($name)) : null)
+<div class="media-field" data-media-field data-file="{{ $file }}" data-current="{{ $current ?? '' }}"
+     @if ($oldMedia) data-old-id="{{ $oldMedia->id }}" data-old-thumb="{{ $oldMedia->thumb_url }}" data-old-name="{{ $oldMedia->original_name ?? '' }}" @endif>
     <input type="hidden" name="{{ $name }}" value="{{ old($name) }}">
     @if (! empty($big))
         <button type="button" class="imgbox" data-media-pick title="ছবি বাছুন বা আপলোড করুন">

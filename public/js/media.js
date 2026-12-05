@@ -328,7 +328,8 @@
         });
         clear.addEventListener('click', function () { set(null); });
         if (file) { file.addEventListener('change', function () { if (file.files.length) { set(null); } }); }
-        set(null);
+        // the form came back with an error: show the image that was already chosen
+        if (wrap.getAttribute('data-old-id')) { set({ id: wrap.getAttribute('data-old-id'), thumb: wrap.getAttribute('data-old-thumb'), name: wrap.getAttribute('data-old-name') }); } else { set(null); }
     }
     Array.prototype.forEach.call(document.querySelectorAll('[data-media-field]'), initField);
 

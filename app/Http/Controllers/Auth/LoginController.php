@@ -27,8 +27,19 @@ class LoginController extends Controller
         $ok = Auth::attempt([...$credentials, 'is_active' => true], $request->boolean('remember'));
 
         if (! $ok) {
+            \Illuminate\Support\Facades\Log::warning('Failed admin login', ['login' => mb_substr($login, 0, 60), 'ip' => $request->ip()]);
             // One generic message: never reveal whether the email / username exists.
             throw ValidationException::withMessages(['login' => trans('auth.failed')]);
+        }
+
+        // Second step: staff who turned on two-step login must also give the 6-digit code.
+        $user = Auth::user();
+        if ($user->hasTwoFactor()) {
+            Auth::logout();
+            $request->session()->regenerate();
+            $request->session()->put('2fa', ['id' => $user->id, 'remember' => $request->boolean('remember'), 'at' => time(), 'intended' => $request->session()->get('url.intended')]);
+
+            return redirect()->route('two-factor.challenge');
         }
 
         // Prevents "session fixation" attacks.

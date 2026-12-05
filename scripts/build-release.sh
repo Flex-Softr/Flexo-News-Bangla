@@ -32,6 +32,7 @@ mkdir -p "$WORK/app/public/uploads"
 cp public/uploads/.htaccess "$WORK/app/public/uploads/.htaccess"
 
 echo "▶ Installing production dependencies (no dev packages, optimised autoloader)..."
+(cd "$WORK/app" && composer audit --no-interaction >/dev/null 2>&1 || echo '⚠ composer audit found a known vulnerability: run composer audit and update before selling') 
 (cd "$WORK/app" && composer install --no-dev --optimize-autoloader --no-interaction --no-progress --prefer-dist)
 
 echo "▶ Creating empty runtime folders..."
