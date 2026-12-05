@@ -21,7 +21,9 @@
                 <option value="{{ $category->id }}" @selected((int) request('category') === $category->id)>{{ $category->name }}</option>
             @endforeach
         </select>
+        @include('partials.date-range', ['from' => request('from'), 'to' => request('to')])
         <button class="btn btn--ghost" type="submit">ফিল্টার</button>
+        @if (request()->hasAny(['q', 'status', 'category', 'from', 'to']))<a class="btn btn--ghost" href="{{ route('admin.articles.index') }}">রিসেট</a>@endif
     </form>
 
     @php $isDesk = auth()->user()->isNewsDesk(); @endphp

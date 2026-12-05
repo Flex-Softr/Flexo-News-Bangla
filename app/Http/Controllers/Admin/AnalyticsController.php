@@ -13,17 +13,30 @@ class AnalyticsController extends Controller
     {
         abort_unless($request->user()->isNewsDesk(), 403);
 
-        $range = in_array((int) $request->query('range'), [1, 7, 30], true) ? (int) $request->query('range') : 7;
-        $from = now()->subDays($range - 1)->toDateString();
+        // any from/to range (max 366 days); the old ?range=1|7|30 links still work; default = last 7 days
+        [$f, $t] = \App\Support\DateRange::read($request);
+        if (! $f && ! $t) {
+            $days = in_array((int) $request->query('range'), [1, 7, 30], true) ? (int) $request->query('range') : 7;
+            $f = now()->subDays($days - 1)->startOfDay();
+            $t = now()->endOfDay();
+        }
+        $t ??= now()->endOfDay();
+        $f ??= $t->copy()->subDays(6)->startOfDay();
+        if ($f->diffInDays($t) > 365) {
+            $f = $t->copy()->subDays(365)->startOfDay();
+        }
+        $fromDay = $f->toDateString();
+        $toDay = $t->toDateString();
+        $range = (int) $f->diffInDays($t->copy()->startOfDay()) + 1;
 
-        $base = fn () => DB::table('article_stats')->where('article_stats.day', '>=', $from);
+        $base = fn () => DB::table('article_stats')->where('article_stats.day', '>=', $fromDay)->where('article_stats.day', '<=', $toDay);
         $sums = 'sum(article_stats.views) as views, sum(article_stats.card_downloads) as cards, sum(article_stats.shares) as shares';
 
         $totals = $base()->selectRaw($sums)->first();
 
         $perDay = $base()->selectRaw('day, sum(views) as views')->groupBy('day')->pluck('views', 'day');
-        $daily = collect(range($range - 1, 0))->map(function ($ago) use ($perDay) {
-            $day = now()->subDays($ago)->toDateString();
+        $daily = collect(range(0, $range - 1))->map(function ($i) use ($perDay, $f) {
+            $day = $f->copy()->addDays($i)->toDateString();
 
             return ['day' => $day, 'views' => (int) ($perDay[$day] ?? 0)];
         });
@@ -43,6 +56,6 @@ class AnalyticsController extends Controller
             ->selectRaw('users.name as label, '.$sums)->groupBy('users.id', 'users.name')
             ->orderByDesc('views')->limit(10)->get();
 
-        return view('admin.analytics', compact('range', 'totals', 'daily', 'top', 'byCategory', 'byAuthor'));
+        return view('admin.analytics', compact('range', 'fromDay', 'toDay', 'totals', 'daily', 'top', 'byCategory', 'byAuthor'));
     }
 }

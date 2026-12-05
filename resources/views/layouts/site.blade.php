@@ -120,6 +120,7 @@
 </footer>
 
 @stack('scripts')
+<script src="{{ asset('js/daterange.js') }}?v={{ filemtime(public_path('js/daterange.js')) }}" defer></script>
 <script src="{{ asset('js/site.js') }}?v={{ filemtime(public_path('js/site.js')) }}" defer></script>
 <script src="{{ asset('js/nav.js') }}?v={{ filemtime(public_path('js/nav.js')) }}" defer></script>
 <script src="{{ asset('js/location.js') }}?v={{ filemtime(public_path('js/location.js')) }}" defer></script>

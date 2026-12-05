@@ -53,6 +53,13 @@ class MediaController extends Controller
             [$y, $m] = explode('-', $request->query('month'));
             $query->whereYear('created_at', $y)->whereMonth('created_at', $m);
         }
+        [$rf, $rt] = \App\Support\DateRange::read($request);
+        if ($rf) {
+            $query->where('created_at', '>=', $rf);
+        }
+        if ($rt) {
+            $query->where('created_at', '<=', $rt);
+        }
         if ($request->boolean('mine')) {
             $query->where('user_id', $request->user()->id);
         }

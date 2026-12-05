@@ -17,9 +17,12 @@ class InboxController extends Controller
         Gate::authorize('manage-inbox');
 
         $type = in_array($request->query('type'), ['contact', 'news'], true) ? $request->query('type') : null;
+        $range = \App\Support\DateRange::read($request);
         $items = Submission::query()
             ->when($type, fn ($q) => $q->where('type', $type))
             ->when($request->boolean('unread'), fn ($q) => $q->unread())
+            ->when($range[0], fn ($q) => $q->where('created_at', '>=', $range[0]))
+            ->when($range[1], fn ($q) => $q->where('created_at', '<=', $range[1]))
             ->latest('id')->paginate(25)->withQueryString();
 
         return view('admin.inbox.index', ['items' => $items, 'type' => $type, 'unreadOnly' => $request->boolean('unread')]);

@@ -613,3 +613,12 @@ body { overflow-x: clip; }
 .pagination__item.is-current:hover, .locwidget__tabs button.is-active:hover, .pushbar__ok:hover,
 .search button:hover, .archive-form__btn:hover { color: #fff; }
 .search button:hover, .archive-form__btn:hover, .pushbar__ok:hover { filter: brightness(1.1); }
+
+/* archive date range + presets */
+.daterange { display: grid; gap: .5rem; }
+.daterange__presets { display: flex; flex-wrap: wrap; gap: .3rem; }
+.daterange__presets button { background: #fff; border: 1px solid #d8dde4; border-radius: 999px; padding: .15rem .65rem; font: inherit; font-size: .82rem; cursor: pointer; color: #333; }
+.daterange__presets button:hover { background: #f1f3f6; }
+.daterange__presets button.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.daterange__inputs { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.daterange__inputs label { display: grid; gap: .2rem; font-size: .88rem; color: #555; }

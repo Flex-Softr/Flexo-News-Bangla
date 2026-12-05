@@ -13,6 +13,13 @@
     </div>
     <p class="muted">সাইটের "খবর পাঠান" ও "যোগাযোগ" ফর্মে পাঠকদের পাঠানো বার্তা। ইমেইলে খবর পেতে সাইট সেটিংসে ইমেইল (যোগাযোগ) ও SMTP দিন।</p>
 
+    <form method="get" class="filters">
+        @if ($type)<input type="hidden" name="type" value="{{ $type }}">@endif
+        @if ($unreadOnly)<input type="hidden" name="unread" value="1">@endif
+        @include('partials.date-range', ['from' => request('from'), 'to' => request('to'), 'submit' => true])
+        <button class="btn btn--ghost" type="submit">ফিল্টার</button>
+    </form>
+
     <div class="table-wrap">
     <table class="table">
         <thead><tr><th>ধরন</th><th>প্রেরক</th><th>বিষয়</th><th>সময়</th><th></th></tr></thead>

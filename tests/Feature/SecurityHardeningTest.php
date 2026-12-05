@@ -59,4 +59,17 @@ class SecurityHardeningTest extends TestCase
             ->post(route('admin.articles.store'), ['title' => '', 'image_media' => $media->id]);
         $this->actingAs($admin)->get(route('admin.articles.create'))->assertSee('data-old-id="'.$media->id.'"', false);
     }
+
+    public function test_date_range_filters_work_on_analytics_articles_and_inbox(): void
+    {
+        $admin = \App\Models\User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+        $this->get(route('admin.analytics', ['from' => '2026-11-01', 'to' => '2026-11-10']))->assertOk()->assertSee('১০ দিন');
+        $this->get(route('admin.analytics', ['from' => '2026-11-10', 'to' => '2026-11-01']))->assertOk()->assertSee('১০ দিন'); // reversed -> swapped
+        $this->get(route('admin.analytics', ['range' => 30]))->assertOk();
+        $this->get(route('admin.articles.index', ['from' => '2020-01-01', 'to' => '2020-01-31']))->assertOk();
+        $this->get(route('admin.inbox.index', ['from' => '2020-01-01', 'to' => '2020-01-31']))->assertOk();
+        $this->get(route('admin.media.index', ['from' => '2020-01-01', 'to' => 'garbage']), ['Accept' => 'application/json'])->assertOk();
+        $this->get(route('archive', ['date_from' => '2026-12-01']))->assertOk()->assertSee('data-preset="7"', false);
+    }
 }

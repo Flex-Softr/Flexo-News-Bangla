@@ -519,3 +519,14 @@ tr.is-unread td{font-weight:700;background:#fffbea}
 .media-field__btns .btn,.media-field__btns .link-danger{white-space:nowrap;flex:none}
 .media-field__btns .link-danger{background:none;border:0;padding:0;cursor:pointer;font:inherit}
 .media-field__name{flex:1 1 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85rem}
+
+/* date range filter + presets (shared with the public archive) */
+.ml__dates{display:inline-flex;gap:.3rem;align-items:center}.ml__dates input{width:auto;padding:.35rem .4rem}
+.daterange{display:flex;gap:.5rem .9rem;flex-wrap:wrap;align-items:center}
+.daterange__presets{display:flex;gap:.3rem;flex-wrap:wrap}
+.daterange__presets button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:.2rem .7rem;font:inherit;font-size:.85rem;cursor:pointer;color:var(--ink)}
+.daterange__presets button:hover{background:var(--soft)}
+.daterange__presets button.is-on{background:var(--brand);border-color:var(--brand);color:#fff}
+.daterange__inputs{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.daterange__inputs label{display:flex;gap:.35rem;align-items:center;font-size:.9rem}
+.daterange__inputs input{width:auto}

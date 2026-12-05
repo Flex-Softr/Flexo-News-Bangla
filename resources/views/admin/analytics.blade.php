@@ -5,12 +5,12 @@
     @php($max = max(1, $daily->max('views')))
     <div class="page-head">
         <h1>অ্যানালিটিক্স</h1>
-        <nav class="jump">
-            @foreach ([1 => 'আজ', 7 => '৭ দিন', 30 => '৩০ দিন'] as $r => $label)
-                <a href="{{ route('admin.analytics', ['range' => $r]) }}" @class(['is-active' => $range === $r])>{{ $label }}</a>
-            @endforeach
-        </nav>
     </div>
+    <form method="get" class="filters">
+        @include('partials.date-range', ['from' => $fromDay, 'to' => $toDay, 'submit' => true])
+        <button class="btn btn--ghost" type="submit">দেখুন</button>
+    </form>
+    <p class="muted">{{ bn_digits($fromDay) }} থেকে {{ bn_digits($toDay) }} ({{ bn_digits($range) }} দিন)</p>
 
     <div class="stats">
         <div class="stat"><b>{{ bn_digits((int) $totals->views) }}</b><span>পাঠ</span></div>
@@ -24,7 +24,7 @@
             @foreach ($daily as $d)
                 <div class="bars__col" title="{{ $d['day'] }}: {{ $d['views'] }}">
                     <i style="height: {{ max(2, round($d['views'] / $max * 100)) }}%"></i>
-                    @if ($range <= 7 || $loop->index % 5 === 0)<small>{{ bn_digits(substr($d['day'], 8, 2)) }}/{{ bn_digits(substr($d['day'], 5, 2)) }}</small>@endif
+                    @if ($range <= 14 || $loop->index % max(1, (int) ceil($range / 12)) === 0)<small>{{ bn_digits(substr($d['day'], 8, 2)) }}/{{ bn_digits(substr($d['day'], 5, 2)) }}</small>@endif
                 </div>
             @endforeach
         </div>

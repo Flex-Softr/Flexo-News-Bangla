@@ -26,6 +26,7 @@ class ArticleController extends Controller
         Gate::authorize('viewAny', Article::class);
         $user = $request->user();
 
+        $range = \App\Support\DateRange::read($request);
         $articles = Article::query()
             ->with(['category:id,name', 'author:id,name'])
             // Reporters only see their own work.
@@ -36,6 +37,8 @@ class ArticleController extends Controller
             })
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
             ->when($request->filled('category'), fn ($q) => $q->inCategories(Category::query()->find((int) $request->query('category'))?->treeIds() ?? [0]))
+            ->when($range[0], fn ($q) => $q->whereRaw('COALESCE(published_at, created_at) >= ?', [$range[0]]))
+            ->when($range[1], fn ($q) => $q->whereRaw('COALESCE(published_at, created_at) <= ?', [$range[1]]))
             ->latest('id');
 
         $articles = Paging::paginate($articles, $request, 'articles');

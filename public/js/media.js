@@ -81,7 +81,7 @@
     /* ------------------------------------------------------------------ the library widget */
     function Library(root, opt) {
         var self = this, manage = !!opt.manage, multiple = !!opt.multiple;
-        var state = { page: 1, loading: false, next: null, items: [], selected: [], active: null, q: '', month: '', mine: false, unused: false };
+        var state = { page: 1, loading: false, next: null, items: [], selected: [], active: null, q: '', month: '', from: '', to: '', mine: false, unused: false };
         this.state = state;
 
         var months = '';
@@ -93,6 +93,7 @@
             '<div class="ml__bar">' +
               '<input type="search" class="ml__q" placeholder="নাম বা বিবরণ দিয়ে খুঁজুন…">' +
               '<select class="ml__month"><option value="">সব সময়</option>' + months.map(function (m) { return '<option value="' + esc(m.value) + '">' + esc(m.label) + '</option>'; }).join('') + '</select>' +
+              '<span class="ml__dates"><input type="date" class="ml__from" title="এই তারিখ থেকে"> – <input type="date" class="ml__to" title="এই তারিখ পর্যন্ত"></span>' +
               '<label class="ml__chk"><input type="checkbox" class="ml__mine"> শুধু আমার</label>' +
               '<label class="ml__chk"><input type="checkbox" class="ml__unused"> অব্যবহৃত</label>' +
               '<span class="ml__spacer"></span>' +
@@ -109,7 +110,7 @@
 
         function params(page) {
             var p = new URLSearchParams({ page: page });
-            if (state.q) { p.set('q', state.q); } if (state.month) { p.set('month', state.month); }
+            if (state.q) { p.set('q', state.q); } if (state.month) { p.set('month', state.month); } if (state.from) { p.set('from', state.from); } if (state.to) { p.set('to', state.to); }
             if (state.mine) { p.set('mine', 1); } if (state.unused) { p.set('unused', 1); }
             return p.toString();
         }
@@ -260,6 +261,15 @@
         var t;
         $('.ml__q').addEventListener('input', function (e) { clearTimeout(t); t = setTimeout(function () { state.q = e.target.value.trim(); load(true); }, 300); });
         $('.ml__month').addEventListener('change', function (e) { state.month = e.target.value; load(true); });
+        ['from', 'to'].forEach(function (k) {
+            var inp = $('.ml__' + k);
+            inp.addEventListener('change', function () {
+                state[k] = inp.value;
+                var a = $('.ml__from'), b = $('.ml__to');
+                if (state.from && state.to && state.from > state.to) { if (k === 'from') { b.value = state.to = state.from; } else { a.value = state.from = state.to; } }
+                load(true);
+            });
+        });
         $('.ml__mine').addEventListener('change', function (e) { state.mine = e.target.checked; load(true); });
         $('.ml__unused').addEventListener('change', function (e) { state.unused = e.target.checked; load(true); });
         more.querySelector('button').addEventListener('click', function () { state.page = state.next; load(false); });
