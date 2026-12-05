@@ -607,3 +607,9 @@ body { overflow-x: clip; }
 .hdr__sep { display: block; font-size: 0; font-style: normal; height: 0; }
 .hdr__topbar .hdr__sep { display: inline; font-size: inherit; margin: 0 .5rem; opacity: .6; }
 .hdr__topbar .masthead__date br { display: none; }
+
+/* hover on filled (coloured-background) links/buttons: keep the text light, never the link-hover colour */
+.socials a:hover, .btn-card:hover, .hdr__archive:hover, .play:hover, .ticker__label:hover,
+.pagination__item.is-current:hover, .locwidget__tabs button.is-active:hover, .pushbar__ok:hover,
+.search button:hover, .archive-form__btn:hover { color: #fff; }
+.search button:hover, .archive-form__btn:hover, .pushbar__ok:hover { filter: brightness(1.1); }

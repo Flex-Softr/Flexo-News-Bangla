@@ -505,3 +505,11 @@ tr.is-unread td{font-weight:700;background:#fffbea}
 .imgbox--new{border-style:solid;border-color:#16a34a}
 .media-field__btns{margin-top:.5rem}
 .imgbox [hidden], input[type=file][hidden], .media-field [hidden]{display:none !important}
+.mp__del{color:#b91c1c;border-color:#fca5a5}.mp__del:hover{background:#fef2f2;color:#991b1b}
+
+/* hover states: text must stay readable on every background */
+.btn:hover{color:#fff}
+.btn--ghost:hover{background:var(--soft);color:var(--ink)}
+.btn--danger:hover{background:#b00020;color:#fff;border-color:#b00020}
+.mp__del:hover{background:#fef2f2;color:#991b1b;border-color:#fca5a5}
+.ml label.ml__upbtn:hover{background:#9a0c23;color:#fff}

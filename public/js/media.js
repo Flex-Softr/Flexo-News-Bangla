@@ -154,6 +154,7 @@
             }
             if (opt.onChange) { opt.onChange(self.selectedItems()); }
         }
+        this.removeSelected = function () { removeMany(state.selected.slice()); };
         this.selectedItems = function () {
             return state.selected.map(function (id) { return state.items.filter(function (i) { return i.id === id; })[0]; }).filter(Boolean);
         };
@@ -285,7 +286,8 @@
         head.innerHTML = '<b>মিডিয়া থেকে ছবি বাছুন</b><button type="button" class="iconbtn" aria-label="বন্ধ">✕</button>';
         var ok = el('button', 'btn', 'ব্যবহার করুন'); ok.disabled = true; ok.type = 'button';
         var cancel = el('button', 'btn btn--ghost', 'বাতিল'); cancel.type = 'button';
-        var info = el('span', 'muted'); foot.appendChild(info); foot.appendChild(cancel); foot.appendChild(ok);
+        var del = el('button', 'btn btn--ghost mp__del', '🗑 মুছুন'); del.type = 'button'; del.hidden = true; del.title = 'বাছাই করা ছবি মিডিয়া থেকে মুছে ফেলুন';
+        var info = el('span', 'muted'); foot.appendChild(info); foot.appendChild(del); foot.appendChild(cancel); foot.appendChild(ok);
         box.appendChild(head); box.appendChild(body); box.appendChild(foot); back.appendChild(box);
         document.body.appendChild(back); document.documentElement.classList.add('mp-open');
 
@@ -293,13 +295,14 @@
         var lib = new Library(body, {
             multiple: !!opt.multiple, manage: false,
             months: JSON.stringify(window.MEDIA_MONTHS || []),
-            onChange: function (items) { ok.disabled = !items.length; info.textContent = items.length ? bn(items.length) + ' টি বাছাই করা' : ''; }
+            onChange: function (items) { ok.disabled = !items.length; del.hidden = !items.length; info.textContent = items.length ? bn(items.length) + ' টি বাছাই করা' : ''; }
         });
         function close() { document.removeEventListener('keydown', onKey); back.remove(); document.documentElement.classList.remove('mp-open'); }
         function onKey(e) { if (e.key === 'Escape') { close(); } }
         document.addEventListener('keydown', onKey);
         head.querySelector('button').onclick = close; cancel.onclick = close;
         back.addEventListener('mousedown', function (e) { if (e.target === back) { close(); } });
+        del.onclick = function () { lib.removeSelected(); };
         ok.onclick = function () { var items = lib.selectedItems(); close(); if (items.length) { done(items); } };
     }
 
