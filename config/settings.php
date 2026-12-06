@@ -118,6 +118,7 @@ return [
         'per_page_category' => ['group' => 'layout', 'type' => 'number', 'label' => 'বিভাগ/ট্যাগ পেজে প্রতি পেজে সংবাদ', 'default' => 15, 'min' => 4, 'max' => 60],
         'per_page_search' => ['group' => 'layout', 'type' => 'number', 'label' => 'সার্চ রেজাল্টে প্রতি পেজে সংবাদ', 'default' => 15, 'min' => 4, 'max' => 60],
         'per_page_videos' => ['group' => 'layout', 'type' => 'number', 'label' => 'ভিডিও পেজে প্রতি পেজে ভিডিও', 'default' => 12, 'min' => 4, 'max' => 60],
+        'home_top_days' => ['group' => 'layout', 'type' => 'number', 'label' => 'হোমের ওপরের অংশে "প্রধান সংবাদ" টিক দেওয়া খবর কত দিন থাকবে (০ = যতদিন টিক আছে)', 'default' => 2, 'min' => 0, 'max' => 60],
         'home_latest_count' => ['group' => 'layout', 'type' => 'number', 'label' => 'হোমে "সর্বশেষ" তালিকার সংখ্যা', 'default' => 8, 'min' => 3, 'max' => 20],
         'home_video_count' => ['group' => 'layout', 'type' => 'number', 'label' => 'হোমের ভিডিও সেকশনে ভিডিও সংখ্যা', 'default' => 4, 'min' => 2, 'max' => 8],
         'home_video_enabled' => ['group' => 'layout', 'type' => 'toggle', 'label' => 'হোমে ভিডিও সেকশন দেখান', 'default' => true],

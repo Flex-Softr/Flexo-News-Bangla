@@ -59,7 +59,9 @@ class HomepageService
 
             // Top area needs 6 stories: lead, second lead and a row of 4.
             $top = Article::query()->forListing()->latestPublished()
-                ->where('is_featured', true)->limit(6)->get();
+                ->where('is_featured', true)
+                ->when((int) setting('home_top_days') > 0, fn ($q) => $q->where('published_at', '>=', now()->subDays((int) setting('home_top_days'))))
+                ->limit(6)->get();
             if ($top->count() < 6) {
                 $top = $top->concat(
                     Article::query()->forListing()->latestPublished()
