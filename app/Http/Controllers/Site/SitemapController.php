@@ -36,8 +36,10 @@ class SitemapController extends Controller
         return $this->xml(view('feeds.sitemap-news', ['articles' => $articles]));
     }
 
+    private const DECLARATION = '<'.'?xml version="1.0" encoding="UTF-8"?'.">\n";
+
     private function xml($view): Response
     {
-        return response($view->render(), 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+        return response(self::DECLARATION.ltrim($view->render()), 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 }

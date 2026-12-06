@@ -13,7 +13,7 @@ class FeedController extends Controller
     {
         $articles = Article::query()->forListing()->latestPublished()->limit(30)->get();
 
-        return response(view('feeds.rss', ['articles' => $articles])->render(), 200, [
+        return response('<'.'?xml version="1.0" encoding="UTF-8"?'.">\n".ltrim(view('feeds.rss', ['articles' => $articles])->render()), 200, [
             'Content-Type' => 'application/rss+xml; charset=UTF-8',
         ]);
     }
