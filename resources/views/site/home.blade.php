@@ -19,10 +19,8 @@
         </section>
     @endif
 
-    @php($heroAd = trim(view('partials.ad', ['slot' => 'home_hero'])->render()))
-
     @if ($lead)
-        <section @class(['top', 'top--ad' => $heroAd !== ''])>
+        <section class="top">
             <article class="top__lead">
                 <a class="top__media" href="{{ $lead->url }}">
                     <img class="fade" src="{{ $lead->image_url }}" alt="" fetchpriority="high" decoding="async">
@@ -33,19 +31,12 @@
                     @if ($lead->excerpt)<p>{{ $lead->excerpt }}</p>@endif
                 </div>
             </article>
-            @if ($second)
-                <x-article-card :article="$second" size="lg" :excerpt="false" :priority="true" :cat="false" :time="false" class="top__second" />
-            @endif
-            @if ($heroAd !== '')
-                <div class="top__ad">{!! $heroAd !!}</div>
-            @endif
+            <div class="top__grid">
+                @foreach ($cards as $item)
+                    <x-article-card :article="$item" size="md" :cat="false" :time="false" />
+                @endforeach
+            </div>
         </section>
-
-        <div class="grid grid--4 cards-row">
-            @foreach ($cards as $item)
-                <x-article-card :article="$item" size="md" :cat="false" :time="false" />
-            @endforeach
-        </div>
     @endif
 
     <div class="{{ \App\Support\Sidebar::layoutClass('home') }}">

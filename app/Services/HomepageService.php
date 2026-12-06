@@ -57,16 +57,16 @@ class HomepageService
                 ->where('published_at', '>=', now()->subDay())
                 ->limit($cfg['breaking'])->get();
 
-            // Top area needs 6 stories: lead, second lead and a row of 4.
+            // Top area needs 5 stories: one big lead and four cards beside it.
             $top = Article::query()->forListing()->latestPublished()
                 ->where('is_featured', true)
                 ->when((int) setting('home_top_days') > 0, fn ($q) => $q->where('published_at', '>=', now()->subDays((int) setting('home_top_days'))))
-                ->limit(6)->get();
-            if ($top->count() < 6) {
+                ->limit(5)->get();
+            if ($top->count() < 5) {
                 $top = $top->concat(
                     Article::query()->forListing()->latestPublished()
                         ->whereNotIn('id', $top->modelKeys())
-                        ->limit(6 - $top->count())->get()
+                        ->limit(5 - $top->count())->get()
                 );
             }
 
@@ -79,8 +79,8 @@ class HomepageService
             return [
                 'breaking' => $breaking,
                 'lead' => $top->get(0),
-                'second' => $top->get(1),
-                'cards' => $top->slice(2)->values(),
+                'second' => null,
+                'cards' => $top->slice(1)->values(),
                 'latest' => $latest,
                 'videos' => $this->homeVideos(),
                 'sections' => $this->sections($blocks),
