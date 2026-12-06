@@ -7,12 +7,20 @@
         <a class="btn btn--ghost" href="{{ route('home') }}" target="_blank" rel="noopener">হোম দেখুন ↗</a>
     </div>
     <p class="muted">
-        প্রতিটি বিভাগ হোম পেজে একটি ব্লক। ⠿ টেনে বা ▲▼ দিয়ে উপর-নিচ করুন, ডিজাইন ও সংবাদ সংখ্যা ঠিক করুন, তারপর <b>সংরক্ষণ</b> চাপুন।
+        হোম পেজে প্রতিটি মূল বিভাগ একটি ব্লক (উপ-বিভাগের সংবাদ মূল বিভাগের ব্লকেই আসে)। <b>দেখান</b> টিক দিলে ব্লকটি হোমে আসে। ⠿ টেনে উপর-নিচ করুন (ওপরেরটা হোমে আগে), ডিজাইন ও সংবাদ সংখ্যা ঠিক করুন, তারপর <b>সংরক্ষণ</b> চাপুন।
         ভিডিও সেকশন ও বিজ্ঞাপনের অবস্থান <a href="{{ route('admin.settings.edit') }}#layout">সাইট সেটিংস → হোম পেজ</a> থেকে বদলাবেন।
     </p>
 
     <form method="post" action="{{ route('admin.home-layout.update') }}">
         @csrf @method('PUT')
+        <details class="box"><summary><b>ডিজাইনগুলো কেমন দেখায়?</b></summary>
+            <div class="homelegend">
+                <figure><div class="hl hl--side"><i></i><span></span></div><figcaption>বড় লিড + পাশে তালিকা</figcaption></figure>
+                <figure><div class="hl hl--cards"><i></i><span></span></div><figcaption>বড় লিড + ৪টি কার্ড</figcaption></figure>
+                <figure><div class="hl hl--grid"><i></i><i></i><i></i><i></i></div><figcaption>এক সারিতে সমান কার্ড</figcaption></figure>
+                <figure><div class="hl hl--compact"><i></i><i></i><i></i></div><figcaption>ছোট কলাম (৩টি পাশাপাশি)</figcaption></figure>
+            </div>
+        </details>
         <div class="table-wrap">
         <table class="table table--sortable">
             <thead><tr><th></th><th>বিভাগ</th><th>দেখান</th><th>ডিজাইন</th><th>সংবাদ</th><th>রং</th></tr></thead>
@@ -20,7 +28,10 @@
             @foreach ($blocks as $block)
                 <tr data-id="{{ $block->id }}">
                     <td class="handle-cell"><x-admin.handle /></td>
-                    <td><strong>{{ $block->name }}</strong></td>
+                    <td>
+                        @if ($block->parent)<small class="muted">{{ $block->parent->name }} ›</small> @endif<strong>{{ $block->name }}</strong>
+                        @if (($subCount[$block->id] ?? 0) > 0)<br><small class="muted">উপ-বিভাগ {{ bn_digits($subCount[$block->id]) }}টি সহ</small>@endif
+                    </td>
                     <td><input type="checkbox" name="blocks[{{ $block->id }}][show]" value="1" @checked($block->show_on_home)></td>
                     <td>
                         <select name="blocks[{{ $block->id }}][layout]">
@@ -30,7 +41,7 @@
                         </select>
                     </td>
                     <td><input type="number" name="blocks[{{ $block->id }}][limit]" min="1" max="12" value="{{ $block->home_limit }}" style="width:70px"></td>
-                    <td><input type="color" name="blocks[{{ $block->id }}][color]" value="{{ $block->color ?: setting('color_primary') }}" class="color-input"></td>
+                    <td><input type="color" name="blocks[{{ $block->id }}][color]" value="{{ $block->color ?: setting('color_primary') }}" class="color-input" title="সাইটের মূল রঙ থাকলে থিমের রঙের সাথে বদলায়"></td>
                 </tr>
             @endforeach
             </tbody>

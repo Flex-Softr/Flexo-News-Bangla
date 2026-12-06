@@ -24,7 +24,13 @@ class HomeLayoutController extends Controller
         Gate::authorize('manage-categories');
 
         return view('admin.home.edit', [
-            'blocks' => Category::query()->orderBy('home_position')->orderBy('id')->get(),
+            // Only real blocks: main categories (+ a sub-category only if it was switched on as its own block).
+            // Sub-categories are already inside their parent's block, so they are not listed again.
+            // Switched-on blocks first (in home order), switched-off ones below.
+            'blocks' => Category::query()->with('parent:id,name')
+                ->where(fn ($q) => $q->whereNull('parent_id')->orWhere('show_on_home', true))
+                ->orderByDesc('show_on_home')->orderBy('home_position')->orderBy('id')->get(),
+            'subCount' => Category::query()->whereNotNull('parent_id')->selectRaw('parent_id, count(*) c')->groupBy('parent_id')->pluck('c', 'parent_id'),
             'layouts' => HomeLayout::options(),
             'locOptions' => $this->locationOptions(),
         ]);
@@ -59,7 +65,8 @@ class HomeLayoutController extends Controller
                 'home_position' => ++$position,
                 'home_layout' => $block['layout'],
                 'home_limit' => (int) $block['limit'],
-                'color' => $block['color'] ?? null,
+                // a colour equal to the theme colour is stored as "follow the theme", so changing the theme colour later still works
+                'color' => ($block['color'] ?? null) && strcasecmp($block['color'], (string) setting('color_primary')) !== 0 ? $block['color'] : null,
                 'show_on_home' => $request->boolean("blocks.$id.show"),
             ]);
         }

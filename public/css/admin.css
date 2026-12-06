@@ -532,3 +532,12 @@ tr.is-unread td{font-weight:700;background:#fffbea}
 .daterange__inputs input{width:auto}
 .locpick__steps{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .5rem}.locpick__steps select{width:auto;max-width:100%}
 .locpick [hidden]{display:none !important}
+
+/* home layout legend: tiny wireframes of each block design */
+.homelegend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.8rem}
+.homelegend figure{margin:0;width:150px;font-size:.8rem;text-align:center}
+.hl{display:grid;gap:3px;height:70px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px}
+.hl i,.hl span{background:#c9d0da;border-radius:2px;display:block}
+.hl--side{grid-template-columns:2fr 1fr}.hl--side span{background:repeating-linear-gradient(#e3e7ed 0 10px,transparent 10px 14px)}
+.hl--cards{grid-template-columns:1fr 1fr;}.hl--cards i{grid-row:span 2}.hl--cards span{background:linear-gradient(90deg,#c9d0da 48%,transparent 48% 52%,#c9d0da 52%)}
+.hl--grid{grid-template-columns:repeat(4,1fr)}.hl--compact{grid-template-columns:repeat(3,1fr)}
