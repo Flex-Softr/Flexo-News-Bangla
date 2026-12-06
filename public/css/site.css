@@ -434,7 +434,7 @@ main img, .card__media, .top__media, .vcard__media { border-radius: var(--radius
 .archive-form .loccascade__levels { display: grid; }
 .archive-form__btn { padding: .55rem 1rem; border: 0; border-radius: 6px; background: var(--brand); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .archive-page { background: #f6f7f9; padding: 1rem; border-radius: var(--radius); margin-bottom: 1rem; }
-.archive-page .archive-form { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: end; }
+.archive-page .archive-form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .8rem; padding: 1rem; }
 .archive-summary { margin: .4rem 0 1rem; }
 @media (max-width: 640px) { .locfeed__grid { grid-template-columns: 1fr; } }
 
@@ -622,3 +622,15 @@ body { overflow-x: clip; }
 .daterange__presets button.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
 .daterange__inputs { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .daterange__inputs label { display: grid; gap: .2rem; font-size: .88rem; color: #555; }
+
+/* archive page form: search, dates, place, category + button each get a clean row */
+.archive-page .archive-form__q,
+.archive-page .daterange,
+.archive-page .loccascade { grid-column: 1 / -1; }
+.archive-page .daterange { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem 1.2rem; }
+.archive-page .daterange__inputs { display: flex; gap: .8rem; flex-wrap: wrap; }
+.archive-page .daterange__inputs label { display: flex; align-items: center; gap: .4rem; }
+.archive-page .loccascade__levels { display: flex; flex-wrap: wrap; gap: .5rem; }
+.archive-page .loccascade select { min-width: 170px; }
+.archive-page .archive-form > select { width: 100%; }
+@media (max-width: 640px) { .archive-page .archive-form { grid-template-columns: 1fr; } }
