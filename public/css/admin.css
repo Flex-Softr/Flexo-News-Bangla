@@ -530,3 +530,5 @@ tr.is-unread td{font-weight:700;background:#fffbea}
 .daterange__inputs{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
 .daterange__inputs label{display:flex;gap:.35rem;align-items:center;font-size:.9rem}
 .daterange__inputs input{width:auto}
+.locpick__steps{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .5rem}.locpick__steps select{width:auto;max-width:100%}
+.locpick [hidden]{display:none !important}

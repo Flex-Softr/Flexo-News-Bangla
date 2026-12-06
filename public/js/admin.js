@@ -269,6 +269,35 @@ document.querySelectorAll('[data-locpick]').forEach(function (box) {
                 list.hidden = !items.length;
             });
     }
+    /* step-by-step drop-downs: বিভাগ -> জেলা -> উপজেলা -> ইউনিয়ন ... each choice opens the next level */
+    var steps = box.querySelector('[data-steps]'), addBtn = box.querySelector('[data-step-add]');
+    function stepsUrl(parent) { return box.getAttribute('data-url') + '?parent=' + parent; }
+    function addStep(items) {
+        if (!items.length) { return; }
+        var s = document.createElement('select'); s.setAttribute('aria-label', 'এলাকা');
+        var o = document.createElement('option'); o.value = ''; o.textContent = steps.children.length ? '— সব —' : '— বিভাগ/এলাকা বাছুন —'; s.appendChild(o);
+        items.forEach(function (c) { var op = document.createElement('option'); op.value = c.id; op.textContent = c.name; s.appendChild(op); });
+        steps.appendChild(s);
+    }
+    function picked() {
+        var sel = Array.prototype.filter.call(steps.querySelectorAll('select'), function (s) { return s.value; });
+        return sel.length ? { id: sel[sel.length - 1].value, label: sel.map(function (s) { return s.options[s.selectedIndex].text; }).join(' › ') } : null;
+    }
+    if (steps) {
+        fetch(stepsUrl(0), { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(addStep);
+        steps.addEventListener('change', function (e) {
+            var all = Array.prototype.slice.call(steps.querySelectorAll('select')), i = all.indexOf(e.target);
+            all.slice(i + 1).forEach(function (s) { s.remove(); });
+            addBtn.hidden = !picked();
+            if (e.target.value) { fetch(stepsUrl(e.target.value), { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(addStep); }
+        });
+        addBtn.addEventListener('click', function () {
+            var p = picked(); if (!p) { return; }
+            add(p);
+            steps.innerHTML = ''; addBtn.hidden = true;
+            fetch(stepsUrl(0), { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(addStep);
+        });
+    }
     q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, 200); });
     q.addEventListener('focus', search);
     q.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });

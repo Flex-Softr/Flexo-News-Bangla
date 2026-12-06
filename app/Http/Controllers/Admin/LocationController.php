@@ -165,6 +165,13 @@ class LocationController extends Controller
     /** Used by the "locations" box on the news form (type a name, pick from the list). */
     public function search(Request $request): JsonResponse
     {
+        if ($request->has('parent')) {
+            $parent = (int) $request->query('parent');
+
+            return response()->json(Location::query()->where('parent_id', $parent ?: null)->orderBy('position')->orderBy('name')
+                ->get(['id', 'name'])->map(fn ($l) => ['id' => $l->id, 'name' => $l->name])->values());
+        }
+
         $q = trim((string) $request->query('q'));
         $query = Location::query()->orderBy('depth')->orderBy('name')->limit(20);
         if ($q !== '') {

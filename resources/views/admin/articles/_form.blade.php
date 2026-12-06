@@ -92,9 +92,11 @@
                             <span class="locpick__chip">{{ $label }}<input type="hidden" name="location_ids[]" value="{{ $id }}"><button type="button" data-remove aria-label="সরান">×</button></span>
                         @endforeach
                     </div>
-                    <input type="search" data-q placeholder="জেলা/উপজেলা/ইউনিয়নের নাম লিখে খুঁজুন…" autocomplete="off">
+                    <div class="locpick__steps" data-steps></div>
+                    <button type="button" class="btn btn--ghost btn--sm" data-step-add hidden>+ এই জায়গাটি যোগ করুন</button>
+                    <input type="search" data-q placeholder="অথবা নাম লিখে খুঁজুন (যেমন: দাকোপ)…" autocomplete="off">
                     <div class="locpick__list" data-list hidden></div>
-                    <small class="hint">একাধিক জায়গা যোগ করা যায়। উপজেলা বাছলে জেলা ও বিভাগের পেজেও সংবাদটি দেখাবে।</small>
+                    <small class="hint">ড্রপডাউনে বিভাগ → জেলা → উপজেলা → ইউনিয়ন, যতদূর দরকার ততদূর বাছুন, তারপর "যোগ করুন"। একাধিক জায়গা যোগ করা যায়। উপজেলা বাছলে জেলা ও বিভাগের পেজেও সংবাদটি দেখাবে।</small>
                     @error('location_ids')<p class="error">{{ $message }}</p>@enderror
                 </fieldset>
             @endif

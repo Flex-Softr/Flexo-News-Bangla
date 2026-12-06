@@ -22,4 +22,14 @@ class FeedXmlTest extends TestCase
             $this->assertStringNotContainsString('<?xml', file_get_contents($file), $file);
         }
     }
+
+    public function test_admin_location_steps_endpoint_lists_children_level_by_level(): void
+    {
+        $admin = \App\Models\User::factory()->create(['role' => 'admin']);
+        $div = \App\Models\Location::query()->create(['name' => 'খুলনা', 'slug' => 'khulna', 'depth' => 0, 'path' => '']);
+        $dist = \App\Models\Location::query()->create(['name' => 'বাগেরহাট', 'slug' => 'bagerhat', 'parent_id' => $div->id, 'depth' => 1, 'path' => ','.$div->id.',']);
+
+        $this->actingAs($admin)->getJson(route('admin.locations.search', ['parent' => 0]))->assertOk()->assertJsonFragment(['name' => 'খুলনা']);
+        $this->getJson(route('admin.locations.search', ['parent' => $div->id]))->assertOk()->assertJsonFragment(['name' => 'বাগেরহাট'])->assertJsonMissing(['name' => 'খুলনা']);
+    }
 }
