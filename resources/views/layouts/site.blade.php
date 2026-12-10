@@ -86,8 +86,6 @@
             @foreach ($footerLinks as [$label, $url])<a href="{{ $url }}">{{ $label }}</a>@endforeach
             <a href="{{ route('news.send') }}">খবর পাঠান</a>
             <a href="{{ route('contact') }}">যোগাযোগ</a>
-            <a href="{{ route('feed') }}">RSS</a>
-            <a href="{{ route('sitemap') }}">সাইটম্যাপ</a>
         </nav>
     </div>
     <div class="site-footer__body">
