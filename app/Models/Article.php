@@ -111,7 +111,8 @@ class Article extends Model
 
     public function getUrlAttribute(): string
     {
-        return route('article.show', ['article' => $this->id, 'slug' => $this->slug]);
+        // Short, clean link (/news/123). A Bangla slug turns into a long %E0%A6... string once it is copied, so it is not part of the URL.
+        return route('article.show', ['article' => $this->id]);
     }
 
     /** Share card (1200x630 JPG) made in the browser; null until someone from the newsroom opened the admin. */

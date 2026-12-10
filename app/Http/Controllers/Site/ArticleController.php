@@ -21,8 +21,8 @@ class ArticleController extends Controller
         // Drafts, pending and still-scheduled articles do not exist for the public.
         abort_unless($model->is_visible, 404);
 
-        // Old/wrong slug -> permanent redirect to the canonical URL (SEO safe).
-        if ($slug !== $model->slug) {
+        // Old links that still carry a slug (/news/123/some-title) -> permanent redirect to the short URL (SEO safe).
+        if ($slug !== null) {
             return redirect()->to($model->url, 301);
         }
 

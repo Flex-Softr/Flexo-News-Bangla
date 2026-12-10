@@ -33,7 +33,7 @@ class PublicSiteTest extends TestCase
             ->assertSee('NewsArticle', false);
     }
 
-    public function test_wrong_slug_redirects_permanently_to_canonical_url(): void
+    public function test_old_slug_links_redirect_permanently_to_short_url(): void
     {
         $article = Article::factory()->create();
 
