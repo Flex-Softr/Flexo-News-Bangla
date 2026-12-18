@@ -90,3 +90,46 @@
     window.addEventListener('resize', close);
     window.addEventListener('scroll', function () { if (panel) close(); }, { passive: true });
 })();
+
+/* Desktop menu strip: when there are more menu items than fit, show ‹ › arrows, edge fade,
+ * mouse-wheel and click-and-drag sideways scrolling (phones already swipe with a finger). */
+(function () {
+    'use strict';
+    var strip = document.querySelector('.nav__scroll'); if (!strip) return;
+    var wrap = document.createElement('div'); wrap.className = 'nav__wrap';
+    strip.parentNode.insertBefore(wrap, strip); wrap.appendChild(strip);
+    function btn(dir, label) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'nav__arrow nav__arrow--' + dir;
+        b.setAttribute('aria-label', label); b.hidden = true; b.textContent = dir === 'prev' ? '‹' : '›'; wrap.appendChild(b);
+        b.addEventListener('click', function () { strip.scrollBy({ left: (dir === 'prev' ? -1 : 1) * strip.clientWidth * 0.7, behavior: 'smooth' }); });
+        return b;
+    }
+    // In a right-to-left page scrollLeft is negative; this site is left-to-right.
+    var prev = btn('prev', 'আগের মেনু'), next = btn('next', 'পরের মেনু');
+    function update() {
+        var max = strip.scrollWidth - strip.clientWidth;
+        prev.hidden = strip.scrollLeft <= 2;
+        next.hidden = max <= 2 || strip.scrollLeft >= max - 2;
+    }
+    strip.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    if (window.ResizeObserver) new ResizeObserver(update).observe(strip);
+    window.addEventListener('load', update); update();
+
+    // wheel: vertical wheel moves the strip sideways while the mouse is over it
+    strip.addEventListener('wheel', function (e) {
+        if (strip.scrollWidth <= strip.clientWidth) return;
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { strip.scrollLeft += e.deltaY; e.preventDefault(); }
+    }, { passive: false });
+
+    // click-and-drag with a mouse
+    var down = false, sx = 0, sl = 0, moved = false;
+    strip.addEventListener('mousedown', function (e) { if (e.button !== 0) return; down = true; moved = false; sx = e.pageX; sl = strip.scrollLeft; });
+    window.addEventListener('mousemove', function (e) {
+        if (!down) return; var dx = e.pageX - sx;
+        if (Math.abs(dx) > 4) { moved = true; strip.classList.add('is-drag'); strip.scrollLeft = sl - dx; }
+    });
+    window.addEventListener('mouseup', function () { down = false; strip.classList.remove('is-drag'); });
+    strip.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    strip.addEventListener('dragstart', function (e) { e.preventDefault(); });
+})();
