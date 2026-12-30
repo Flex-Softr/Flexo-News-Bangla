@@ -34,6 +34,7 @@ return [
 
         // ---- general
         'site_name' => ['group' => 'general', 'type' => 'text', 'label' => 'সাইটের নাম', 'default' => 'বাংলা নিউজ', 'max' => 80],
+        'site_name_bn' => ['group' => 'general', 'type' => 'text', 'label' => 'সাইটের বাংলা নাম (গুগল সার্চে বাংলায় খুঁজলে পেতে সাহায্য করে)', 'default' => '', 'max' => 80],
         'site_tagline' => ['group' => 'general', 'type' => 'text', 'label' => 'ট্যাগলাইন', 'default' => 'সাফল্যের গল্প, সবার আগে', 'max' => 120],
         'site_description' => ['group' => 'general', 'type' => 'textarea', 'label' => 'সাইটের বিবরণ (Google-এ দেখায়)', 'default' => 'দেশ ও বিদেশের সর্বশেষ খবর এবং সফল মানুষের অনুপ্রেরণার গল্প।', 'max' => 300],
 

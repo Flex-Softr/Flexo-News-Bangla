@@ -3,7 +3,7 @@
 @section('content')
     <div class="{{ \App\Support\Sidebar::layoutClass('category') }}">
         <div class="layout__main">
-            <x-section-title :title="$category->name" :color="$category->color" />
+            <x-section-title :title="$category->name" :color="$category->color" tag="h1" />
             @if ($category->description)
                 <p class="muted">{{ $category->description }}</p>
             @endif

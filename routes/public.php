@@ -54,6 +54,7 @@ Route::post('/push/unsubscribe', [\App\Http\Controllers\Site\PushController::cla
 Route::get('/search', SearchController::class)->middleware('throttle:search')->name('search');
 
 Route::get('/robots.txt', RobotsController::class)->name('robots');
+Route::get('/llms.txt', \App\Http\Controllers\Site\LlmsController::class)->name('llms');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/sitemap-news.xml', [SitemapController::class, 'news'])->name('sitemap.news');
 Route::get('/feed.xml', FeedController::class)->name('feed');

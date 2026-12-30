@@ -91,3 +91,14 @@ if (! function_exists('bn_fulldate_both')) {
         return \App\Support\Bangla::fullDateBoth($date);
     }
 }
+
+if (! function_exists('site_brand')) {
+    /** "দুরন্ত টাইমস (DURONTO TIMES)" when a Bangla name is set, otherwise just the site name. Used for alt text, h1 and the title. */
+    function site_brand(): string
+    {
+        $en = (string) setting('site_name');
+        $bn = (string) setting('site_name_bn');
+
+        return filled($bn) && $bn !== $en ? $bn.' ('.$en.')' : $en;
+    }
+}

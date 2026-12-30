@@ -17,7 +17,9 @@ class SitemapController extends Controller
             ->get(['id', 'slug', 'published_at', 'updated_at']);
 
         return $this->xml(view('feeds.sitemap', [
-            'categories' => Category::query()->get(['id', 'slug', 'updated_at']),
+            // empty categories are "thin pages" for Google, so they stay out of the sitemap
+            'categories' => Category::query()->get(['id', 'slug', 'updated_at', 'parent_id'])
+                ->filter(fn (Category $c) => Article::query()->published()->inCategories($c->treeIds())->exists())->values(),
             'articles' => $articles,
         ]));
     }

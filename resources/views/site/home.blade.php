@@ -19,6 +19,8 @@
         </section>
     @endif
 
+    <h1 class="sr-only">{{ site_brand() }}@if (filled(setting('site_tagline'))) — {{ setting('site_tagline') }}@endif</h1>
+
     @if ($lead)
         <section class="top">
             <article class="top__lead">

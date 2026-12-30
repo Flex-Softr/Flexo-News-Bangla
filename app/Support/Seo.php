@@ -21,9 +21,11 @@ final class Seo
         bool $noindex = false,
     ): array {
         $site = setting('site_name');
+        // Home page (no $title): "Bangla name — tagline" so the Bangla brand is in the <title>
+        $brand = filled(setting('site_name_bn')) && setting('site_name_bn') !== $site ? setting('site_name_bn').' ('.$site.')' : $site;
 
         return [
-            'title' => $title ? "$title | $site" : trim($site.(filled(setting('site_tagline')) ? ' - '.setting('site_tagline') : ''), ' -'),
+            'title' => $title ? "$title | $site" : trim($brand.(filled(setting('site_tagline')) ? ' — '.setting('site_tagline') : ''), ' —'),
             'description' => Str::limit(strip_tags($description ?: setting('site_description')), 200),
             'canonical' => $canonical ?: url()->current(),
             'image' => $image ?: (upload_url(setting('share_image')) ?: asset(ltrim(config('portal.seo.default_image'), '/'))),

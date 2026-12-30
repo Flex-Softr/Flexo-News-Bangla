@@ -23,10 +23,11 @@ class CategoryController extends Controller
             'articles' => $articles,
             'mostRead' => $home->mostRead(),
             'seo' => Seo::page(
-                $category->name,
+                $category->name.' — সর্বশেষ খবর',
                 $category->description ?: $category->name.' বিভাগের সর্বশেষ সংবাদ',
-                $category->url
-            ),
+                // each result page is its own canonical URL (page 2 must not point at page 1)
+                $articles->currentPage() > 1 ? $category->url.'?page='.$articles->currentPage() : $category->url
+            ) + ['breadcrumb' => [['প্রচ্ছদ', url('/')], [$category->name, $category->url]]],
         ]);
     }
 }

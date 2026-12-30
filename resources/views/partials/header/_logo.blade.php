@@ -1,6 +1,6 @@
-<a class="logo" href="{{ route('home') }}" aria-label="{{ setting('site_name') }}">
+<a class="logo" href="{{ route('home') }}" aria-label="{{ site_brand() }}">
     @if ($logoUrl)
-        <img src="{{ $logoUrl }}" alt="{{ setting('site_name') }}" height="{{ (int) setting('header_logo_height') }}">
+        <img src="{{ $logoUrl }}" alt="{{ site_brand() }}" height="{{ (int) setting('header_logo_height') }}">
     @else
         <span class="logo__text">{{ setting('site_name') }}</span>
     @endif

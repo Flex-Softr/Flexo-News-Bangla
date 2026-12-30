@@ -51,7 +51,7 @@
 <div class="drawer-overlay" data-drawer-close hidden></div>
 <aside class="drawer" id="drawer" aria-label="সাইট মেনু" aria-hidden="true">
     <div class="drawer__head">
-        <a href="{{ route('home') }}">@if ($logo)<img src="{{ $logo }}" alt="{{ setting('site_name') }}" height="48">@else<b>{{ setting('site_name') }}</b>@endif</a>
+        <a href="{{ route('home') }}">@if ($logo)<img src="{{ $logo }}" alt="{{ site_brand() }}" height="48">@else<b>{{ setting('site_name') }}</b>@endif</a>
         <button type="button" class="icon-btn" data-drawer-close aria-label="বন্ধ করুন">@svg('fas-xmark', 'i i--lg')</button>
     </div>
     <ul class="drawer__list">
@@ -94,7 +94,7 @@
                 @php
                     $footerLogo = upload_url(setting('logo_footer')) ?: $logo;
                 @endphp
-                @if ($footerLogo)<img class="footer-logo" src="{{ $footerLogo }}" alt="{{ setting('site_name') }}" height="56" loading="lazy">@else<strong class="footer-title">{{ setting('site_name') }}</strong>@endif
+                @if ($footerLogo)<img class="footer-logo" src="{{ $footerLogo }}" alt="{{ site_brand() }}" height="56" loading="lazy">@else<strong class="footer-title">{{ setting('site_name') }}</strong>@endif
                 <p class="muted">{{ setting('site_description') }}</p>
                 @if ($socials)
                     <p class="socials">
@@ -112,7 +112,7 @@
             </div>
         </div>
         <div class="container footer-copy">
-            {{ setting('footer_text') ?: '© '.bn_digits(now()->year).' '.setting('site_name').'। সর্বস্বত্ব সংরক্ষিত।' }}
+            {{ setting('footer_text') ?: '© '.bn_digits(now()->year).' '.site_brand().'। সর্বস্বত্ব সংরক্ষিত।' }}
         </div>
     </div>
 </footer>
