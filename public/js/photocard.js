@@ -332,11 +332,65 @@
     }
 
     /* ------------------------------------------------------------ download / upload */
+    /** Facebook / Instagram / Messenger / Line ... open links in their own in-app browser (a WebView).
+     *  Those cannot save a file from a "download" link or a blob URL, so there the card is shown as a
+     *  picture on screen and the reader long-presses it to save (this works in every WebView). */
+    function inAppBrowser() {
+        return /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|Snapchat|TikTok|MicroMessenger|Twitter|LinkedInApp|; wv\)/i.test(navigator.userAgent || '');
+    }
+
     function download(blob, name) {
+        if (inAppBrowser() || !('download' in document.createElement('a'))) { return showViewer(blob, name); }
         var url = URL.createObjectURL(blob), a = document.createElement('a');
         a.href = url; a.download = name;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }
+
+    function showViewer(blob, name) {
+        if (!document.getElementById('pc-viewer-css')) {
+            var st = document.createElement('style'); st.id = 'pc-viewer-css';
+            st.textContent = '.pcv{position:fixed;inset:0;z-index:99999;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.7rem;padding:.8rem;overflow:auto;-webkit-overflow-scrolling:touch;font-family:inherit}'
+                + '.pcv img{max-width:100%;max-height:68vh;object-fit:contain;border-radius:6px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}'
+                + '.pcv p{color:#fff;text-align:center;margin:0;font-size:1rem;line-height:1.5;max-width:30rem}.pcv b{color:#ffd24d}'
+                + '.pcv__row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}'
+                + '.pcv button,.pcv a{border:0;border-radius:8px;padding:.65rem 1.1rem;font:inherit;font-weight:700;background:#fff;color:#111;text-decoration:none;cursor:pointer}'
+                + '.pcv .pcv__x{background:#c00;color:#fff}';
+            document.head.appendChild(st);
+        }
+        var box = document.createElement('div'); box.className = 'pcv'; box.setAttribute('role', 'dialog');
+        var img = document.createElement('img'); img.alt = 'ফটো কার্ড';
+        var tip = document.createElement('p');
+        tip.innerHTML = 'কার্ডটি সংরক্ষণ করতে <b>ছবির ওপর আঙুল চেপে ধরে রাখুন</b>, তারপর <b>“ছবি সংরক্ষণ করুন” / “Save image”</b> চাপুন।';
+        var row = document.createElement('div'); row.className = 'pcv__row';
+
+        var file = null;
+        try { file = new File([blob], name, { type: 'image/jpeg' }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+            var sh = document.createElement('button'); sh.type = 'button'; sh.textContent = 'শেয়ার / সংরক্ষণ';
+            sh.onclick = function () { navigator.share({ files: [file] }).catch(function () {}); };
+            row.appendChild(sh);
+        }
+        // Android: hand the page over to Chrome, where the normal download works
+        if (/Android/i.test(navigator.userAgent)) {
+            var ch = document.createElement('a'); ch.textContent = 'Chrome-এ খুলুন';
+            ch.href = 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=' + location.protocol.replace(':', '') + ';package=com.android.chrome;end';
+            row.appendChild(ch);
+        } else {
+            var hint = document.createElement('p'); hint.style.fontSize = '.85rem'; hint.style.opacity = '.8';
+            hint.textContent = 'অথবা ওপরের/নিচের “⋯” মেনু থেকে “Open in Safari” বেছে সেখানে ডাউনলোড করুন।';
+            tip.appendChild(hint);
+        }
+        var x = document.createElement('button'); x.type = 'button'; x.className = 'pcv__x'; x.textContent = 'বন্ধ করুন';
+        x.onclick = function () { box.remove(); };
+        row.appendChild(x);
+        box.appendChild(tip); box.appendChild(img); box.appendChild(row);
+        document.body.appendChild(box);
+
+        // a data: URL (not blob:) is what every WebView can long-press-save
+        var fr = new FileReader();
+        fr.onload = function () { img.src = fr.result; };
+        fr.readAsDataURL(blob);
     }
 
     function upload(blob, url) {
