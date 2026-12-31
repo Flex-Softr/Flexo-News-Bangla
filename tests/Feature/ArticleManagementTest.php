@@ -26,6 +26,14 @@ class ArticleManagementTest extends TestCase
         ], $override);
     }
 
+    public function test_article_form_shows_recommended_image_size(): void
+    {
+        $editor = User::factory()->editor()->create();
+
+        $this->actingAs($editor)->get(route('admin.articles.create'))
+            ->assertOk()->assertSee('প্রস্তাবিত সাইজ', false)->assertSee('১৬০০×৯০০', false);
+    }
+
     public function test_editor_can_publish_with_tags(): void
     {
         $editor = User::factory()->editor()->create();

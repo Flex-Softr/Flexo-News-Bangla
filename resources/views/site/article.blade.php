@@ -48,9 +48,6 @@
                 <time datetime="{{ $article->published_at?->toIso8601String() }}">
                     প্রকাশ: {{ bn_datetime($article->published_at) }}
                 </time>
-                @if ($article->updated_at && $article->published_at && $article->updated_at->gt($article->published_at->copy()->addMinutes(10)))
-                    <time datetime="{{ $article->updated_at->toIso8601String() }}">হালনাগাদ: {{ bn_datetime($article->updated_at) }}</time>
-                @endif
             </p>
 
             @if ($article->image_path)

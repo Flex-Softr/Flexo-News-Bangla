@@ -33,6 +33,15 @@ class PublicSiteTest extends TestCase
             ->assertSee('NewsArticle', false);
     }
 
+    public function test_edited_article_does_not_show_updated_time_to_visitors(): void
+    {
+        $article = Article::factory()->create(['published_at' => now()->subDays(2)]);
+        $article->forceFill(['updated_at' => now()])->saveQuietly();
+
+        $this->get($article->url)->assertOk()->assertDontSee('হালনাগাদ')->assertSee('প্রকাশ:')
+            ->assertSee('dateModified', false); // still sent to Google in JSON-LD
+    }
+
     public function test_article_lead_image_has_fixed_800x450_frame(): void
     {
         $article = Article::factory()->create(['image_path' => 'articles/any-ratio.jpg']);

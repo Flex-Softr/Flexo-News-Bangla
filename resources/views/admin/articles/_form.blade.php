@@ -105,6 +105,7 @@
 
         <div class="box">
             <span class="lbl">প্রধান ছবি (ফিচার/থাম্বনেইল) — সর্বোচ্চ {{ bn_digits(config('portal.images.max_upload_kb') / 1024) }} MB</span>
+            <small class="hint">প্রস্তাবিত সাইজ: <strong>{{ bn_digits('১৬০০×৯০০') }} পিক্সেল</strong> (১৬:৯)। ন্যূনতম {{ bn_digits('৮০০×৪৫০') }}। অন্য মাপের ছবি দিলে সংবাদ পেজে {{ bn_digits('৮০০×৪৫০') }} ফ্রেমে মাঝখান থেকে কেটে বসবে, তাই মূল অংশ ছবির মাঝে রাখুন।</small>
             <input type="file" name="image" accept="image/jpeg,image/png,image/webp" hidden>
             @include('admin.partials.media-field', ['name' => 'image_media', 'file' => 'image', 'big' => true, 'current' => $article->image_path ? $article->thumb_url : null])
             @if ($article->image_path)
