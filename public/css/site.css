@@ -219,7 +219,9 @@ body.no-scroll { overflow: hidden; }
 .breadcrumb { font-size: .9rem; color: var(--muted); margin-bottom: .6rem; }
 .story__title { font-size: 2.1rem; font-weight: 800; }
 .story__meta { display: flex; gap: 1rem; flex-wrap: wrap; color: var(--muted); font-size: .9rem; margin: .7rem 0 1rem; padding-bottom: .7rem; border-bottom: 1px solid var(--line); }
-.story__figure { margin: 0 0 1.2rem; } .story__figure img { width: 100%; border-radius: 4px; }
+/* Lead image is always a fixed 16:9 frame (800x450 max): any upload ratio is cropped to cover, never stretched. */
+.story__figure { margin: 0 0 1.2rem; }
+.story__figure img { display: block; width: 100%; max-width: 800px; aspect-ratio: 16 / 9; height: auto; object-fit: cover; border-radius: 4px; background: var(--soft); }
 .story__figure figcaption { font-size: .88rem; color: var(--muted); margin-top: .4rem; }
 .story__body { font-size: 1.15rem; line-height: 1.95; }
 .story__body img { border-radius: 4px; } .story__body a { color: var(--brand); text-decoration: underline; }

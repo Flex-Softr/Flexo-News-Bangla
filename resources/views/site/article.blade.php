@@ -56,7 +56,7 @@
             @if ($article->image_path)
                 <figure class="story__figure">
                     <img class="fade" src="{{ $article->image_url }}" alt="{{ $article->image_caption ?: $article->title }}"
-                         fetchpriority="high" decoding="async">
+                         width="800" height="450" fetchpriority="high" decoding="async">
                     @if ($article->image_caption)
                         <figcaption>{{ $article->image_caption }}</figcaption>
                     @endif

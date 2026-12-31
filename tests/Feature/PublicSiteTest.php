@@ -33,6 +33,15 @@ class PublicSiteTest extends TestCase
             ->assertSee('NewsArticle', false);
     }
 
+    public function test_article_lead_image_has_fixed_800x450_frame(): void
+    {
+        $article = Article::factory()->create(['image_path' => 'articles/any-ratio.jpg']);
+
+        // width/height attributes + CSS aspect-ratio reserve the 16:9 box for any uploaded ratio.
+        $this->get($article->url)->assertOk()->assertSee('width="800" height="450"', false);
+        $this->assertStringContainsString('aspect-ratio: 16 / 9', file_get_contents(public_path('css/site.css')));
+    }
+
     public function test_old_slug_links_redirect_permanently_to_short_url(): void
     {
         $article = Article::factory()->create();
